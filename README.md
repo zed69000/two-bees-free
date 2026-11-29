@@ -35,6 +35,7 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
 | **Webhook signé** | Une commande ne passe « payée » que si Stripe le confirme avec sa signature secrète. |
 | **D1 (base SQLite)** | Les commandes, produits et idées sont au même endroit, consultables depuis l'espace gérant. |
 | **Workers KV pour les photos** | La gérante envoie ses photos depuis son téléphone, sans toucher au code. Les photos sont réduites à 1600 px avant envoi. KV plutôt que R2 : R2 demande une carte bancaire même pour l’offre gratuite. |
+| **Mot de passe choisi par la gérante** | À la première visite de l’espace gérant, elle entre le code d’activation (secret `SETUP_CODE`, à usage unique) et choisit son mot de passe ; elle peut le changer ensuite (onglet « Mon mot de passe »). Il est stocké haché (PBKDF2) dans D1 : personne, même Claude, ne le connaît. |
 | **Session par cookie HttpOnly signé** | Le mot de passe n'est jamais stocké dans le navigateur ; 8 essais ratés par heure max ; déconnexion au bout de 7 jours. |
 | **Paiement au retrait conservé** | Beaucoup de clients d'un producteur local préfèrent payer sur place ; c'est aussi le plan B si Stripe n'est pas encore activé. |
 | **Stock facultatif** | Petites séries pour Noël : on peut fixer un stock (le produit passe « Épuisé ») ou le laisser illimité. Une commande annulée rend le stock. |
@@ -47,7 +48,7 @@ wrangler d1 create two-bees-free          # copier l'id dans wrangler.toml
 wrangler d1 execute two-bees-free --remote --file=schema.sql
 wrangler kv namespace create two-bees-free-photos   # copier l’id dans wrangler.toml
 wrangler pages project create two-bees-free --production-branch=main
-wrangler pages secret put ADMIN_PASSWORD --project-name=two-bees-free     # 10 caractères minimum
+wrangler pages secret put SETUP_CODE --project-name=two-bees-free         # code d’activation de l’espace gérant (lettres et chiffres)
 wrangler pages deploy public --project-name=two-bees-free
 ```
 
@@ -61,9 +62,17 @@ Puis dans Cloudflare > Pages > two-bees-free > Paramètres > Liaisons, vérifier
 Tant que la clé Stripe n'est pas mise, le site propose seulement le paiement au retrait.
 
 ### Déploiement automatique (recommandé)
-Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_PASSWORD` (et plus tard `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Au premier lancement, le workflow crée lui-même la base D1, le stockage photos KV et le projet Pages, puis déploie. Ensuite, chaque `git push` sur `main` redéploie.
+Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (et plus tard `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Au premier lancement, le workflow crée lui-même la base D1, le stockage photos KV et le projet Pages, puis déploie. Ensuite, chaque `git push` sur `main` redéploie.
 
 Pourquoi : les clés restent dans les secrets GitHub, chiffrés, jamais dans le code ni dans une conversation.
+
+### Mot de passe oublié
+Effacer l’ancien, puis donner un nouveau code d’activation :
+```bash
+wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE k IN ('admin_hash','session_key')"
+wrangler pages secret put SETUP_CODE --project-name=two-bees-free
+```
+La page gestion repropose alors « Première connexion ».
 
 ## Au quotidien
 - **Gérant(e)** : `https://<votre-site>/gestion.html` (lien « Espace gérant » en bas du site). Produits et prix, photos, stock, commandes, idées.

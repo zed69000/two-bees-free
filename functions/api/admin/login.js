@@ -1,23 +1,21 @@
-import { json, safeEqual, sessionCookie, logoutCookie, isAdmin } from "../../_util.js";
+import { json, sessionCookie, logoutCookie, isAdmin, hasPassword, checkPassword, clientIp, tooManyFails, addFail, clearFails } from "../../_util.js";
 
-// GET : suis-je connecté(e) ?
+// GET : suis-je connecté(e) ? setup = true tant que la gérante n'a pas choisi son mot de passe.
 export async function onRequestGet({ request, env }) {
-  return json({ ok: await isAdmin(request, env) });
+  return json({ ok: await isAdmin(request, env), setup: !(await hasPassword(env)) });
 }
 
 // POST { password } : connexion. 8 erreurs par heure max par adresse IP.
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 10)
-    return json({ error: "Mot de passe administrateur non configuré (10 caractères minimum)." }, 500);
-  const ip = request.headers.get("cf-connecting-ip") || "?";
-  const f = await env.DB.prepare("SELECT COUNT(*) n FROM login_fails WHERE ip=? AND at > datetime('now','-1 hour')").bind(ip).first();
-  if (f && f.n >= 8) return json({ error: "Trop d'essais. Réessayez dans une heure." }, 429);
+  if (!(await hasPassword(env))) return json({ error: "Choisissez d'abord votre mot de passe avec le code d'activation." }, 409);
+  const ip = clientIp(request);
+  if (await tooManyFails(env, ip)) return json({ error: "Trop d'essais. Réessayez dans une heure." }, 429);
   const b = await request.json().catch(() => ({}));
-  if (!safeEqual(String(b.password || ""), env.ADMIN_PASSWORD)) {
-    await env.DB.prepare("INSERT INTO login_fails (ip) VALUES (?)").bind(ip).run();
+  if (!(await checkPassword(env, b.password || ""))) {
+    await addFail(env, ip);
     return json({ error: "Mot de passe incorrect." }, 401);
   }
-  await env.DB.prepare("DELETE FROM login_fails WHERE ip=? OR at < datetime('now','-1 day')").bind(ip).run();
+  await clearFails(env, ip);
   return json({ ok: true }, 200, { "set-cookie": await sessionCookie(env) });
 }
 

@@ -91,6 +91,15 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
   <p class="err" id="loginErr" role="alert"></p>
   <button class="btn dark" style="width:100%">Se connecter</button>
  </form>
+ <form id="setupForm" class="card" style="text-align:left" hidden>
+  <b>Première connexion</b>
+  <p class="muted" style="margin:4px 0 0">Entrez le code d’activation qu’on vous a donné, puis choisissez votre mot de passe. Le code ne sert qu’une fois.</p>
+  <label for="sCode">Code d’activation</label><input id="sCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required>
+  <label for="sPw">Votre mot de passe (10 caractères minimum)</label><input id="sPw" type="password" autocomplete="new-password" minlength="10" required>
+  <label for="sPw2">Le même, une deuxième fois</label><input id="sPw2" type="password" autocomplete="new-password" minlength="10" required>
+  <p class="err" id="setupErr" role="alert"></p>
+  <button class="btn dark" style="width:100%">Choisir ce mot de passe</button>
+ </form>
 </section>
 
 <div id="app" hidden>
@@ -102,6 +111,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
   <button class="tab" role="tab" data-t="cmd" aria-selected="true">Commandes <b id="nbPrep">0</b></button>
   <button class="tab" role="tab" data-t="prod" aria-selected="false">Produits et prix</button>
   <button class="tab" role="tab" data-t="idees" aria-selected="false">Idées et demandes</button>
+  <button class="tab" role="tab" data-t="compte" aria-selected="false">Mon mot de passe</button>
  </nav>
 </div></header>
 
@@ -147,6 +157,20 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    </form>
   </div>
   <div class="card"><h2>Mes produits</h2><div class="plist" id="plist"></div></div>
+ </section>
+
+ <section class="panel" id="p-compte">
+  <div class="card" style="max-width:480px">
+   <h2>Changer mon mot de passe</h2>
+   <p class="muted" style="margin-top:-4px">Les autres appareils connectés seront déconnectés.</p>
+   <form id="cForm">
+    <label for="cOld">Mot de passe actuel</label><input id="cOld" type="password" autocomplete="current-password" required>
+    <label for="cNew">Nouveau mot de passe (10 caractères minimum)</label><input id="cNew" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="cNew2">Le même, une deuxième fois</label><input id="cNew2" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="err" id="cErr" role="alert"></p>
+    <button class="btn dark">Changer le mot de passe</button>
+   </form>
+  </div>
  </section>
 
  <section class="panel" id="p-idees">
@@ -206,7 +230,13 @@ function demoApi(path,opt){
 }
 
 // --- connexion ---
-function showLogin(){$("#app").hidden=true;$("#login").hidden=false;$("#pw").focus()}
+function showLogin(setup=false){$("#app").hidden=true;$("#login").hidden=false;$("#loginForm").hidden=setup;$("#setupForm").hidden=!setup;(setup?$("#sCode"):$("#pw")).focus()}
+$("#setupForm").addEventListener("submit",async e=>{e.preventDefault();$("#setupErr").textContent="";
+ if($("#sPw").value!==$("#sPw2").value){$("#setupErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
+ try{await api("/api/admin/setup",{method:"POST",body:JSON.stringify({code:$("#sCode").value,password:$("#sPw").value})});$("#sPw").value=$("#sPw2").value=$("#sCode").value="";showApp()}catch(err){$("#setupErr").textContent=err.message}});
+$("#cForm").addEventListener("submit",async e=>{e.preventDefault();$("#cErr").textContent="";
+ if($("#cNew").value!==$("#cNew2").value){$("#cErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
+ try{await api("/api/admin/password",{method:"POST",body:JSON.stringify({old:$("#cOld").value,password:$("#cNew").value})});$("#cForm").reset();$("#cErr").textContent="Mot de passe changé ✓"}catch(err){$("#cErr").textContent=err.message}});
 async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
@@ -285,7 +315,7 @@ $("#nForm").addEventListener("submit",async e=>{e.preventDefault();$("#nErr").te
  try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:$("#nt").value,texte:$("#nx").value})});$("#nx").value="";$("#nErr").textContent="Envoyé ✓";loadNotes()}catch(err){$("#nErr").textContent=err.message}});
 
 // --- démarrage ---
-fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.ok?showApp():showLogin())
+fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.ok?showApp():showLogin(j.setup))
  .catch(()=>{DEMO=true;showApp()});
 }
 </script>

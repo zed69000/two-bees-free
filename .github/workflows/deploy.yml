@@ -1,7 +1,8 @@
 name: Déploiement Cloudflare
 # Tout est automatique : au premier lancement, ce workflow crée la base D1, le stockage photos KV,
-# le projet Pages et le mot de passe gérant, puis met le site en ligne. Les fois suivantes, il ne fait que déployer.
-# Secrets GitHub nécessaires : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_PASSWORD
+# le projet Pages et les clés Stripe éventuelles, puis met le site en ligne. Les fois suivantes, il ne fait que déployer.
+# Secrets GitHub nécessaires : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# (le mot de passe gérant est choisi sur gestion.html avec le code d’activation SETUP_CODE, voir README)
 # Facultatifs (paiement carte) : STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 on:
   push:
@@ -57,11 +58,10 @@ jobs:
 
       - name: Mots de passe et clés du site
         env:
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
         run: |
-          for S in ADMIN_PASSWORD STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
+          for S in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
             V="${!S}"
             if [ -n "$V" ]; then printf '%s' "$V" | wrangler pages secret put "$S" --project-name="$PROJECT"; echo "$S : ok"; else echo "$S : non fourni"; fi
           done
