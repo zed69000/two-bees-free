@@ -57,3 +57,23 @@ CREATE TABLE IF NOT EXISTS settings (
   k TEXT PRIMARY KEY,
   v TEXT NOT NULL
 );
+
+-- Newsletter : personnes qui veulent recevoir les nouveautés (inscription sur le site ou en commandant)
+CREATE TABLE IF NOT EXISTS subscribers (
+  email TEXT PRIMARY KEY,
+  token TEXT NOT NULL,              -- lien de désinscription personnel
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  source TEXT,                      -- site | commande
+  actif INTEGER NOT NULL DEFAULT 1,
+  ip TEXT
+);
+CREATE INDEX IF NOT EXISTS subscribers_ip ON subscribers(ip, created_at);
+
+-- Newsletters envoyées (historique)
+CREATE TABLE IF NOT EXISTS newsletters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  sujet TEXT NOT NULL,
+  texte TEXT NOT NULL,
+  envoyes INTEGER NOT NULL DEFAULT 0
+);

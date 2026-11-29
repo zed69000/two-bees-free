@@ -1,5 +1,6 @@
 import { RETRAIT } from "../_catalog.js";
 import { json, clean, ensureProducts } from "../_util.js";
+import { subscribe } from "../_newsletter.js";
 
 // POST /api/order
 // Corps : { items:{id:qty}, nom, tel, email, mode, mot, paiement:"carte"|"retrait", site:"" (piège à robots) }
@@ -64,6 +65,9 @@ export async function onRequestPost({ request, env }) {
     `INSERT INTO orders (numero, nom, tel, email, mode, mot, paiement, statut, total, lignes, ip)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip).run();
+
+  // Case « Recevoir nos nouveautés par e-mail » cochée dans le panier
+  if (email && body.newsletter === true) await subscribe(env, email, "commande", ip).catch(() => {});
 
   // Le stock est réservé tout de suite (rendu si la commande est annulée depuis l'admin)
   for (const l of lignes)

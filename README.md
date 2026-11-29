@@ -75,6 +75,29 @@ Pour déconnecter tout le monde d’un coup :
 wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE k='session_key'"
 ```
 
+## Newsletter
+
+```
+Visiteur ── formulaire « Nouveautés » (bas du site) ──┐
+Client  ── case « Recevoir nos nouveautés » (panier) ─┴─► D1 subscribers
+                                                            │
+Gérante ── onglet Newsletter : sujet + message ─► Brevo ─► e-mails (lien « Se désinscrire » personnel)
+```
+
+| Choix | Raison |
+|---|---|
+| **Case à cocher obligatoire** | Le RGPD impose un accord clair avant d'envoyer des e-mails : pas de case précochée. |
+| **Désinscription en un clic** | Obligatoire, et ça évite que les e-mails finissent en spam. Chaque inscrit a son lien personnel (`/api/desabonner`). |
+| **Brevo** | Société française, gratuit jusqu'à 300 e-mails par jour, bonne délivrabilité. |
+| **Sans Brevo** | Bouton « Copier toutes les adresses » pour envoyer depuis sa boîte mail, en Cci. |
+
+Activer l'envoi : créer un compte Brevo, valider l'adresse d'expédition, puis ajouter les secrets GitHub `BREVO_API_KEY` et `NEWSLETTER_FROM`, et relancer le déploiement.
+
+## Animations des fêtes (`public/fetes-fx.js`)
+Une idée par fête, toujours interactive : Père Noël et son traîneau tiré par deux abeilles avec neige et congère (Noël), cœurs au toucher et abeille au ballon (Saint-Valentin), chasse aux 3 œufs (Pâques), fleurs qui poussent (fête des mères, saison), avion-banderole (fête des pères), gouttes de miel (récolte).
+Pourquoi : un site de petit producteur qui « vit » avec le calendrier donne envie de revenir, et chaque fête a son coffret à mettre en avant.
+Aperçu d'une fête : `/?fete=paques` (noel, valentin, paques, meres, peres, recolte, saison).
+
 ## Au quotidien
 - **Gérant(e)** : `https://<votre-site>/gestion.html` (lien « Espace gérant » en bas du site). Produits et prix, photos, stock, commandes, idées.
 - **Fête mise en avant** (onglet Produits) : Noël, Saint-Valentin, Pâques, fête des mères, fête des pères, nouvelle récolte ou miel de saison. En « Automatique », le site suit le calendrier. Les textes, photos (`public/photos/coffret-*.jpg`, `hero*.jpg`) et animations de chaque fête sont dans l’objet `FETES` de `public/index.html`.

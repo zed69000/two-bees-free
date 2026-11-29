@@ -214,6 +214,23 @@ footer .admin{display:inline-flex;align-items:center;gap:6px;border:1px solid #f
 footer .admin:hover{background:#ffffff14}
 @media(max-width:820px){.seal{width:100px;height:100px;left:-8px;bottom:-26px}.hexprice{right:-6px;width:80px;height:90px;font-size:22px}.marquee{margin:12px -10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,#bees{display:none}.js .rv{opacity:1;transform:none}}
+
+/* newsletter */
+.news{padding-top:clamp(20px,3vw,40px)}
+.newsCard{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:26px;padding:clamp(22px,3vw,36px);box-shadow:8px 8px 0 var(--honey)}
+.newsBee{position:absolute;top:-22px;right:26px;width:54px;height:47px;overflow:visible;animation:hover 3s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-8px) rotate(-4deg)}}
+.newsRow{display:flex;gap:8px;flex-wrap:wrap}
+.newsRow input{flex:1 1 200px;font:inherit;font-size:16px;min-height:50px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink)}
+.newsRow .cta{margin:0;min-height:50px}
+.newsOk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);margin-top:12px;cursor:pointer}
+.newsOk input{margin-top:3px;width:18px;height:18px;accent-color:var(--amber);flex:none}
+.newsMsg{min-height:1.4em;margin:8px 0 0;font-weight:600}
+.newsMsg.ok{color:var(--pine)}.newsMsg.ko{color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.optin{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px;color:var(--soft);margin:8px 0 0!important;cursor:pointer}
+.optin input{width:18px!important;height:18px;min-height:0!important;margin-top:3px;accent-color:var(--amber);flex:none}
+@media(max-width:820px){.newsCard{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -312,6 +329,23 @@ footer .admin:hover{background:#ffffff14}
  </div>
 </div></section>
 
+<section class="band news" id="nouveautes"><div class="wrap">
+ <div class="newsCard rv">
+  <svg class="newsBee" viewBox="0 0 46 40" aria-hidden="true"><use href="#i-linebee"/></svg>
+  <div>
+   <h2 data-txt="news.titre" data-lbl="Nouveautés : titre">Les nouveautés dans votre boîte mail</h2>
+   <p class="lead" data-txt="news.texte" data-lbl="Nouveautés : texte">Nouvelle récolte, coffrets de fêtes, petites séries : soyez prévenu en premier. Quelques e-mails par an, jamais plus.</p>
+  </div>
+  <form id="newsForm" novalidate>
+   <label class="sr" for="nEmail">Votre adresse e-mail</label>
+   <div class="newsRow"><input id="nEmail" type="email" autocomplete="email" placeholder="votre@email.fr" maxlength="120" required><button class="cta" type="submit">Je m'inscris</button></div>
+   <label class="newsOk"><input type="checkbox" id="nAccord"> J'accepte de recevoir les nouveautés de Two Bees Free par e-mail. Désinscription en un clic dans chaque message.</label>
+   <input class="hp" id="nSite" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <p class="newsMsg" id="nMsg" role="status"></p>
+  </form>
+ </div>
+</div></section>
+
 <footer><div class="wrap"><span><b>Two Bees Free</b> · <span data-txt="pied" data-lbl="Bas de page">Apiculteurs récoltants · Sainte-Euphémie (01), Auvergne-Rhône-Alpes</span></span><span><a href="mentions.html">Mentions légales et CGV</a> · <a href="#nous">Contact</a> · <a class="admin" href="gestion.html"><svg width="13" height="13" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Espace gérant</a></span></div></footer>
 
 <div class="veil" id="veil"></div>
@@ -324,6 +358,7 @@ footer .admin:hover{background:#ffffff14}
    <label for="nom">Votre nom</label><input id="nom" required autocomplete="name" maxlength="80">
    <label for="tel">Votre téléphone</label><input id="tel" type="tel" required autocomplete="tel" maxlength="20">
    <label for="email">E-mail (pour recevoir le reçu, facultatif)</label><input id="email" type="email" autocomplete="email" maxlength="120">
+   <label class="optin"><input type="checkbox" id="oNews"> Recevoir aussi nos nouveautés par e-mail (quelques fois par an)</label>
    <label for="mode">Récupération</label><select id="mode"></select>
    <p class="where" id="rInfo" hidden></p>
    <label>Paiement</label>
@@ -342,6 +377,7 @@ footer .admin:hover{background:#ffffff14}
 </aside>
 
 <script src="textes.js"></script>
+<script src="fetes-fx.js"></script>
 <script>
 {
 const ICON={miel:"jar",epice:"loaf",bougie:"candle",bonbon:"candy",nougat:"nougat",coffret:"gift"};
@@ -369,9 +405,10 @@ const save=()=>{try{localStorage.setItem("tbf-cart",JSON.stringify(cart))}catch(
 const P=id=>CAT.products.find(x=>x.id===id);
 
 // --- Fêtes : textes, photos et animations. La gérante choisit dans gestion.html ; « auto » suit le calendrier. ---
-const SVGI=b=>"url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'+b+'</svg>')+"\")";
+// url('…') avec apostrophes : la valeur va dans un attribut style="…" (des guillemets le casseraient)
+const SVGI=b=>"url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'+b+'</svg>')+"')";
 const FX={
- snow:{n:40,img:SVGI('<circle cx="10" cy="10" r="8" fill="#fff" stroke="#e8dccb"/>'),s:[4,9]},
+ snow:{n:75,img:SVGI('<g stroke="#9fb6c9" stroke-width="1.6" stroke-linecap="round"><path d="M10 1v18M2.2 5.5l15.6 9M2.2 14.5l15.6-9"/><path d="M10 4l-2-2M10 4l2-2M10 16l-2 2M10 16l2 2" stroke-width="1.2"/></g><circle cx="10" cy="10" r="2.2" fill="#fff" stroke="#9fb6c9"/>'),s:[7,16]},
  hearts:{n:22,img:SVGI('<path d="M10 18S1 12 1 6.5A4.5 4.5 0 0 1 10 4a4.5 4.5 0 0 1 9 2.5C19 12 10 18 10 18z" fill="#d2456a"/>'),s:[10,18]},
  petals:{n:26,img:SVGI('<ellipse cx="10" cy="10" rx="5" ry="9" fill="#f6b8c8" transform="rotate(30 10 10)"/>'),s:[10,16]},
  leaves:{n:22,img:SVGI('<path d="M3 17C3 8 9 2 18 2c0 9-6 15-15 15z" fill="#d9822b"/><path d="M3 17L14 6" stroke="#9a5418"/>'),s:[12,20]},
@@ -395,6 +432,7 @@ function applyFete(id){
  $("#fImg").src=F.img;$("#fCap").textContent=F.title;$("#fTipT").textContent=F.tipT;$("#fTip").textContent=F.tip;
  const g=P("g1");if(g){$("#hexPrice").innerHTML=`<span><small>le coffret</small>${eur(g.p).replace(",00","")}</span>`;$("#hexPrice").hidden=false}
  const ac=$("#addCoffret");ac.textContent=g&&g.epuise?"Coffret en rupture de stock":"Ajouter le coffret au panier";ac.classList.toggle("off",!!(g&&g.epuise));
+ window.FeteExtras&&FeteExtras.start(id,document.querySelector(".hero"));
  const fx=FX[F.fx],box=$("#fx");box.className="fx"+(fx.up?" up":"");
  box.innerHTML=Array.from({length:fx.n},()=>`<i style="left:${Math.random()*100}%;--img:${fx.img};--s:${fx.s[0]+Math.random()*(fx.s[1]-fx.s[0])}px;--d:${9+Math.random()*10}s;--l:-${Math.random()*19}s;--x:${(Math.random()*120-60)|0}px;--r:${(Math.random()*540-270)|0}deg"></i>`).join("");
 }
@@ -489,7 +527,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
 $("#order").addEventListener("submit",async e=>{
  e.preventDefault();$("#err").textContent="";
  const data={items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
-  paiement:(document.querySelector('input[name=pay]:checked')||{}).value,site:$("#site").value};
+  paiement:(document.querySelector('input[name=pay]:checked')||{}).value,newsletter:$("#oNews").checked,site:$("#site").value};
  if(data.nom.trim().length<2){$("#err").textContent="Merci d'indiquer votre nom.";return}
  if(!/^[+0-9 .()-]{8,20}$/.test(data.tel.trim())){$("#err").textContent="Merci d'indiquer un téléphone valide.";return}
  if(!online){$("#out").innerHTML=`<div class="ok"><h3>Aperçu</h3><p>Ici, une fois le site en ligne, la commande est enregistrée${data.paiement==="carte"?" puis le client part payer sur la page sécurisée Stripe":""}.</p></div>`;return}
@@ -513,7 +551,8 @@ function boot(){
  const info=()=>{const r=$("#rInfo");r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`};
  $("#mode").addEventListener("change",info);info();
  if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
- applyTextes();applyFete(CAT.fete||"auto");chips();grid();render();reveal();
+ applyTextes();applyFete(new URLSearchParams(location.search).get("fete")||CAT.fete||"auto"); // ?fete=paques : aperçu d’une autre fête
+ chips();grid();render();reveal();
  // Mode modification des textes (?edition, ouvert depuis gestion.html) : edition.js rend les textes modifiables sur la page
  if(new URLSearchParams(location.search).has("edition")){
   window.TBF={get T(){return T},set T(v){T=v},get fete(){return FID},get online(){return online},applyFete};
@@ -521,6 +560,17 @@ function boot(){
  const a=new URLSearchParams(location.search).get("annule");
  if(a){open(true);$("#err").textContent="Paiement annulé : votre panier est toujours là, vous pouvez réessayer ou payer au retrait."}
 }
+// inscription aux nouveautés
+$("#newsForm").addEventListener("submit",async e=>{e.preventDefault();const m=$("#nMsg");m.className="newsMsg";m.textContent="";
+ const email=$("#nEmail").value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){m.classList.add("ko");m.textContent="Cette adresse e-mail ne semble pas valide.";return}
+ if(!$("#nAccord").checked){m.classList.add("ko");m.textContent="Cochez la case pour accepter de recevoir nos nouveautés.";return}
+ if(!online){m.classList.add("ok");m.textContent="Aperçu : une fois le site en ligne, l'adresse est enregistrée.";return}
+ try{const r=await fetch("/api/newsletter",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,accord:true,site:$("#nSite").value})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erreur, réessayez.");
+  m.classList.add("ok");m.textContent="Merci ! Vous serez prévenu de nos nouveautés.";$("#nEmail").value="";$("#nAccord").checked=false;
+  window.FeteExtras&&FeteExtras.cheer&&FeteExtras.cheer($("#newsForm"));
+ }catch(err){m.classList.add("ko");m.textContent=err.message}});
 fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAT=j;online=true;$("#demoNote").remove()}).catch(()=>{}).finally(boot);
 }
 </script>

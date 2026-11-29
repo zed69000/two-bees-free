@@ -31,6 +31,7 @@ header h1{font-size:28px;margin-right:auto}
 main{padding:24px 0 60px}
 .panel{display:none}.panel.on{display:block}
 .btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;background:var(--honey);color:var(--deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.dark{background:var(--deep);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line);color:var(--ink)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
@@ -109,6 +110,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
   <button class="tab" role="tab" data-t="cmd" aria-selected="true">Commandes <b id="nbPrep">0</b></button>
   <button class="tab" role="tab" data-t="prod" aria-selected="false">Produits et prix</button>
   <button class="tab" role="tab" data-t="textes" aria-selected="false">Textes du site</button>
+  <button class="tab" role="tab" data-t="news" aria-selected="false">Newsletter <b id="nbNews" style="background:var(--pine)">0</b></button>
   <button class="tab" role="tab" data-t="idees" aria-selected="false">Idées et demandes</button>
  </nav>
 </div></header>
@@ -179,6 +181,24 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  </section>
 
 
+
+ <section class="panel" id="p-news">
+  <div class="kpis"><div class="kpi"><span class="muted">Inscrits</span><b id="kNews">0</b></div><div class="kpi"><span class="muted">Ce mois-ci</span><b id="kNewsM">0</b></div><div class="kpi"><span class="muted">Newsletters envoyées</span><b id="kNewsE">0</b></div></div>
+  <div class="card">
+   <h2>Écrire une newsletter</h2>
+   <p class="muted" style="margin-top:-4px">Un sujet, un message simple : il part joliment mis en page, avec un bouton « Voir la boutique » et un lien de désinscription.</p>
+   <form id="nlForm">
+    <label for="nlSujet">Sujet</label><input id="nlSujet" maxlength="150" placeholder="Le coffret de Noël est arrivé !">
+    <label for="nlTexte">Message</label><textarea id="nlTexte" rows="7" maxlength="8000" placeholder="Bonjour,&#10;&#10;Notre coffret des fêtes est prêt…"></textarea>
+    <div class="grid2"><div><label for="nlEssai">M'envoyer un essai à</label><input id="nlEssai" type="email" placeholder="votre@email.fr"></div></div>
+    <p class="err" id="nlErr" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="nlTest">Envoyer un essai</button><button type="submit" class="btn dark" id="nlSend">Envoyer à tous les inscrits</button></div>
+    <p class="muted" id="nlOff" hidden style="margin-top:12px">L'envoi automatique n'est pas encore branché. En attendant : <button type="button" class="btn ghost" id="nlCopy" style="min-height:36px;padding:0 12px">Copier toutes les adresses</button> et collez-les en <b>Cci</b> dans votre boîte mail.</p>
+   </form>
+  </div>
+  <div class="card"><h2>Inscrits</h2><input id="nlQ" type="search" placeholder="Chercher une adresse" style="margin-bottom:10px"><div id="nlList"></div></div>
+  <div class="card"><h2>Déjà envoyées</h2><div id="nlHist"></div></div>
+ </section>
  <section class="panel" id="p-idees">
   <div class="card" id="iaCard" hidden>
    <h2>Photos à améliorer par l’IA <b class="cnt" id="iaN">0</b></h2>
@@ -237,13 +257,15 @@ function demoApi(path,opt){
   return {products:demoData.products,categories:demoData.cats}}
  if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
  if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{}}}
+ if(path.startsWith("/api/admin/newsletter")){demoData.nl=demoData.nl||{inscrits:[{email:"claire.m@exemple.fr",created_at:"2026-11-28 18:12:00",source:"commande"},{email:"julien.r@exemple.fr",created_at:"2026-11-20 09:40:00",source:"site"}],envois:[],envoi:false};
+  if(opt.method==="DELETE"){const e=new URLSearchParams(path.split("?")[1]).get("email");demoData.nl.inscrits=demoData.nl.inscrits.filter(x=>x.email!==e)}return demoData.nl}
  if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
 }
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -384,6 +406,33 @@ $("#notes").addEventListener("change",async e=>{const s=e.target.closest("[data-
 $("#nForm").addEventListener("submit",async e=>{e.preventDefault();$("#nErr").textContent="";
  try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:$("#nt").value,texte:$("#nx").value})});$("#nx").value="";$("#nErr").textContent="Envoyé ✓";loadNotes()}catch(err){$("#nErr").textContent=err.message}});
 
+
+// --- newsletter ---
+let NL={inscrits:[],envois:[],envoi:false};
+async function loadNews(){NL=await api("/api/admin/newsletter");drawNews()}
+function drawNews(){
+ const n=NL.inscrits.length,m=new Date().toISOString().slice(0,7);
+ $("#nbNews").textContent=n;$("#kNews").textContent=n;$("#kNewsM").textContent=NL.inscrits.filter(x=>x.created_at.startsWith(m)).length;$("#kNewsE").textContent=NL.envois.length;
+ $("#nlSend").textContent=`Envoyer à tous les inscrits (${n})`;$("#nlOff").hidden=NL.envoi;$("#nlTest").disabled=$("#nlSend").disabled=!NL.envoi;
+ const q=$("#nlQ").value.trim().toLowerCase(),L=NL.inscrits.filter(x=>!q||x.email.includes(q));
+ $("#nlList").innerHTML=L.length?L.map(x=>`<div class="note"><div><b>${esc(x.email)}</b><br><span class="muted">${esc(x.created_at.slice(0,10).split("-").reverse().join("/"))} · ${x.source==="commande"?"en commandant":"sur le site"}</span></div><button class="btn ghost" data-unsub="${esc(x.email)}" style="min-height:36px">Retirer</button></div>`).join(""):'<p class="muted">Personne pour le moment. Le formulaire est en bas du site et dans le panier.</p>';
+ $("#nlHist").innerHTML=NL.envois.length?NL.envois.map(x=>`<div class="note"><div><b>${esc(x.sujet)}</b><br><span class="muted">${esc(x.created_at.slice(0,10).split("-").reverse().join("/"))} · ${x.envoyes} destinataire${x.envoyes>1?"s":""}</span></div></div>`).join(""):'<p class="muted">Aucune newsletter envoyée.</p>';
+}
+$("#nlQ").addEventListener("input",drawNews);
+$("#nlList").addEventListener("click",async e=>{const b=e.target.closest("[data-unsub]");if(!b)return;
+ if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Confirmer";setTimeout(()=>{b.dataset.armed="";b.textContent="Retirer"},4000);return}
+ try{await api("/api/admin/newsletter?email="+encodeURIComponent(b.dataset.unsub),{method:"DELETE"});loadNews()}catch(err){$("#nlErr").textContent=err.message}});
+$("#nlCopy").addEventListener("click",async()=>{const t=NL.inscrits.map(x=>x.email).join(", ");try{await navigator.clipboard.writeText(t);$("#nlCopy").textContent="Copié ✓"}catch(e){$("#nlErr").textContent=t}});
+async function nlSend(essai){$("#nlErr").textContent="";
+ const body={sujet:$("#nlSujet").value,texte:$("#nlTexte").value};if(essai){if(!$("#nlEssai").value.trim()){$("#nlErr").textContent="Indiquez l'adresse où recevoir l'essai.";return}body.essai=$("#nlEssai").value.trim()}
+ const b=essai?$("#nlTest"):$("#nlSend");b.disabled=true;
+ try{const j=await api("/api/admin/newsletter",{method:"POST",body:JSON.stringify(body)});$("#nlErr").textContent=essai?"Essai envoyé ✓ Regardez votre boîte mail.":`Envoyée à ${j.envoyes} personne${j.envoyes>1?"s":""} ✓`;if(!essai){$("#nlForm").reset();loadNews()}}
+ catch(err){$("#nlErr").textContent=err.message}finally{b.disabled=false}}
+let nlArm=false;
+$("#nlTest").addEventListener("click",()=>nlSend(true));
+$("#nlForm").addEventListener("submit",e=>{e.preventDefault();
+ if(!nlArm){nlArm=true;$("#nlSend").textContent=`Confirmer l'envoi à ${NL.inscrits.length} personne${NL.inscrits.length>1?"s":""}`;setTimeout(()=>{nlArm=false;drawNews()},5000);return}
+ nlArm=false;nlSend(false)});
 // --- démarrage ---
 fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j.google)googleLogin(j.google);else $("#gErr").textContent="Connexion Google pas encore configurée (GOOGLE_CLIENT_ID).";j.ok?showApp():showLogin()})
  .catch(()=>{DEMO=true;showApp()});

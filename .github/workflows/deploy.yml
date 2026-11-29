@@ -60,8 +60,10 @@ jobs:
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
         run: |
-          for S in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
+          for S in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET BREVO_API_KEY NEWSLETTER_FROM; do
             V="${!S}"
             if [ -n "$V" ]; then printf '%s' "$V" | wrangler pages secret put "$S" --project-name="$PROJECT"; echo "$S : ok"; else echo "$S : non fourni"; fi
           done
