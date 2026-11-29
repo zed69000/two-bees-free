@@ -5,11 +5,12 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "two-bees-free"
-database_id = "A_REMPLACER_par_l_id_donne_par_wrangler_d1_create"
+database_id = "0557ce6e-fcae-492e-9839-b97523e352eb"
 
-[[r2_buckets]]
+# Photos de la gérante : Workers KV (gratuit sans carte bancaire, contrairement à R2)
+[[kv_namespaces]]
 binding = "PHOTOS"
-bucket_name = "two-bees-free-photos"
+id = "9dda0d99b7f44ed3a48804e07cd126a7"
 
 # Secrets (jamais dans ce fichier) :
 #   npx wrangler pages secret put ADMIN_PASSWORD        (10 caractères minimum)

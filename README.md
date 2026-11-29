@@ -21,7 +21,7 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
                                   ▼
                       gestion.html (mot de passe) ◄──────────── commandes regroupées
                       · Commandes : à préparer, prêtes, payées    produits, prix, photos, stock
-                      · Produits : prix, photos (R2), stock       idées et demandes
+                      · Produits : prix, photos (KV) , stock       idées et demandes
                       · Idées : notes que Claude traite
 ```
 
@@ -34,7 +34,7 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
 | **Prix recalculés côté serveur** | Le navigateur n'envoie que des identifiants et des quantités. Personne ne peut modifier un prix dans la page pour payer moins. |
 | **Webhook signé** | Une commande ne passe « payée » que si Stripe le confirme avec sa signature secrète. |
 | **D1 (base SQLite)** | Les commandes, produits et idées sont au même endroit, consultables depuis l'espace gérant. |
-| **R2 pour les photos** | La gérante envoie ses photos depuis son téléphone, sans toucher au code. Les photos sont réduites à 1600 px avant envoi. |
+| **Workers KV pour les photos** | La gérante envoie ses photos depuis son téléphone, sans toucher au code. Les photos sont réduites à 1600 px avant envoi. KV plutôt que R2 : R2 demande une carte bancaire même pour l’offre gratuite. |
 | **Session par cookie HttpOnly signé** | Le mot de passe n'est jamais stocké dans le navigateur ; 8 essais ratés par heure max ; déconnexion au bout de 7 jours. |
 | **Paiement au retrait conservé** | Beaucoup de clients d'un producteur local préfèrent payer sur place ; c'est aussi le plan B si Stripe n'est pas encore activé. |
 | **Stock facultatif** | Petites séries pour Noël : on peut fixer un stock (le produit passe « Épuisé ») ou le laisser illimité. Une commande annulée rend le stock. |
@@ -45,13 +45,13 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
 npm i -g wrangler && wrangler login
 wrangler d1 create two-bees-free          # copier l'id dans wrangler.toml
 wrangler d1 execute two-bees-free --remote --file=schema.sql
-wrangler r2 bucket create two-bees-free-photos
+wrangler kv namespace create two-bees-free-photos   # copier l’id dans wrangler.toml
 wrangler pages project create two-bees-free --production-branch=main
 wrangler pages secret put ADMIN_PASSWORD --project-name=two-bees-free     # 10 caractères minimum
 wrangler pages deploy public --project-name=two-bees-free
 ```
 
-Puis dans Cloudflare > Pages > two-bees-free > Paramètres > Liaisons, vérifier : D1 `DB` et R2 `PHOTOS`.
+Puis dans Cloudflare > Pages > two-bees-free > Paramètres > Liaisons, vérifier : D1 `DB` et KV `PHOTOS`.
 
 ### Activer la carte bancaire (Stripe)
 1. Créer le compte sur stripe.com (SIRET et RIB demandés).
@@ -61,7 +61,7 @@ Puis dans Cloudflare > Pages > two-bees-free > Paramètres > Liaisons, vérifier
 Tant que la clé Stripe n'est pas mise, le site propose seulement le paiement au retrait.
 
 ### Déploiement automatique (recommandé)
-Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_PASSWORD` (et plus tard `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Au premier lancement, le workflow crée lui-même la base D1, le stockage R2 et le projet Pages, puis déploie. Ensuite, chaque `git push` sur `main` redéploie.
+Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_PASSWORD` (et plus tard `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Au premier lancement, le workflow crée lui-même la base D1, le stockage photos KV et le projet Pages, puis déploie. Ensuite, chaque `git push` sur `main` redéploie.
 
 Pourquoi : les clés restent dans les secrets GitHub, chiffrés, jamais dans le code ni dans une conversation.
 

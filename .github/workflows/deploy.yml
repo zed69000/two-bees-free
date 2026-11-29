@@ -1,5 +1,5 @@
 name: Déploiement Cloudflare
-# Tout est automatique : au premier lancement, ce workflow crée la base D1, le stockage photos R2,
+# Tout est automatique : au premier lancement, ce workflow crée la base D1, le stockage photos KV,
 # le projet Pages et le mot de passe gérant, puis met le site en ligne. Les fois suivantes, il ne fait que déployer.
 # Secrets GitHub nécessaires : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_PASSWORD
 # Facultatifs (paiement carte) : STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
@@ -42,8 +42,15 @@ jobs:
           sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
           wrangler d1 execute two-bees-free --remote --file=schema.sql --yes
 
-      - name: Stockage photos R2 (création si besoin)
-        run: wrangler r2 bucket list | grep -q "two-bees-free-photos" || wrangler r2 bucket create two-bees-free-photos
+      - name: Stockage photos KV (création si besoin)
+        run: |
+          ID=$(wrangler kv namespace list | jq -r ".[] | select(.title==\"two-bees-free-photos\") | .id")
+          if [ -z "$ID" ]; then
+            wrangler kv namespace create two-bees-free-photos
+            ID=$(wrangler kv namespace list | jq -r ".[] | select(.title==\"two-bees-free-photos\") | .id")
+          fi
+          echo "KV : $ID"
+          sed -i "s/^id = .*/id = \"$ID\"/" wrangler.toml
 
       - name: Projet Pages (création si besoin)
         run: wrangler pages project list | grep -q "$PROJECT" || wrangler pages project create "$PROJECT" --production-branch=main
