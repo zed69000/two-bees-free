@@ -77,7 +77,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 @media(pointer:fine){.picks .cam{display:none}}@media(pointer:coarse){.dz{display:none}}
 .cnt{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font:700 15px/1.6 inherit;vertical-align:middle}
 .ia-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.ia-row:first-child{border-top:0}
-.ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.55}
+.ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.85}.ia-pics{display:grid;gap:6px;align-content:start}.ia-pics .after{position:relative;display:block}.ia-pics .after span{position:absolute;left:6px;bottom:6px;background:var(--pine);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
 .ia-row details{margin-bottom:8px}.ia-row summary{cursor:pointer;font-weight:700}.ia-row textarea{font:13px/1.4 ui-monospace,monospace;margin-top:6px}
 .ia-row .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ia-row .row select{width:auto}.ia-row .row a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:640px){.ia-row{grid-template-columns:80px minmax(0,1fr)}.ia-row img{width:80px;height:80px}}
@@ -392,16 +392,18 @@ Photo : ${url}
 Produit : ${nom}${p&&p.d?" — "+p.d:""}
 Souhait de la gérante : ${n.texte||"(aucun, juste la rendre plus belle)"}
 
-Avec comfy_retouche : télécharge la photo, masque blanc sur le fond et la lumière seulement (le produit, le pot et l’étiquette restent intacts), force 0.8.
+Avec comfy_retouche : télécharge la photo dans ref/ia/ du projet two-bees-free, fais un masque BLANC sur tout le fond (mordant de 3 px sur le bord du produit pour éviter un halo, petits trous du produit en noir) et NOIR sur le produit, le pot et l’étiquette, qui restent intacts ; force 0.95.
 Prompt : professional artisan product photo of ${p?p.n:"a handmade honey product"}, same product, same jar and label kept exactly, soft natural daylight from the side, warm honey tones, clean simple background (light wood table, linen, a few beeswax and honeycomb details), shallow depth of field, sharp focus on the product, appetizing, authentic and cosy, high detail
 Négatif : text, letters, watermark, logo change, deformed label, extra jars, plastic look, oversaturated, blurry product, cartoon
-Puis montre-moi le résultat ; si c’est bon, mets-le comme photo du produit « ${p?p.n:"?"} » dans la gestion et passe la demande à « Fait ».`;
+Regarde le résultat (pas de halo, produit intact, pas de faux texte) ; refais-le si besoin.
+Puis remets-la sur le site : node scripts/remettre-photo.mjs ${n.id} <image améliorée>
+(elle devient la photo du produit « ${p?p.n:"?"} » et la demande passe à « Fait »). Montre-moi l’avant / après.`;
 }
 async function loadNotes(){notes=(await api("/api/admin/notes")).notes;
  const ia=notes.filter(n=>n.type==="photo_ia");notes=notes.filter(n=>n.type!=="photo_ia");
  $("#iaCard").hidden=!ia.length;$("#iaN").textContent=ia.filter(n=>n.statut!=="fait").length;
  $("#iaList").innerHTML=ia.map(n=>{const p=products.find(x=>x.id===n.produit);return `<div class="ia-row ${n.statut}">
-  <a href="${esc(imgUrl(n.img))}" target="_blank" rel="noopener"><img src="${esc(imgUrl(n.img))}" alt="Photo envoyée"></a>
+  <div class="ia-pics"><a href="${esc(imgUrl(n.img))}" target="_blank" rel="noopener"><img src="${esc(imgUrl(n.img))}" alt="Photo envoyée"></a>${n.reponse?`<a href="${esc(imgUrl(n.reponse))}" target="_blank" rel="noopener" class="after"><img src="${esc(imgUrl(n.reponse))}" alt="Photo améliorée"><span>Après</span></a>`:""}</div>
   <div><b>${esc(p?p.n+(p.w?" · "+p.w:""):"Produit supprimé")}</b> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span>
    <p>${n.texte?"« "+esc(n.texte)+" »":'<span class="muted">Pas de souhait particulier</span>'}</p>
    <details><summary>Message pour Musclor</summary><textarea readonly rows="9">${esc(promptIA(n,p))}</textarea></details>
