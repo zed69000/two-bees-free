@@ -2,7 +2,7 @@ import { json, sessionCookie, logoutCookie, isAdmin, hasPassword, checkPassword,
 
 // GET : suis-je connecté(e) ? setup = true tant que la gérante n'a pas choisi son mot de passe.
 export async function onRequestGet({ request, env }) {
-  return json({ ok: await isAdmin(request, env), setup: !(await hasPassword(env)) });
+  return json({ ok: await isAdmin(request, env), setup: !(await hasPassword(env)), google: env.GOOGLE_CLIENT_ID || null });
 }
 
 // POST { password } : connexion. 8 erreurs par heure max par adresse IP.

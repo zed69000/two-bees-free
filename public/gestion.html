@@ -86,6 +86,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  <svg width="60" height="68" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f4b740"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg>
  <h1>Espace gérant</h1>
  <p class="muted">Two Bees Free · accès réservé</p>
+ <div id="gCard" class="card" hidden><div id="gBtn" style="display:flex;justify-content:center"></div><p class="err" id="gErr" role="alert"></p><p class="muted" style="margin:6px 0 0;font-size:.85em">ou avec le mot de passe :</p></div>
  <form id="loginForm" class="card" style="text-align:left">
   <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
   <p class="err" id="loginErr" role="alert"></p>
@@ -243,7 +244,15 @@ $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
  try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("#pw").value})});$("#pw").value="";showApp()}catch(err){$("#loginErr").textContent=err.message}});
-$("#logout").addEventListener("click",async()=>{try{await api("/api/admin/login",{method:"DELETE"})}catch(e){}showLogin()});
+$("#logout").addEventListener("click",async()=>{try{await api("/api/admin/login",{method:"DELETE"})}catch(e){}window.google?.accounts.id.disableAutoSelect();showLogin()});
+// Connexion Google : seules les adresses de ADMIN_EMAILS (Cloudflare) sont acceptées par /api/admin/google
+function googleLogin(clientId){
+ const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+ s.onload=()=>{google.accounts.id.initialize({client_id:clientId,callback:async r=>{$("#gErr").textContent="";
+   try{await api("/api/admin/google",{method:"POST",body:JSON.stringify({credential:r.credential})});showApp()}catch(err){$("#gErr").textContent=err.message}}});
+  google.accounts.id.renderButton($("#gBtn"),{theme:"filled_black",size:"large",shape:"pill",text:"signin_with",locale:"fr"});$("#gCard").hidden=false};
+ document.head.appendChild(s);
+}
 
 // --- onglets ---
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
@@ -315,7 +324,7 @@ $("#nForm").addEventListener("submit",async e=>{e.preventDefault();$("#nErr").te
  try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:$("#nt").value,texte:$("#nx").value})});$("#nx").value="";$("#nErr").textContent="Envoyé ✓";loadNotes()}catch(err){$("#nErr").textContent=err.message}});
 
 // --- démarrage ---
-fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.ok?showApp():showLogin(j.setup))
+fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j.google)googleLogin(j.google);j.ok?showApp():showLogin(j.setup)})
  .catch(()=>{DEMO=true;showApp()});
 }
 </script>

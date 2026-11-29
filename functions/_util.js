@@ -61,6 +61,8 @@ export const clearFails = (env, ip) => env.DB.prepare("DELETE FROM login_fails W
 const COOKIE = "tbf_admin";
 export async function sessionCookie(env) {
   const exp = Math.floor(Date.now() / 1000) + 7 * 86400;
+  // Connexion Google sans mot de passe choisi : pas encore de clé de session, on la crée
+  await env.DB.prepare("INSERT OR IGNORE INTO settings (k,v) VALUES ('session_key',?)").bind(b64(crypto.getRandomValues(new Uint8Array(32)))).run();
   const sig = await hmac(await setting(env, "session_key"), String(exp));
   return `${COOKIE}=${exp}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${7 * 86400}`;
 }
