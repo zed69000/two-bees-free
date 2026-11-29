@@ -60,8 +60,10 @@ Puis dans Cloudflare > Pages > two-bees-free > Paramètres > Liaisons, vérifier
 4. `wrangler pages secret put STRIPE_WEBHOOK_SECRET` (le `whsec_…` affiché).
 Tant que la clé Stripe n'est pas mise, le site propose seulement le paiement au retrait.
 
-### Déploiement automatique
-Chaque `git push` sur `main` redéploie (`.github/workflows/deploy.yml`). Secrets GitHub à ajouter : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+### Déploiement automatique (recommandé)
+Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_PASSWORD` (et plus tard `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). Au premier lancement, le workflow crée lui-même la base D1, le stockage R2 et le projet Pages, puis déploie. Ensuite, chaque `git push` sur `main` redéploie.
+
+Pourquoi : les clés restent dans les secrets GitHub, chiffrés, jamais dans le code ni dans une conversation.
 
 ## Au quotidien
 - **Gérant(e)** : `https://<votre-site>/gestion.html`. Produits et prix, photos, stock, commandes, idées.
