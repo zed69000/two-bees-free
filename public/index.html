@@ -139,12 +139,18 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 @keyframes spin{to{transform:rotate(360deg)}}
 .seal{position:absolute;left:-30px;bottom:-34px;width:132px;height:132px;z-index:2;filter:drop-shadow(0 8px 14px #1d1a1733)}
 .seal .ring{animation:spin 30s linear infinite;transform-origin:66px 66px}
-.flyer{position:absolute;width:46px;height:40px;z-index:3;pointer-events:none;offset-rotate:auto 0deg}
-.flyer.f1{offset-path:path("M-40 120 C 140 20, 300 220, 520 90 S 820 40, 980 160");animation:path 14s linear infinite}
-.flyer.f2{offset-path:path("M1000 320 C 820 420, 620 220, 420 330 S 120 420, -60 300");animation:path 18s linear infinite;animation-delay:-7s;width:34px;height:30px}
-@keyframes path{from{offset-distance:0%}to{offset-distance:100%}}
-.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .12s ease-in-out infinite alternate}
-@keyframes flap{to{transform:scaleY(.45)}}
+/* ruches en filigrane et abeilles qui vont et viennent sur toute la page */
+.band{position:relative}.band>.wrap{position:relative;z-index:1}
+.hive{position:absolute;z-index:0;width:clamp(96px,11vw,150px);aspect-ratio:120/140;color:#1d1a17;opacity:.13;pointer-events:none}
+.feat .hive{color:#f0a422;opacity:.22}
+.hive.h-hero{left:max(1.5vw,8px);bottom:-6px}.hive.h-fete{right:3vw;bottom:24px}.hive.h-shop{right:2vw;top:28px}.hive.h-how{left:2vw;bottom:18px}.hive.h-nous{left:3vw;bottom:10px}
+#bees{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none}
+.abeille,.tip svg{overflow:visible}
+.abeille{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*.87);will-change:transform;transition:opacity .35s}
+/* ailes d’abeille : ~200 battements par seconde, l’œil ne voit qu’un voile flou qui scintille */
+.wings{filter:blur(.5px)}
+.bw{animation:buzz .06s linear infinite alternate}.bw.b2{animation-delay:-.03s}
+@keyframes buzz{from{opacity:.9}to{opacity:.2}}
 .fx{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .fx i{position:absolute;top:-24px;width:var(--s);height:var(--s);background:var(--img) center/contain no-repeat;animation:fall var(--d) linear infinite;animation-delay:var(--l);opacity:.9}
 .fx.up i{top:auto;bottom:-24px;animation-name:rise}
@@ -201,7 +207,7 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 footer .admin{display:inline-flex;align-items:center;gap:6px;border:1px solid #f6e6cf55;border-radius:999px;padding:6px 14px;text-decoration:none}
 footer .admin:hover{background:#ffffff14}
 @media(max-width:820px){.seal{width:100px;height:100px;left:-8px;bottom:-26px}.hexprice{right:-6px;width:80px;height:90px;font-size:22px}.marquee{margin:12px -10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,.flyer{display:none}.js .rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx,#bees{display:none}.js .rv{opacity:1;transform:none}}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -215,7 +221,8 @@ footer .admin:hover{background:#ffffff14}
  <symbol id="i-gift" viewBox="0 0 100 100"><rect x="16" y="40" width="68" height="48" rx="4" fill="#2e5e4a"/><rect x="12" y="30" width="76" height="14" rx="3" fill="#3d7a60"/><rect x="45" y="30" width="10" height="58" fill="#c2413a"/><path d="M50 30c-10-16-26-10-18 0zM50 30c10-16 26-10 18 0z" fill="#c2413a"/><g fill="#f4b740"><circle cx="28" cy="60" r="3"/><circle cx="70" cy="70" r="3"/><circle cx="32" cy="78" r="3"/></g></symbol>
  <symbol id="i-bee" viewBox="-20 -24 50 40"><ellipse cx="0" cy="-12" rx="10" ry="8" fill="#fff" opacity=".9"/><ellipse cx="12" cy="-12" rx="10" ry="8" fill="#fff" opacity=".9"/><ellipse cx="6" cy="0" rx="16" ry="11" fill="#f4c64c"/><path d="M0 -10v20M8 -11v22" stroke="#3b2a1a" stroke-width="4"/><circle cx="22" cy="-2" r="7" fill="#3b2a1a"/><path d="M18 -9l6-8 8 4z" fill="#c2413a"/><circle cx="32" cy="-13" r="2.5" fill="#fff"/></symbol>
  <symbol id="i-fir" viewBox="0 0 60 100"><rect x="26" y="80" width="8" height="14" fill="#6e4a2a"/><path d="M30 4L6 44h12L2 70h14L0 86h60L44 70h14L42 44h12z" fill="#2e5e4a"/><path d="M30 4L18 26h24zM14 44h32M10 70h40" stroke="#fff" stroke-width="3" opacity=".8"/></symbol>
-<symbol id="i-linebee" viewBox="0 0 46 40"><g fill="#fff" stroke="#1d1a17" stroke-width="1.6"><ellipse class="wing" cx="17" cy="11" rx="6" ry="9" transform="rotate(-20 17 11)"/><ellipse class="wing" cx="27" cy="10" rx="5" ry="8" transform="rotate(18 27 10)"/></g><ellipse cx="22" cy="25" rx="13" ry="9" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><path d="M17 17v16M23 16v18M29 18v14" stroke="#1d1a17" stroke-width="2.2"/><circle cx="35" cy="22" r="4.4" fill="#1d1a17"/><path d="M9 25l-5 1" stroke="#1d1a17" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-hive" viewBox="0 0 120 140"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 30h112l-9-17H13z"/><rect x="12" y="30" width="96" height="40" rx="2"/><path d="M44 50h32M20 40h10M90 60h10"/><rect x="12" y="70" width="96" height="40" rx="2"/><path d="M44 88h32M24 98h12M84 80h12"/><path d="M38 110h44l7 7H31z"/><path d="M22 117v20M98 117v20M14 137h92"/></g><rect x="44" y="104" width="32" height="5" rx="2" fill="currentColor"/><g fill="currentColor"><circle cx="96" cy="44" r="1.6"/><circle cx="100" cy="48" r="1.6"/><circle cx="94" cy="50" r="1.6"/><circle cx="26" cy="84" r="1.6"/><circle cx="30" cy="88" r="1.6"/></g></symbol>
+<symbol id="i-linebee" viewBox="0 0 46 40" overflow="visible"><g class="wings" fill="#fff" fill-opacity=".6" stroke="#1d1a17" stroke-opacity=".45" stroke-width="1"><ellipse class="bw" cx="18" cy="8" rx="5.5" ry="9" transform="rotate(-40 20 17)"/><ellipse class="bw b2" cx="18" cy="8" rx="5.5" ry="9" transform="rotate(-10 20 17)"/><ellipse class="bw b2" cx="26" cy="9" rx="4.5" ry="7.5" transform="rotate(10 25 17)"/><ellipse class="bw" cx="26" cy="9" rx="4.5" ry="7.5" transform="rotate(38 25 17)"/></g><ellipse cx="22" cy="25" rx="13" ry="9" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><path d="M17 17v16M23 16v18M29 18v14" stroke="#1d1a17" stroke-width="2.2"/><circle cx="35" cy="22" r="4.4" fill="#1d1a17"/><path d="M9 25l-5 1" stroke="#1d1a17" stroke-width="2" stroke-linecap="round"/><path d="M37 18c1-4 3-6 5-6M35 18c0-4 1-6 3-7" fill="none" stroke="#1d1a17" stroke-width="1.1" stroke-linecap="round"/></symbol>
 </defs></svg>
 
 <header><div class="wrap">
@@ -226,8 +233,7 @@ footer .admin:hover{background:#ffffff14}
 
 <section class="hero" id="top">
  <div class="fx" id="fx" aria-hidden="true"></div>
- <svg class="flyer f1" aria-hidden="true"><use href="#i-linebee"/></svg>
- <svg class="flyer f2" aria-hidden="true"><use href="#i-linebee"/></svg>
+ <svg class="hive h-hero" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg>
  <div class="wrap">
  <div class="rv">
   <span class="tag" id="fTag">Apiculteurs récoltants · Sainte-Euphémie, Ain · Auvergne-Rhône-Alpes</span>
@@ -253,7 +259,7 @@ footer .admin:hover{background:#ffffff14}
 
 <div class="marquee" aria-hidden="true"><div class="mq" id="mq"></div></div>
 
-<section class="band feat" id="fete"><div class="wrap">
+<section class="band feat" id="fete"><svg class="hive h-fete" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv">
   <span class="kicker" id="fKick">Spécial Noël</span>
   <h2 id="fTitle">Le coffret des fêtes</h2>
@@ -265,7 +271,7 @@ footer .admin:hover{background:#ffffff14}
  <div class="tip rv" style="--i:3"><svg viewBox="0 0 46 40" aria-hidden="true"><use href="#i-linebee"/></svg><div><b id="fTipT">Pensez-y tôt</b><p id="fTip">Nos séries sont petites : commandez dès maintenant pour être servi avant Noël. On vous prévient dès que votre commande est prête.</p></div></div>
 </div></section>
 
-<section class="band" id="boutique"><div class="wrap">
+<section class="band" id="boutique"><svg class="hive h-shop" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv"><h2>La boutique</h2>
  <p class="lead">Chaque pot, chaque bougie, chaque nougat passe entre nos mains avant d'arriver chez vous.</p></div>
  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
@@ -273,7 +279,7 @@ footer .admin:hover{background:#ffffff14}
  <p class="note" id="demoNote">Prix d'exemple, à remplacer par les vôtres.</p>
 </div></section>
 
-<section class="band how" id="comment"><div class="wrap">
+<section class="band how" id="comment"><svg class="hive h-how" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv"><h2>Comment commander</h2>
  <p class="lead">Simple, sans compte à créer.</p></div>
  <div class="steps">
@@ -283,7 +289,7 @@ footer .admin:hover{background:#ffffff14}
  </div>
 </div></section>
 
-<section class="band about" id="nous"><div class="wrap">
+<section class="band about" id="nous"><svg class="hive h-nous" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv">
   <h2>Qui sommes-nous</h2>
   <p class="lead">Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.</p>
@@ -398,6 +404,41 @@ function applyFete(id){
  box.innerHTML=Array.from({length:fx.n},()=>`<i style="left:${Math.random()*100}%;--img:${fx.img};--s:${fx.s[0]+Math.random()*(fx.s[1]-fx.s[0])}px;--d:${9+Math.random()*10}s;--l:-${Math.random()*19}s;--x:${(Math.random()*120-60)|0}px;--r:${(Math.random()*540-270)|0}deg"></i>`).join("");
 }
 $("#mq").innerHTML=Array(2).fill(["Miel de nos ruches","Pains d'épices maison","Nougats au miel","Bougies en cire d'abeille","Bonbons et sucettes","Récolté à Sainte-Euphémie"].map(x=>`<span>${x}</span><i></i>`).join("")).join("");
+// abeilles : chacune a sa ruche (filigrane). Elle en sort, va butiner autour en zigzaguant, fait du vol stationnaire
+// avec de petits sursauts, puis rentre par l’entrée et y reste un moment. Elle se retourne quand elle change de sens
+// (jamais la tête en bas) et penche dans les montées et les descentes. Ailes : voile flou qui scintille (CSS .bw).
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+ const R=Math.random,layer=document.createElement("div");layer.id="bees";layer.setAttribute("aria-hidden","true");document.body.append(layer);
+ const door=h=>{const r=h.getBoundingClientRect();return {x:r.left+scrollX+r.width*.5,y:r.top+scrollY+r.height*(106/140)}};
+ const bees=[...document.querySelectorAll(".hive")].flatMap((hive,i)=>Array.from({length:i?2:3},()=>{
+  const w=24+R()*14,el=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  el.setAttribute("viewBox","0 0 46 40");el.setAttribute("class","abeille");el.style.setProperty("--w",w+"px");el.style.opacity=0;
+  el.innerHTML='<use href="#i-linebee"/>';layer.append(el);
+  return {el,hive,w,x:0,y:0,vx:0,vy:0,tx:0,ty:0,mode:"in",wait:R()*5,hold:0,trips:0,dir:1,t:R()*9};
+ }));
+ const roam=b=>{const d=door(b.hive),W=document.documentElement.clientWidth;
+  b.tx=Math.max(10,Math.min(W-50,d.x+(R()-.5)*760));b.ty=Math.max(10,d.y-60-R()*380)};
+ let last=0;
+ const fly=ts=>{const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(!document.hidden)for(const b of bees){b.t+=dt;
+   if(b.mode==="in"){if((b.wait-=dt)>0)continue;
+    const d=door(b.hive);b.x=d.x;b.y=d.y;b.vx=(R()-.5)*40;b.vy=-60;b.mode="out";b.trips=2+(R()*4|0);roam(b);b.el.style.opacity=1}
+   if(b.mode==="home"){const d=door(b.hive);b.tx=d.x;b.ty=d.y}
+   const dx=b.tx-b.x,dy=b.ty-b.y,dist=Math.hypot(dx,dy)||1;
+   if(b.hold>0){b.hold-=dt;b.vx=b.vx*.92+(R()-.5)*540*dt;b.vy=b.vy*.92+(R()-.5)*540*dt;
+    if(b.hold<=0){if(--b.trips>0)roam(b);else b.mode="home"}}
+   else if(b.mode==="home"&&dist<8){b.mode="in";b.wait=2+R()*6;b.el.style.opacity=0;continue}
+   else if(b.mode==="out"&&dist<24)b.hold=.5+R()*2.2;
+   else{const sp=(b.mode==="home"&&dist<80?40+dist:120+60*Math.sin(b.t*1.7)),wob=b.mode==="home"&&dist<80?0:Math.sin(b.t*4.1)*70;
+    b.vx+=(dx/dist*sp-dy/dist*wob-b.vx)*dt*3;b.vy+=(dy/dist*sp+dx/dist*wob-b.vy)*dt*3}
+   b.x+=b.vx*dt;b.y+=b.vy*dt;
+   if(Math.abs(b.vx)>30)b.dir=b.vx>0?1:-1;
+   const tilt=Math.max(-20,Math.min(20,b.vy*.12))*b.dir,k=b.mode==="home"?Math.max(.35,Math.min(1,dist/60)):1;
+   b.el.style.transform=`translate(${(b.x-b.w/2).toFixed(1)}px,${(b.y-b.w*.43+Math.sin(b.t*11)*1.6).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scale(${(k*b.dir).toFixed(2)},${k.toFixed(2)})`;
+  }
+  requestAnimationFrame(fly)};
+ requestAnimationFrame(fly);
+}
 // apparition au défilement
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -40px"}):null;
 const reveal=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>io?io.observe(el):el.classList.add("in"));
