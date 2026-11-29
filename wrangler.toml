@@ -13,6 +13,6 @@ binding = "PHOTOS"
 id = "9dda0d99b7f44ed3a48804e07cd126a7"
 
 # Secrets (jamais dans ce fichier) :
-#   npx wrangler pages secret put ADMIN_PASSWORD        (10 caractères minimum)
+#   Connexion gérant : GOOGLE_CLIENT_ID et ADMIN_EMAILS (Google uniquement, pas de mot de passe)
 #   npx wrangler pages secret put STRIPE_SECRET_KEY     (sk_live_... ou sk_test_... pour essayer)
 #   npx wrangler pages secret put STRIPE_WEBHOOK_SECRET (whsec_...)

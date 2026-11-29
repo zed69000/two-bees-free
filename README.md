@@ -19,7 +19,7 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
    (signature vérifiée) → « payée »               │
                     └─────────────┬───────────────┘
                                   ▼
-                      gestion.html (mot de passe) ◄──────────── commandes regroupées
+                      gestion.html (Google)      ◄──────────── commandes regroupées
                       · Commandes : à préparer, prêtes, payées    produits, prix, photos, stock
                       · Produits : prix, photos (KV) , stock       idées et demandes
                       · Idées : notes que Claude traite
@@ -35,12 +35,11 @@ Paiement **par carte en ligne (Stripe)** ou **au retrait**, au choix du client. 
 | **Webhook signé** | Une commande ne passe « payée » que si Stripe le confirme avec sa signature secrète. |
 | **D1 (base SQLite)** | Les commandes, produits et idées sont au même endroit, consultables depuis l'espace gérant. |
 | **Workers KV pour les photos** | La gérante envoie ses photos depuis son téléphone, sans toucher au code. Les photos sont réduites à 1600 px avant envoi. KV plutôt que R2 : R2 demande une carte bancaire même pour l’offre gratuite. |
-| **Mot de passe choisi par la gérante** | À la première visite de l’espace gérant, elle entre le code d’activation (secret `SETUP_CODE`, à usage unique) et choisit son mot de passe ; elle peut le changer ensuite (onglet « Mon mot de passe »). Il est stocké haché (PBKDF2) dans D1 : personne, même Claude, ne le connaît. |
-| **Connexion Google** | Bouton « Se connecter avec Google » sur l’espace gérant, si `GOOGLE_CLIENT_ID` (identifiant client OAuth « Application Web », origine `https://two-bees-free.pages.dev`) et `ADMIN_EMAILS` (adresses acceptées, séparées par des virgules) sont définis dans Cloudflare. Le jeton Google est vérifié côté serveur (`functions/api/admin/google.js`). |
+| **Connexion Google uniquement** | Pas de mot de passe à retenir, à se faire voler ou à oublier : on se connecte avec son compte Google, qui a déjà sa propre sécurité (double authentification). Seules les adresses de `ADMIN_EMAILS` (séparées par des virgules) entrent. Le jeton Google est vérifié côté serveur (signature, émetteur, client, expiration) dans `functions/api/admin/google.js`. Configuration : `GOOGLE_CLIENT_ID` (identifiant client OAuth « Application Web », origine `https://two-bees-free.pages.dev`) et `ADMIN_EMAILS` dans Cloudflare. |
 | **Textes du site** | Onglet « Textes du site » de la gestion → le site s’ouvre en mode modification (`/?edition`, `public/edition.js`) : la gérante clique sur un texte encadré et le change sur place, y compris les textes de chaque fête (`public/textes.js`), le contenu du coffret et le bandeau. Seuls les textes changés sont gardés (D1, settings « textes ») ; un texte vidé reprend l’original. |
 | **Rupture de stock** | Bouton « En rupture » / « Remettre en vente » sur chaque produit (stock 0 / illimité). Sur le site : « En rupture de stock », format barré. |
 | **Photos améliorées par l’IA** | La gérante coche « Je veux que l’IA améliore cette photo » en envoyant une photo de produit → demande « Photo IA » dans « Idées et demandes », avec le message Musclor tout prêt (bouton Copier). Retour : `node scripts/remettre-photo.mjs <n° demande> <image>` met l’image en ligne (KV), la pose sur le produit et passe la demande à « Fait » (avant / après dans la gestion). |
-| **Session par cookie HttpOnly signé** | Le mot de passe n'est jamais stocké dans le navigateur ; 8 essais ratés par heure max ; déconnexion au bout de 7 jours. |
+| **Session par cookie HttpOnly signé** | Après la connexion Google, une session de 7 jours est gardée dans un cookie que le JavaScript de la page ne peut pas lire. La clé de signature est tirée au hasard et gardée dans D1. |
 | **Paiement au retrait conservé** | Beaucoup de clients d'un producteur local préfèrent payer sur place ; c'est aussi le plan B si Stripe n'est pas encore activé. |
 | **Stock facultatif** | Petites séries pour Noël : on peut fixer un stock (le produit passe « Épuisé ») ou le laisser illimité. Une commande annulée rend le stock. |
 
@@ -52,7 +51,6 @@ wrangler d1 create two-bees-free          # copier l'id dans wrangler.toml
 wrangler d1 execute two-bees-free --remote --file=schema.sql
 wrangler kv namespace create two-bees-free-photos   # copier l’id dans wrangler.toml
 wrangler pages project create two-bees-free --production-branch=main
-wrangler pages secret put SETUP_CODE --project-name=two-bees-free         # code d’activation de l’espace gérant (lettres et chiffres)
 wrangler pages deploy public --project-name=two-bees-free
 ```
 
@@ -70,13 +68,12 @@ Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `
 
 Pourquoi : les clés restent dans les secrets GitHub, chiffrés, jamais dans le code ni dans une conversation.
 
-### Mot de passe oublié
-Effacer l’ancien, puis donner un nouveau code d’activation :
+### Ajouter ou retirer une personne
+Modifier `ADMIN_EMAILS` dans Cloudflare (Pages > two-bees-free > Paramètres > Variables), puis redéployer.
+Pour déconnecter tout le monde d’un coup :
 ```bash
-wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE k IN ('admin_hash','session_key')"
-wrangler pages secret put SETUP_CODE --project-name=two-bees-free
+wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE k='session_key'"
 ```
-La page gestion repropose alors « Première connexion ».
 
 ## Au quotidien
 - **Gérant(e)** : `https://<votre-site>/gestion.html` (lien « Espace gérant » en bas du site). Produits et prix, photos, stock, commandes, idées.

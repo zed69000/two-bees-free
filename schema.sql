@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS notes (
   produit TEXT                      -- … et le produit concerné
 );
 
--- Protection contre les essais de mot de passe à répétition
+-- (ancienne table, plus utilisée depuis la connexion Google uniquement)
 CREATE TABLE IF NOT EXISTS login_fails (
   ip TEXT NOT NULL,
   at TEXT NOT NULL DEFAULT (datetime('now'))

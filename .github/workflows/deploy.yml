@@ -2,7 +2,7 @@ name: Déploiement Cloudflare
 # Tout est automatique : au premier lancement, ce workflow crée la base D1, le stockage photos KV,
 # le projet Pages et les clés Stripe éventuelles, puis met le site en ligne. Les fois suivantes, il ne fait que déployer.
 # Secrets GitHub nécessaires : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
-# (le mot de passe gérant est choisi sur gestion.html avec le code d’activation SETUP_CODE, voir README)
+# (connexion gérant : Google uniquement, avec GOOGLE_CLIENT_ID et ADMIN_EMAILS, voir README)
 # Facultatifs (paiement carte) : STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 on:
   push:
