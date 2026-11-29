@@ -66,8 +66,10 @@ export async function onRequestPost({ request, env }) {
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip).run();
 
-  // Case « Recevoir nos nouveautés par e-mail » cochée dans le panier
-  if (email && body.newsletter === true) await subscribe(env, email, "commande", ip).catch(() => {});
+  // Clients : l'e-mail donné en commandant sert aussi à la newsletter, sauf si la case
+  // « Je ne souhaite pas les recevoir » est cochée (« soft opt-in » autorisé par la CNIL pour les clients :
+  // information au moment de la commande, refus possible tout de suite et dans chaque e-mail)
+  if (email && body.newsletter !== false) await subscribe(env, email, "commande", ip).catch(() => {});
 
   // Le stock est réservé tout de suite (rendu si la commande est annulée depuis l'admin)
   for (const l of lignes)

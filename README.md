@@ -79,14 +79,15 @@ wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE
 
 ```
 Visiteur ── formulaire « Nouveautés » (bas du site) ──┐
-Client  ── case « Recevoir nos nouveautés » (panier) ─┴─► D1 subscribers
+Client  ── e-mail donné en commandant (sauf refus) ───┴─► D1 subscribers
                                                             │
 Gérante ── onglet Newsletter : sujet + message ─► Brevo ─► e-mails (lien « Se désinscrire » personnel)
 ```
 
 | Choix | Raison |
 |---|---|
-| **Case à cocher obligatoire** | Le RGPD impose un accord clair avant d'envoyer des e-mails : pas de case précochée. |
+| **Formulaire du site : case d'accord obligatoire** | Pour un simple visiteur, le RGPD impose un accord clair avant d'envoyer des e-mails. |
+| **Clients : inscrits sauf refus** | Seb veut que tous les e-mails récoltés servent à la newsletter. Pour des clients, la CNIL l'autorise (« soft opt-in ») si on les prévient au moment de la commande, qu'ils peuvent refuser tout de suite (case « Je ne souhaite pas les recevoir ») et dans chaque e-mail, et qu'on parle de produits du même type. Les e-mails des commandes passées avant ce changement ne sont pas ajoutés : ces clients n'avaient pas été prévenus. |
 | **Désinscription en un clic** | Obligatoire, et ça évite que les e-mails finissent en spam. Chaque inscrit a son lien personnel (`/api/desabonner`). |
 | **Brevo** | Société française, gratuit jusqu'à 300 e-mails par jour, bonne délivrabilité. |
 | **Sans Brevo** | Bouton « Copier toutes les adresses » pour envoyer depuis sa boîte mail, en Cci. |
