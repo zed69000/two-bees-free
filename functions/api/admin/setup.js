@@ -8,7 +8,7 @@ export async function onRequestPost({ request, env }) {
   const ip = clientIp(request);
   if (await tooManyFails(env, ip)) return json({ error: "Trop d'essais. Réessayez dans une heure." }, 429);
   const b = await request.json().catch(() => ({}));
-  if (!safeEqual(String(b.code || "").replace(/[s-]/g, "").toUpperCase(), env.SETUP_CODE)) {
+  if (!safeEqual(String(b.code || "").replace(/[\s-]/g, "").toUpperCase(), env.SETUP_CODE)) {
     await addFail(env, ip);
     return json({ error: "Code d'activation incorrect." }, 400);
   }

@@ -67,7 +67,7 @@ export async function sessionCookie(env) {
 export const logoutCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 
 export async function isAdmin(request, env) {
-  const m = (request.headers.get("cookie") || "").match(/(?:^|;s*)tbf_admin=(d+).([0-9a-f]{64})/);
+  const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)tbf_admin=(\d+)\.([0-9a-f]{64})/);
   if (!m || Number(m[1]) < Date.now() / 1000) return false;
   const key = await setting(env, "session_key");
   return !!key && safeEqual(m[2], await hmac(key, m[1]));
