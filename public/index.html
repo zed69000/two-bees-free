@@ -106,6 +106,7 @@ aside.open{transform:none;visibility:visible}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px}
 .pay{display:grid;gap:8px}
+.where{margin:6px 0 0;font-size:14px;color:var(--soft);background:#fff6e3;border-radius:10px;padding:8px 10px}.where b{color:var(--ink)}
 .pay label{display:flex;gap:10px;align-items:flex-start;margin:0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-weight:400;cursor:pointer}
 .pay label:has(input:checked){border-color:var(--amber);background:#fff6e3}
 .pay input{width:auto;min-height:0;margin-top:4px;accent-color:var(--amber)}
@@ -324,6 +325,7 @@ footer .admin:hover{background:#ffffff14}
    <label for="tel">Votre téléphone</label><input id="tel" type="tel" required autocomplete="tel" maxlength="20">
    <label for="email">E-mail (pour recevoir le reçu, facultatif)</label><input id="email" type="email" autocomplete="email" maxlength="120">
    <label for="mode">Récupération</label><select id="mode"></select>
+   <p class="where" id="rInfo" hidden></p>
    <label>Paiement</label>
    <div class="pay">
     <label id="lCarte"><input type="radio" name="pay" value="carte" checked><span><b>Carte bancaire, en ligne</b><small>Paiement sécurisé sur la page Stripe.</small></span></label>
@@ -498,13 +500,18 @@ $("#order").addEventListener("submit",async e=>{
   if(!r.ok)throw new Error(j.error||"Erreur");
   if(j.url){location.href=j.url;return}
   cart={};render();
-  $("#out").innerHTML=`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}, à régler au retrait.</p><p>On vous appelle dès qu'elle est prête.</p></div>`;
+  $("#out").innerHTML=`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}, à régler au retrait.</p><p>On vous appelle dès qu'elle est prête.</p>${retrait(data.mode)?`<p class="where"><b>Où la récupérer :</b> ${esc(ouRetrait())}</p>`:""}</div>`;
  }catch(err){$("#err").textContent=err.message}
  finally{btn.disabled=false;btn.textContent="Valider ma commande"}
 });
 
+// Retrait (et non livraison) : on montre où récupérer la commande
+const retrait=m=>/^retrait/i.test(m||"");
+const ouRetrait=()=>(CAT.textes||{})["retrait.infos"]||RETRAIT_INFOS;
 function boot(){
  $("#mode").innerHTML=CAT.retrait.map(m=>`<option>${esc(m)}</option>`).join("");
+ const info=()=>{const r=$("#rInfo");r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`};
+ $("#mode").addEventListener("change",info);info();
  if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
  applyTextes();applyFete(CAT.fete||"auto");chips();grid();render();reveal();
  // Mode modification des textes (?edition, ouvert depuis gestion.html) : edition.js rend les textes modifiables sur la page

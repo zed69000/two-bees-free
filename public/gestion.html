@@ -66,6 +66,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
+.order .warn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.order .warn .btn{min-height:38px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .check{display:flex;gap:8px;align-items:center;margin-top:14px}.check input{width:auto;min-height:0}
@@ -123,6 +124,12 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 
  <section class="panel on" id="p-cmd">
   <div class="kpis"><div class="kpi"><span class="muted">À préparer</span><b id="kPrep">0</b></div><div class="kpi"><span class="muted">Encaissé</span><b id="kPaid">0 €</b></div><div class="kpi"><span class="muted">Reste à encaisser</span><b id="kDue">0 €</b></div></div>
+  <div class="card">
+   <h2>Où récupérer les commandes</h2>
+   <p class="muted" style="margin-top:-4px">Montré au client dans son panier quand il choisit le retrait, à la confirmation, et dans le message « commande prête ».</p>
+   <textarea id="rInfos" rows="2" maxlength="400"></textarea>
+   <div class="row" style="align-items:center;margin-top:8px"><button type="button" class="btn dark" id="rSave">Enregistrer</button><span class="muted" id="rMsg"></span></div>
+  </div>
   <div class="card"><h2>À préparer, tout regroupé</h2><p class="muted" style="margin-top:-4px">Total des produits pour toutes les commandes « à préparer ».</p><div class="prep" id="prep"></div></div>
   <div class="card">
    <h2>Commandes</h2>
@@ -201,6 +208,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 </main>
 </div>
 
+<script src="textes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -249,7 +257,7 @@ $("#setupForm").addEventListener("submit",async e=>{e.preventDefault();$("#setup
 $("#cForm").addEventListener("submit",async e=>{e.preventDefault();$("#cErr").textContent="";
  if($("#cNew").value!==$("#cNew2").value){$("#cErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
  try{await api("/api/admin/password",{method:"POST",body:JSON.stringify({old:$("#cOld").value,password:$("#cNew").value})});$("#cForm").reset();$("#cErr").textContent="Mot de passe changé ✓"}catch(err){$("#cErr").textContent=err.message}});
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete(),loadRetrait()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -272,6 +280,15 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 
 // --- commandes ---
 async function loadOrders(){orders=(await api("/api/admin/orders")).orders;drawOrders()}
+// --- prévenir le client que sa commande est prête (ouvre l’appli SMS ou e-mail du téléphone, message prêt à envoyer) ---
+let RINFOS="";
+const pret=o=>`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:" On vous contacte pour convenir de la livraison.")+(o.paye?"":` Montant à régler : ${eur(o.total)}.`)+" À bientôt, Two Bees Free";
+const smsLien=o=>{const d=o.tel.replace(/[^+0-9]/g,""),t=d.length===10&&d[0]==="0"?"+33"+d.slice(1):d;return "sms:"+t+"?body="+encodeURIComponent(pret(o))};
+const mailLien=o=>"mailto:"+o.email+"?subject="+encodeURIComponent("Votre commande "+o.numero+" est prête")+"&body="+encodeURIComponent(pret(o));
+async function loadRetrait(){RINFOS=((await api("/api/admin/settings")).textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS}
+$("#rSave").addEventListener("click",async()=>{$("#rMsg").textContent="";
+ try{const t=(await api("/api/admin/settings")).textes||{},v=$("#rInfos").value.trim();if(v&&v!==RETRAIT_INFOS)t["retrait.infos"]=v;else delete t["retrait.infos"];
+  await api("/api/admin/settings",{method:"POST",body:JSON.stringify({textes:t})});RINFOS=t["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;drawOrders();$("#rMsg").textContent="C’est en ligne ✓"}catch(err){$("#rMsg").textContent=err.message}});
 function drawOrders(){
  const prep=orders.filter(o=>o.statut==="a_preparer");
  $("#nbPrep").textContent=prep.length;$("#kPrep").textContent=prep.length;
@@ -288,8 +305,9 @@ function drawOrders(){
    <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
    ${o.mot?`<p class="muted" style="margin:6px 0 0">« ${esc(o.mot)} »</p>`:""}${o.email?`<p class="muted" style="margin:2px 0 0">${esc(o.email)}</p>`:""}</div>
   <div class="side"><span class="tot">${eur(o.total)}</span>
-   <span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Carte":"Au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>
-   <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select></div></div>`).join(""):'<p class="muted">Aucune commande ici.</p>';
+   <span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>
+   <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
+   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
 $("#fStatut").addEventListener("change",drawOrders);$("#fQ").addEventListener("input",drawOrders);
 $("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;

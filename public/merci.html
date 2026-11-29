@@ -7,5 +7,6 @@
 h1{font:400 48px/1.05 "Kaushan Script",cursive;color:#1d1a17;margin:10px 0}b{color:#b5322b}
 a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#b5322b;color:#fff;font-weight:800;text-decoration:none;margin-top:10px}</style></head>
 <body><div class="c"><svg width="60" height="68" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f0a422"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg>
-<h1>Merci, et belles fêtes !</h1><p>Votre paiement est bien reçu. Commande <b id="n"></b></p><p>Nous préparons tout avec soin et vous appelons dès que c'est prêt.</p><a href="/">Retour à la boutique</a></div>
-<script>{const n=new URLSearchParams(location.search).get("n")||"";document.getElementById("n").textContent=/^TBF-[A-Z0-9-]{4,20}$/.test(n)?n:"";try{localStorage.removeItem("tbf-cart")}catch(e){}}</script></body></html>
+<h1>Merci, et belles fêtes !</h1><p>Votre paiement est bien reçu. Commande <b id="n"></b></p><p>Nous préparons tout avec soin et vous appelons dès que c'est prêt.</p><p id="ou" hidden></p><a href="/">Retour à la boutique</a></div>
+<script src="textes.js"></script>
+<script>{fetch("/api/catalog").then(r=>r.json()).then(j=>{const e=document.getElementById("ou");e.textContent="Si vous avez choisi le retrait : "+((j.textes||{})["retrait.infos"]||RETRAIT_INFOS);e.hidden=false}).catch(()=>{});const n=new URLSearchParams(location.search).get("n")||"";document.getElementById("n").textContent=/^TBF-[A-Z0-9-]{4,20}$/.test(n)?n:"";try{localStorage.removeItem("tbf-cart")}catch(e){}}</script></body></html>
