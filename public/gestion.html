@@ -66,6 +66,8 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
+.tx label{margin-top:12px}.tx h3{margin:22px 0 4px;font-size:1.05em}.tx .def{font-size:.85em;color:var(--soft);margin:2px 0 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .check{display:flex;gap:8px;align-items:center;margin-top:14px}.check input{width:auto;min-height:0}
 .drop{border:2px dashed var(--amber);border-radius:14px;padding:16px;text-align:center;background:#fffaf0;margin-top:10px}
@@ -77,7 +79,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .note.fait p{color:var(--soft);text-decoration:line-through}
 .t{background:var(--blush);color:var(--deep)}
 .demo{background:#fff1d6;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:16px}
-@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.order,.note{grid-template-columns:minmax(0,1fr)}.order .side{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .btn{grid-column:1/-1}.thumb{width:52px;height:52px}}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.order,.note{grid-template-columns:minmax(0,1fr)}.order .side{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .pbtns{grid-column:1/-1;justify-content:flex-start}.thumb{width:52px;height:52px}}
 </style>
 </head>
 <body>
@@ -111,6 +113,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  <nav class="tabs" role="tablist" style="width:100%">
   <button class="tab" role="tab" data-t="cmd" aria-selected="true">Commandes <b id="nbPrep">0</b></button>
   <button class="tab" role="tab" data-t="prod" aria-selected="false">Produits et prix</button>
+  <button class="tab" role="tab" data-t="textes" aria-selected="false">Textes du site</button>
   <button class="tab" role="tab" data-t="idees" aria-selected="false">Idées et demandes</button>
   <button class="tab" role="tab" data-t="compte" aria-selected="false">Mon mot de passe</button>
  </nav>
@@ -147,7 +150,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
      <div><label for="fc">Catégorie</label><select id="fc"></select></div>
      <div><label for="fw">Format</label><input id="fw" maxlength="30" placeholder="500 g, pot, x2…"></div>
      <div><label for="fp">Prix (€)</label><input id="fp" inputmode="decimal" required placeholder="10,00"></div>
-     <div><label for="fs">Stock (vide = illimité)</label><input id="fs" inputmode="numeric" placeholder="ex : 40"></div>
+     <div><label for="fs">Stock (vide = illimité, 0 = en rupture)</label><input id="fs" inputmode="numeric" placeholder="ex : 40"></div>
      <div><label for="fg">Même fiche que… (formats)</label><input id="fg" maxlength="24" placeholder="ex : miel"></div>
     </div>
     <label for="fd">Description</label><textarea id="fd" rows="2" maxlength="300"></textarea>
@@ -158,6 +161,23 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    </form>
   </div>
   <div class="card"><h2>Mes produits</h2><div class="plist" id="plist"></div></div>
+ </section>
+
+ <section class="panel" id="p-textes">
+  <div class="card tx">
+   <h2>Textes du site</h2>
+   <p class="muted" style="margin-top:-4px">Changez un texte puis cliquez sur « Enregistrer ». Un champ vidé reprend le texte d’origine (écrit en gris dessous).</p>
+   <h3>Fête</h3>
+   <p class="muted" style="margin:0">Chaque fête a ses propres textes. Choisissez celle à modifier :</p>
+   <select id="txFete" style="max-width:320px;margin-top:8px"></select>
+   <div id="txFeteF"></div>
+   <h3>Listes (une ligne par élément)</h3>
+   <div id="txListes"></div>
+   <h3>Page d’accueil</h3>
+   <div id="txPage"><p class="muted">Chargement…</p></div>
+   <p class="err" id="txMsg" role="status"></p>
+   <div class="row" style="position:sticky;bottom:0;background:var(--paper);padding:10px 0"><button type="button" class="btn dark" id="txSave">Enregistrer les textes</button><a class="btn ghost" href="/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Voir le site</a></div>
+  </div>
  </section>
 
  <section class="panel" id="p-compte">
@@ -190,6 +210,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 </main>
 </div>
 
+<script src="textes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -225,7 +246,7 @@ function demoApi(path,opt){
   if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
   return {products:demoData.products,categories:demoData.cats}}
  if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
- if(path==="/api/admin/settings"){if(opt.method==="POST")demoData.fete=b.fete;return {fete:demoData.fete||"auto"}}
+ if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{}}}
  if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
 }
@@ -239,7 +260,29 @@ $("#cForm").addEventListener("submit",async e=>{e.preventDefault();$("#cErr").te
  if($("#cNew").value!==$("#cNew2").value){$("#cErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
  try{await api("/api/admin/password",{method:"POST",body:JSON.stringify({old:$("#cOld").value,password:$("#cNew").value})});$("#cForm").reset();$("#cErr").textContent="Mot de passe changé ✓"}catch(err){$("#cErr").textContent=err.message}});
 async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete()])}
-async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
+async function loadFete(){const j=await api("/api/admin/settings");$("#fete").value=j.fete;TX={...j.textes};
+ const cur=j.fete==="auto"?feteAuto():j.fete;$("#txFete").innerHTML=Object.entries(FETES).map(([k,f])=>`<option value="${k}" ${k===cur?"selected":""}>${esc(f.nav)}${k===feteAuto()?" (en ce moment)":""}</option>`).join("");
+ drawTextes()}
+// --- textes du site : TX = textes changés ({clé: texte}), les autres gardent leur texte d’origine ---
+let TX={},PAGE=null;
+const h1Txt=h=>h.replace(/<em>(.*?)<\/em>/g,"*$1*");
+const txField=(k,label,def,long)=>`<label for="tx_${k}">${esc(label)}</label>${long?`<textarea id="tx_${k}" data-k="${k}" rows="${Math.min(6,Math.max(2,Math.ceil(def.length/70)))}">`+esc(TX[k]??def)+"</textarea>":`<input id="tx_${k}" data-k="${k}" value="${esc(TX[k]??def)}">`}<p class="def" data-def="${k}">${TX[k]&&TX[k]!==def?"D’origine : "+esc(def):""}</p>`;
+const TXDEF={};
+async function drawTextes(){
+ const id=$("#txFete").value,F=FETES[id];
+ $("#txFeteF").innerHTML=FETE_CHAMPS.map(([c,l])=>{const k=id+"."+c,d=c==="h1"?h1Txt(F[c]):F[c];TXDEF[k]=d;return txField(k,l,d,d.length>60)}).join("");
+ TXDEF.coffret=COFFRET.join("\n");TXDEF.bandeau=BANDEAU.join("\n");
+ $("#txListes").innerHTML=txField("coffret","Contenu du coffret",TXDEF.coffret,true)+txField("bandeau","Bandeau qui défile",TXDEF.bandeau,true);
+ if(!PAGE){try{const d=new DOMParser().parseFromString(await (await fetch("/",{cache:"no-store"})).text(),"text/html");
+  PAGE=[...d.querySelectorAll("[data-txt]")].map(e=>({k:e.dataset.txt,l:e.dataset.lbl,d:e.textContent.trim().replace(/\s+/g," ")}))}catch(e){PAGE=[]}}
+ $("#txPage").innerHTML=PAGE.map(p=>{TXDEF[p.k]=p.d;return txField(p.k,p.l,p.d,p.d.length>60)}).join("")||'<p class="muted">Page introuvable.</p>';
+}
+$("#txFete").addEventListener("change",drawTextes);
+$("#p-textes").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value.trim();
+ if(v&&v!==TXDEF[k])TX[k]=e.target.value;else delete TX[k];
+ const p=document.querySelector(`[data-def="${k}"]`);p.textContent=TX[k]?"D’origine : "+TXDEF[k]:"";$("#txMsg").textContent=""});
+$("#txSave").addEventListener("click",async()=>{$("#txMsg").textContent="";
+ try{const j=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({textes:TX})});TX={...(j.textes||TX)};$("#txMsg").textContent="C’est en ligne ✓"}catch(err){$("#txMsg").textContent=err.message}});
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
@@ -294,14 +337,19 @@ const imgUrl=p=>p&&(p.startsWith("blob:")?p:"/"+p);
 function drawProducts(){
  $("#plist").innerHTML=products.map(p=>`<div class="prow ${p.actif?"":"off"}">
   <div class="thumb" ${p.img?`style="background-image:url('${esc(imgUrl(p.img))}')"`:""}>${p.img?"":"photo"}</div>
-  <div><b>${esc(p.n)}</b> <span class="muted">${esc(p.w)}</span><br><span class="muted">${eur(p.p)} · ${p.stock===null||p.stock===undefined?"stock illimité":"stock : "+p.stock}${p.actif?"":" · masqué"}</span></div>
-  <button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div>`).join("");
+  <div><b>${esc(p.n)}</b> <span class="muted">${esc(p.w)}</span><br><span class="muted">${eur(p.p)} · ${p.stock===null||p.stock===undefined?"en vente":p.stock<=0?'<b class="rupt">en rupture</b>':"stock : "+p.stock}${p.actif?"":" · masqué"}</span></div>
+  <div class="pbtns"><button class="btn ${p.stock===0?"dark":"ghost"}" data-rupt="${esc(p.id)}">${p.stock===0?"Remettre en vente":"En rupture"}</button><button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div></div>`).join("");
+}
+// Rupture de stock en un clic : stock 0 (« Épuisé » sur le site) ; remettre en vente = stock illimité
+async function toggleRupture(p){
+ const body={...p,p:p.p/100,stock:p.stock===0?"":0,actif:!!p.actif};
+ try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});await loadProducts()}catch(err){alert(err.message)}
 }
 function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Modifier « "+p.n+" »":"Ajouter un produit";
  $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
  $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fg").value=p?.g||"";$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
  $("#ff").value="";const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
-$("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
+$("#plist").addEventListener("click",e=>{const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
 $("#pNew").addEventListener("click",()=>fill(null));
 $("#ff").addEventListener("change",async()=>{const f=$("#ff").files[0];if(!f)return;$("#pErr").textContent="Envoi de la photo…";
  try{const blob=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:blob,headers:{"content-type":blob.type}});newImg=j.path;const im=$("#fImg");im.src=imgUrl(j.path);im.hidden=false;$("#pErr").textContent=""}catch(err){$("#pErr").textContent=err.message}});

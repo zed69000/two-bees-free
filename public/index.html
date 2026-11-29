@@ -72,7 +72,11 @@ nav a:hover{background:var(--blush)}
 .price small{font-weight:400;color:var(--soft);font-size:13px}
 .add{background:var(--honey);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800}
 .add.done{background:var(--pine);color:#fff}
+.cta.off{opacity:.5;pointer-events:none}
 .add:disabled{background:#eee;color:#999;cursor:not-allowed}
+.rupture{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);background:var(--ink);color:#fff;border-radius:999px;font-size:14px;font-weight:800;padding:6px 14px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card.out .pic img{filter:grayscale(.85) opacity(.7)}.card.out .price{color:#999}
+.size.ko{color:#999;text-decoration:line-through}.size.ko small{text-decoration:none}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
 /* how */
 .how{background:var(--blush)}
@@ -236,7 +240,7 @@ footer .admin:hover{background:#ffffff14}
  <svg class="hive h-hero" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg>
  <div class="wrap">
  <div class="rv">
-  <span class="tag" id="fTag">Apiculteurs récoltants · Sainte-Euphémie, Ain · Auvergne-Rhône-Alpes</span>
+  <span class="tag" id="fTag" data-txt="tag" data-lbl="Haut de page : petite ligne au-dessus du titre">Apiculteurs récoltants · Sainte-Euphémie, Ain · Auvergne-Rhône-Alpes</span>
   <h1 id="fH1">Un Noël tout en douceur, fait avec <em>amour</em></h1>
   <p id="fLead">Notre miel, nos pains d'épices, nougats, bonbons et bougies en cire d'abeille, préparés à la main dans l'Ain. De jolis cadeaux gourmands à glisser sous le sapin.</p>
   <a class="cta" href="#fete" id="fCta">Voir le coffret des fêtes</a><a class="cta alt" href="#boutique">Toute la boutique</a>
@@ -251,10 +255,10 @@ footer .admin:hover{background:#ffffff14}
 <svg class="drip" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1200v10c-40 0-50 8-90 8s-60-8-110-8-70 14-120 14-60-14-110-14-80 6-130 6-70-6-120-6-60 12-110 12S340 10 290 10 210 18 160 18 70 10 0 10z" fill="#fdf3e1"/><path class="d" d="M232 14c0 10 4 16 4 20a4 4 0 0 1-8 0c0-4 4-10 4-20z" fill="#f0a422"/><path class="d" d="M612 18c0 8 4 14 4 18a4 4 0 0 1-8 0c0-4 4-10 4-18z" fill="#f0a422"/><path class="d" d="M968 12c0 10 4 16 4 20a4 4 0 0 1-8 0c0-4 4-10 4-20z" fill="#f0a422"/><path d="M0 10c70 0 110 8 160 8s80-8 130-8 70 12 120 12 60-12 110-12 70 6 120 6 80-6 130-6 60 14 110 14 70-14 120-14 60 8 110 8 50-8 90-8" fill="none" stroke="#f0a422" stroke-width="5" stroke-linecap="round"/></svg>
 
 <section class="trust" id="engagements" aria-label="Nos engagements">
- <div class="rv"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2l14 8v14l-14 8-14-8V10z" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><path d="M11 17l4 4 8-8" stroke="#1d1a17" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Récolté par nous, sans intermédiaire</div>
- <div class="rv" style="--i:1"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 30S4 21 4 12a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 18-13 18z" fill="#fff" stroke="#1d1a17" stroke-width="1.8"/><path d="M12 13a3 3 0 0 1 4-2" stroke="#f0a422" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Fait main, en petites séries</div>
- <div class="rv" style="--i:2"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3a10 10 0 0 0-10 10c0 8 10 18 10 18s10-10 10-18A10 10 0 0 0 17 3z" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><circle cx="17" cy="13" r="3.6" fill="#fff" stroke="#1d1a17" stroke-width="1.6"/></svg>Produit local, dans l'Ain</div>
- <div class="rv" style="--i:3"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="#fff" stroke="#1d1a17" stroke-width="1.8"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="#1d1a17" stroke-width="1.8" fill="none"/><circle cx="17" cy="22" r="2.6" fill="#f0a422" stroke="#1d1a17" stroke-width="1.4"/></svg>Paiement sécurisé, carte ou au retrait</div>
+ <div class="rv"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2l14 8v14l-14 8-14-8V10z" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><path d="M11 17l4 4 8-8" stroke="#1d1a17" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><span data-txt="engagement1" data-lbl="Engagement 1 (sous le haut de page)">Récolté par nous, sans intermédiaire</span></div>
+ <div class="rv" style="--i:1"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 30S4 21 4 12a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 18-13 18z" fill="#fff" stroke="#1d1a17" stroke-width="1.8"/><path d="M12 13a3 3 0 0 1 4-2" stroke="#f0a422" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span data-txt="engagement2" data-lbl="Engagement 2 (sous le haut de page)">Fait main, en petites séries</span></div>
+ <div class="rv" style="--i:2"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3a10 10 0 0 0-10 10c0 8 10 18 10 18s10-10 10-18A10 10 0 0 0 17 3z" fill="#f0a422" stroke="#1d1a17" stroke-width="1.8"/><circle cx="17" cy="13" r="3.6" fill="#fff" stroke="#1d1a17" stroke-width="1.6"/></svg><span data-txt="engagement3" data-lbl="Engagement 3 (sous le haut de page)">Produit local, dans l'Ain</span></div>
+ <div class="rv" style="--i:3"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="#fff" stroke="#1d1a17" stroke-width="1.8"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="#1d1a17" stroke-width="1.8" fill="none"/><circle cx="17" cy="22" r="2.6" fill="#f0a422" stroke="#1d1a17" stroke-width="1.4"/></svg><span data-txt="engagement4" data-lbl="Engagement 4 (sous le haut de page)">Paiement sécurisé, carte ou au retrait</span></div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="mq" id="mq"></div></div>
@@ -272,41 +276,41 @@ footer .admin:hover{background:#ffffff14}
 </div></section>
 
 <section class="band" id="boutique"><svg class="hive h-shop" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
- <div class="rv"><h2>La boutique</h2>
- <p class="lead">Chaque pot, chaque bougie, chaque nougat passe entre nos mains avant d'arriver chez vous.</p></div>
+ <div class="rv"><h2 data-txt="boutique.titre" data-lbl="Boutique : titre">La boutique</h2>
+ <p class="lead" data-txt="boutique.texte" data-lbl="Boutique : texte">Chaque pot, chaque bougie, chaque nougat passe entre nos mains avant d'arriver chez vous.</p></div>
  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
  <div class="grid" id="grid"></div>
  <p class="note" id="demoNote">Prix d'exemple, à remplacer par les vôtres.</p>
 </div></section>
 
 <section class="band how" id="comment"><svg class="hive h-how" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
- <div class="rv"><h2>Comment commander</h2>
- <p class="lead">Simple, sans compte à créer.</p></div>
+ <div class="rv"><h2 data-txt="comment.titre" data-lbl="Comment commander : titre">Comment commander</h2>
+ <p class="lead" data-txt="comment.texte" data-lbl="Comment commander : texte">Simple, sans compte à créer.</p></div>
  <div class="steps">
-  <div class="step rv"><div class="hex">1</div><div><b>Remplissez votre panier</b><p>Choisissez vos douceurs, le format et la quantité.</p></div></div>
-  <div class="step rv" style="--i:1"><div class="hex">2</div><div><b>Payez comme vous voulez</b><p>Par carte en ligne, paiement sécurisé par Stripe, ou sur place au retrait.</p></div></div>
-  <div class="step rv" style="--i:2"><div class="hex">3</div><div><b>On prépare avec soin</b><p>On vous appelle quand c'est prêt, pour le retrait ou une livraison proche.</p></div></div>
+  <div class="step rv"><div class="hex">1</div><div><b data-txt="etape1.titre" data-lbl="Étape 1 : titre">Remplissez votre panier</b><p data-txt="etape1.texte" data-lbl="Étape 1 : texte">Choisissez vos douceurs, le format et la quantité.</p></div></div>
+  <div class="step rv" style="--i:1"><div class="hex">2</div><div><b data-txt="etape2.titre" data-lbl="Étape 2 : titre">Payez comme vous voulez</b><p data-txt="etape2.texte" data-lbl="Étape 2 : texte">Par carte en ligne, paiement sécurisé par Stripe, ou sur place au retrait.</p></div></div>
+  <div class="step rv" style="--i:2"><div class="hex">3</div><div><b data-txt="etape3.titre" data-lbl="Étape 3 : titre">On prépare avec soin</b><p data-txt="etape3.texte" data-lbl="Étape 3 : texte">On vous appelle quand c'est prêt, pour le retrait ou une livraison proche.</p></div></div>
  </div>
 </div></section>
 
 <section class="band about" id="nous"><svg class="hive h-nous" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv">
-  <h2>Qui sommes-nous</h2>
-  <p class="lead">Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.</p>
-  <p class="lead">Avec ce miel, nous cuisinons des recettes simples et gourmandes, comme à la maison. Two Bees Free, c'est un travail de passion, et chaque commande nous fait chaud au cœur.</p>
+  <h2 data-txt="nous.titre" data-lbl="Qui sommes-nous : titre">Qui sommes-nous</h2>
+  <p class="lead" data-txt="nous.texte1" data-lbl="Qui sommes-nous : 1er paragraphe">Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.</p>
+  <p class="lead" data-txt="nous.texte2" data-lbl="Qui sommes-nous : 2e paragraphe">Avec ce miel, nous cuisinons des recettes simples et gourmandes, comme à la maison. Two Bees Free, c'est un travail de passion, et chaque commande nous fait chaud au cœur.</p>
  </div>
  <div class="side rv" style="--i:2">
  <figure class="polaroid"><img src="photos/ruches.jpg" alt="Un cadre de miel tout juste sorti de la ruche" loading="lazy"><figcaption>Nos ruches, à Sainte-Euphémie</figcaption></figure>
  <div class="contact">
-  <b>Nous joindre</b>
-  <p style="margin:8px 0;color:var(--soft)">Sainte-Euphémie (01600), Ain · Auvergne-Rhône-Alpes</p>
-  <p style="margin:4px 0"><a href="tel:+33769537685">07 69 53 76 85</a></p>
-  <p style="margin:4px 0"><a href="tel:+33630126535">06 30 12 65 35</a></p>
+  <b data-txt="contact.titre" data-lbl="Contact : titre">Nous joindre</b>
+  <p style="margin:8px 0;color:var(--soft)" data-txt="contact.adresse" data-lbl="Contact : adresse">Sainte-Euphémie (01600), Ain · Auvergne-Rhône-Alpes</p>
+  <p style="margin:4px 0"><a href="tel:+33769537685" data-txt="contact.tel1" data-lbl="Contact : 1er téléphone">07 69 53 76 85</a></p>
+  <p style="margin:4px 0"><a href="tel:+33630126535" data-txt="contact.tel2" data-lbl="Contact : 2e téléphone">06 30 12 65 35</a></p>
  </div>
  </div>
 </div></section>
 
-<footer><div class="wrap"><span><b>Two Bees Free</b> · Apiculteurs récoltants · Sainte-Euphémie (01), Auvergne-Rhône-Alpes</span><span><a href="mentions.html">Mentions légales et CGV</a> · <a href="#nous">Contact</a> · <a class="admin" href="gestion.html"><svg width="13" height="13" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Espace gérant</a></span></div></footer>
+<footer><div class="wrap"><span><b>Two Bees Free</b> · <span data-txt="pied" data-lbl="Bas de page">Apiculteurs récoltants · Sainte-Euphémie (01), Auvergne-Rhône-Alpes</span></span><span><a href="mentions.html">Mentions légales et CGV</a> · <a href="#nous">Contact</a> · <a class="admin" href="gestion.html"><svg width="13" height="13" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Espace gérant</a></span></div></footer>
 
 <div class="veil" id="veil"></div>
 <aside id="drawer" aria-label="Panier">
@@ -334,6 +338,7 @@ footer .admin:hover{background:#ffffff14}
  </div>
 </aside>
 
+<script src="textes.js"></script>
 <script>
 {
 const ICON={miel:"jar",epice:"loaf",bougie:"candle",bonbon:"candy",nougat:"nougat",coffret:"gift"};
@@ -361,7 +366,6 @@ const save=()=>{try{localStorage.setItem("tbf-cart",JSON.stringify(cart))}catch(
 const P=id=>CAT.products.find(x=>x.id===id);
 
 // --- Fêtes : textes, photos et animations. La gérante choisit dans gestion.html ; « auto » suit le calendrier. ---
-const LIST4=["2 pots de notre miel","1 pain d'épices au miel","1 nougat tendre miel-amandes","1 bougie en cire d'abeille"];
 const SVGI=b=>"url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'+b+'</svg>')+"\")";
 const FX={
  snow:{n:40,img:SVGI('<circle cx="10" cy="10" r="8" fill="#fff" stroke="#e8dccb"/>'),s:[4,9]},
@@ -369,41 +373,28 @@ const FX={
  petals:{n:26,img:SVGI('<ellipse cx="10" cy="10" rx="5" ry="9" fill="#f6b8c8" transform="rotate(30 10 10)"/>'),s:[10,16]},
  leaves:{n:22,img:SVGI('<path d="M3 17C3 8 9 2 18 2c0 9-6 15-15 15z" fill="#d9822b"/><path d="M3 17L14 6" stroke="#9a5418"/>'),s:[12,20]},
  pollen:{n:30,img:SVGI('<circle cx="10" cy="10" r="6" fill="#f0a422"/>'),s:[3,7],up:true}};
-const FETES={
- noel:{nav:"Noël",kick:"Spécial Noël",h1:"Un Noël tout en douceur, fait avec <em>amour</em>",lead:"Notre miel, nos pains d'épices, nougats, bonbons et bougies en cire d'abeille, préparés à la main dans l'Ain. De jolis cadeaux gourmands à glisser sous le sapin.",cta:"Voir le coffret des fêtes",hero:"photos/hero.jpg",heroAlt:"Nos ruches sous la neige et un pot de miel au ruban rouge",title:"Le coffret des fêtes",text:"Le cadeau qu'on aime offrir : tout le goût de nos ruches dans une jolie boîte, prête à poser sous le sapin.",img:"photos/coffret.jpg",tipT:"Pensez-y tôt",tip:"Nos séries sont petites : commandez dès maintenant pour être servi avant Noël. On vous prévient dès que votre commande est prête.",fx:"snow",accent:"#b5322b"},
- valentin:{nav:"Saint-Valentin",kick:"Saint-Valentin",h1:"Pour votre amour, un peu de <em>douceur</em>",lead:"Un pot de notre miel, des douceurs faites main et une bougie en cire d'abeille : un cadeau simple et sincère, récolté dans l'Ain.",cta:"Voir le coffret des amoureux",hero:"photos/hero.jpg",heroAlt:"Nos ruches en hiver et un pot de miel au ruban rouge",title:"Le coffret des amoureux",text:"De quoi dire « je t'aime » avec ce que nos abeilles font de mieux.",img:"photos/coffret-valentin.jpg",tipT:"Pour le 14 février",tip:"Commandez quelques jours avant : on vous prévient dès que votre coffret est prêt.",fx:"hearts",accent:"#c23b5a"},
- paques:{nav:"Pâques",kick:"Spécial Pâques",h1:"Des Pâques gourmandes et toutes <em>dorées</em>",lead:"Le printemps revient sur nos ruches. Miel, pains d'épices, nougats et bougies faits main : de quoi garnir les paniers de Pâques.",cta:"Voir le panier de Pâques",hero:"photos/hero-printemps.jpg",heroAlt:"Nos ruches dans une prairie fleurie au printemps",title:"Le panier de Pâques",text:"Un joli panier garni de nos douceurs, à offrir ou à partager en famille.",img:"photos/coffret-paques.jpg",tipT:"Pour le week-end de Pâques",tip:"Pensez à commander la semaine d'avant : nos séries sont petites.",fx:"petals",accent:"#d98a12"},
- meres:{nav:"Fête des mères",kick:"Fête des mères",h1:"Pour maman, toute la douceur de nos <em>ruches</em>",lead:"Un coffret fait main, du miel récolté par nos soins et une bougie qui sent bon la cire : un cadeau qui lui ressemble.",cta:"Voir le coffret pour maman",hero:"photos/hero-printemps.jpg",heroAlt:"Nos ruches dans une prairie fleurie au printemps",title:"Le coffret pour maman",text:"Nos douceurs préférées, joliment emballées, avec tout notre amour.",img:"photos/coffret-meres.jpg",tipT:"Avant le dimanche de la fête",tip:"Commandez tôt dans la semaine : on vous prévient dès que c'est prêt.",fx:"petals",accent:"#c2577a"},
- peres:{nav:"Fête des pères",kick:"Fête des pères",h1:"Pour papa, du miel avec du <em>caractère</em>",lead:"Miel, nougat noir croquant et pain d'épices maison : un coffret gourmand et authentique, comme lui.",cta:"Voir le coffret pour papa",hero:"photos/hero-printemps.jpg",heroAlt:"Nos ruches dans une prairie fleurie",title:"Le coffret pour papa",text:"Du bon, du vrai, récolté et préparé à la main dans l'Ain.",img:"photos/coffret-peres.jpg",tipT:"Avant le dimanche de la fête",tip:"Commandez tôt dans la semaine : on vous prévient dès que c'est prêt.",fx:"pollen",accent:"#9a5a1c"},
- recolte:{nav:"Nouvelle récolte",kick:"Nouvelle récolte",h1:"La nouvelle récolte est enfin <em>en pot</em>",lead:"Nos abeilles ont bien travaillé : le miel de l'année vient d'être extrait et mis en pot à Sainte-Euphémie.",cta:"Voir le coffret de saison",hero:"photos/ruches.jpg",heroAlt:"Un cadre de miel tout juste sorti de la ruche",title:"Le coffret de saison",text:"Pour découvrir la récolte de l'année et nos douceurs maison.",img:"photos/coffret-saison.jpg",tipT:"Tant qu'il y en a",tip:"La récolte est limitée : les premiers pots partent vite.",fx:"leaves",accent:"#c46a1c"},
- saison:{nav:"Nos coffrets",kick:"Miel de saison",h1:"Le miel de nos ruches, fait avec <em>amour</em>",lead:"Notre miel, nos pains d'épices, nougats, bonbons et bougies en cire d'abeille, préparés à la main à Sainte-Euphémie, dans l'Ain.",cta:"Voir le coffret découverte",hero:"photos/hero-printemps.jpg",heroAlt:"Nos ruches dans une prairie fleurie",title:"Le coffret découverte",text:"Le meilleur de nos ruches dans une jolie boîte, à offrir ou à s'offrir.",img:"photos/coffret-saison.jpg",tipT:"Petites séries",tip:"On prépare tout à la main : on vous prévient dès que votre commande est prête.",fx:"pollen",accent:"#d98a12"}};
-function paques(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
-function feteAuto(t=new Date()){
- const y=t.getFullYear(),day=new Date(y,t.getMonth(),t.getDate()),D=(m,d)=>new Date(y,m-1,d),add=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
- const pq=paques(y),dim=x=>x.getDay()===0;
- let meres=D(5,31);while(!dim(meres))meres=add(meres,-1);if(+meres===+add(pq,49))meres=add(meres,7); // dernier dimanche de mai, ou 1er de juin si Pentecôte
- let peres=D(6,1);while(!dim(peres))peres=add(peres,1);peres=add(peres,14); // 3e dimanche de juin
- if(day>=D(11,1))return "noel";
- if(day>=D(1,15)&&day<=D(2,14))return "valentin";
- if(day>=add(pq,-30)&&day<=add(pq,1))return "paques";
- if(day>=D(5,1)&&day<=meres)return "meres";
- if(day>meres&&day<=peres)return "peres";
- if(day>=D(9,1))return "recolte";
- return "saison";
+// Textes changés par la gérante (gestion.html, onglet « Textes du site ») : remplacent ceux de textes.js et de la page
+let F=FETES.noel,T={};
+const lignes=(k,def)=>T[k]?T[k].split("\n").map(x=>x.trim()).filter(Boolean):def;
+function applyTextes(){
+ T=CAT.textes||{};
+ document.querySelectorAll("[data-txt]").forEach(el=>{const v=T[el.dataset.txt];if(!v)return;el.textContent=v;
+  if(el.matches("a[href^=tel]")){const d=v.replace(/\D/g,"");el.href="tel:"+(d.length===10&&d[0]==="0"?"+33"+d.slice(1):d)}});
+ $("#mq").innerHTML=Array(2).fill(lignes("bandeau",BANDEAU).map(x=>`<span>${esc(x)}</span><i></i>`).join("")).join("");
 }
-let F=FETES.noel;
 function applyFete(id){
- F=FETES[id==="auto"||!FETES[id]?feteAuto():id];
+ id=id==="auto"||!FETES[id]?feteAuto():id;F={...FETES[id]};
+ for(const [k] of FETE_CHAMPS){const v=T[id+"."+k];if(v)F[k]=k==="h1"?esc(v).replace(/\*([^*]+)\*/g,"<em>$1</em>"):v}
  document.documentElement.style.setProperty("--accent",F.accent);
  $("#navFete").textContent=F.nav;$("#fH1").innerHTML=F.h1;$("#fLead").textContent=F.lead;$("#fCta").textContent=F.cta;
  const h=$("#fHero");if(!h.src.endsWith(F.hero)){h.src=F.hero}h.alt=F.heroAlt;
- $("#fKick").textContent=F.kick;$("#fTitle").textContent=F.title;$("#fText").textContent=F.text;$("#fList").innerHTML=LIST4.map(x=>`<li>${esc(x)}</li>`).join("");
+ $("#fKick").textContent=F.kick;$("#fTitle").textContent=F.title;$("#fText").textContent=F.text;$("#fList").innerHTML=lignes("coffret",COFFRET).map(x=>`<li>${esc(x)}</li>`).join("");
  $("#fImg").src=F.img;$("#fCap").textContent=F.title;$("#fTipT").textContent=F.tipT;$("#fTip").textContent=F.tip;
  const g=P("g1");if(g){$("#hexPrice").innerHTML=`<span><small>le coffret</small>${eur(g.p).replace(",00","")}</span>`;$("#hexPrice").hidden=false}
+ const ac=$("#addCoffret");ac.textContent=g&&g.epuise?"Coffret en rupture de stock":"Ajouter le coffret au panier";ac.classList.toggle("off",!!(g&&g.epuise));
  const fx=FX[F.fx],box=$("#fx");box.className="fx"+(fx.up?" up":"");
  box.innerHTML=Array.from({length:fx.n},()=>`<i style="left:${Math.random()*100}%;--img:${fx.img};--s:${fx.s[0]+Math.random()*(fx.s[1]-fx.s[0])}px;--d:${9+Math.random()*10}s;--l:-${Math.random()*19}s;--x:${(Math.random()*120-60)|0}px;--r:${(Math.random()*540-270)|0}deg"></i>`).join("");
 }
-$("#mq").innerHTML=Array(2).fill(["Miel de nos ruches","Pains d'épices maison","Nougats au miel","Bougies en cire d'abeille","Bonbons et sucettes","Récolté à Sainte-Euphémie"].map(x=>`<span>${x}</span><i></i>`).join("")).join("");
 // abeilles : chacune a sa ruche (filigrane). Elle en sort, va butiner autour en zigzaguant, fait du vol stationnaire
 // avec de petits sursauts, puis rentre par l’entrée et y reste un moment. Elle se retourne quand elle change de sens
 // (jamais la tête en bas) et penche dans les montées et les descentes. Ailes : voile flou qui scintille (CSS .bw).
@@ -447,15 +438,17 @@ function groups(){const out=[],seen={};for(const p of CAT.products){if(cat!=="al
 function chips(){$("#chips").innerHTML=[["all","Tout"],...CAT.categories].map(([k,l])=>`<button class="chip" data-c="${esc(k)}" aria-pressed="${k===cat}">${esc(l)}</button>`).join("")}
 function grid(){
  $("#grid").innerHTML=groups().map((g,i)=>{
-  const sel=P(pick[g.k])&&g.v.includes(P(pick[g.k]))?P(pick[g.k]):g.v[Math.min(1,g.v.length-1)];
-  const x=sel,multi=g.v.length>1;
+  // format affiché : celui choisi, sinon le 2e (le plus courant) s'il est en vente, sinon le premier en vente
+  const dispo=g.v.filter(v=>!v.epuise),def=g.v[Math.min(1,g.v.length-1)];
+  const sel=P(pick[g.k])&&g.v.includes(P(pick[g.k]))?P(pick[g.k]):!def.epuise?def:dispo[0]||def;
+  const x=sel,multi=g.v.length>1,tout=!dispo.length;
   const img=x.c==="coffret"?F.img:x.img;
-  return `<article class="card rv${multi?" big":""}" style="--i:${i%4}">
-  <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${img?`<img src="${esc(img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"?`<span class="ribbon">${esc(F.kick)}</span>`:""}</div>
+  return `<article class="card rv${multi?" big":""}${tout?" out":""}" style="--i:${i%4}">
+  <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${img?`<img src="${esc(img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"&&!tout?`<span class="ribbon">${esc(F.kick)}</span>`:""}${tout?`<span class="rupture">En rupture de stock</span>`:""}</div>
   <h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
-  ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}">${esc(v.w)}<small>${eur(v.p)}</small></button>`).join("")}</div>`:""}
+  ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size${v.epuise?" ko":""}" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}">${esc(v.w)}<small>${v.epuise?"épuisé":eur(v.p)}</small></button>`).join("")}</div>`:""}
   <div class="row"><span class="price">${eur(x.p)} <small>${esc(x.w)}</small></span>
-  <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"Épuisé":"Ajouter"}</button></div></article>`}).join("");
+  <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"En rupture":"Ajouter"}</button></div></article>`}).join("");
  reveal();
 }
 function render(){
@@ -483,7 +476,7 @@ $("#grid").addEventListener("click",e=>{
  const s=e.target.closest(".size");if(s){pick[s.dataset.g]=s.dataset.id;grid();return}
  const b=e.target.closest(".add");if(!b||b.disabled)return;add(b.dataset.id,b);
  b.textContent="Ajouté ✓";b.classList.add("done");setTimeout(()=>{b.textContent="Ajouter";b.classList.remove("done")},1200)});
-$("#addCoffret").addEventListener("click",e=>{e.preventDefault();if(P("g1")){add("g1");open(true)}});
+$("#addCoffret").addEventListener("click",e=>{e.preventDefault();const g=P("g1");if(g&&!g.epuise){add("g1");open(true)}});
 $("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+Number(b.dataset.d));render()});
 $("#openCart").addEventListener("click",()=>open(true));
 $("#closeCart").addEventListener("click",()=>open(false));
@@ -512,7 +505,7 @@ $("#order").addEventListener("submit",async e=>{
 function boot(){
  $("#mode").innerHTML=CAT.retrait.map(m=>`<option>${esc(m)}</option>`).join("");
  if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
- applyFete(CAT.fete||"auto");chips();grid();render();reveal();
+ applyTextes();applyFete(CAT.fete||"auto");chips();grid();render();reveal();
  const a=new URLSearchParams(location.search).get("annule");
  if(a){open(true);$("#err").textContent="Paiement annulé : votre panier est toujours là, vous pouvez réessayer ou payer au retrait."}
 }
