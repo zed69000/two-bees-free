@@ -49,3 +49,9 @@ CREATE TABLE IF NOT EXISTS login_fails (
   ip TEXT NOT NULL,
   at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Réglages du site modifiables depuis l'espace gérant (ex : fete = auto | noel | valentin | paques | meres | peres | recolte | saison)
+CREATE TABLE IF NOT EXISTS settings (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+);

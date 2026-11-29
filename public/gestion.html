@@ -119,6 +119,15 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  </section>
 
  <section class="panel" id="p-prod">
+  <div class="card" id="feteCard">
+   <h2>Fête mise en avant</h2>
+   <p class="muted" style="margin-top:-4px">Change le titre, la photo, le coffret et les petites animations du site. En automatique, le site suit le calendrier (Saint-Valentin, Pâques, fête des mères et des pères, récolte, Noël).</p>
+   <div class="row" style="align-items:center;flex-wrap:wrap">
+    <select id="fete" style="max-width:320px"><option value="auto">Automatique, selon la date</option><option value="noel">Noël</option><option value="valentin">Saint-Valentin</option><option value="paques">Pâques</option><option value="meres">Fête des mères</option><option value="peres">Fête des pères</option><option value="recolte">Nouvelle récolte (automne)</option><option value="saison">Miel de saison (sans fête)</option></select>
+    <button type="button" class="btn dark" id="feteSave">Appliquer</button>
+    <span class="muted" id="feteMsg"></span>
+   </div>
+  </div>
   <div class="card" id="editor">
    <h2 id="edTitle">Ajouter un produit</h2>
    <form id="pForm">
@@ -191,13 +200,17 @@ function demoApi(path,opt){
   if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
   return {products:demoData.products,categories:demoData.cats}}
  if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
+ if(path==="/api/admin/settings"){if(opt.method==="POST")demoData.fete=b.fete;return {fete:demoData.fete||"auto"}}
  if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
 }
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false;$("#pw").focus()}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete()])}
+async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
+$("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
+ try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
  try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("#pw").value})});$("#pw").value="";showApp()}catch(err){$("#loginErr").textContent=err.message}});
 $("#logout").addEventListener("click",async()=>{try{await api("/api/admin/login",{method:"DELETE"})}catch(e){}showLogin()});

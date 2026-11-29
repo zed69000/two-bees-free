@@ -66,7 +66,8 @@ Il suffit d'ajouter dans GitHub (Settings > Secrets and variables > Actions) : `
 Pourquoi : les clés restent dans les secrets GitHub, chiffrés, jamais dans le code ni dans une conversation.
 
 ## Au quotidien
-- **Gérant(e)** : `https://<votre-site>/gestion.html`. Produits et prix, photos, stock, commandes, idées.
+- **Gérant(e)** : `https://<votre-site>/gestion.html` (lien « Espace gérant » en bas du site). Produits et prix, photos, stock, commandes, idées.
+- **Fête mise en avant** (onglet Produits) : Noël, Saint-Valentin, Pâques, fête des mères, fête des pères, nouvelle récolte ou miel de saison. En « Automatique », le site suit le calendrier. Les textes, photos (`public/photos/coffret-*.jpg`, `hero*.jpg`) et animations de chaque fête sont dans l’objet `FETES` de `public/index.html`.
 - **Claude** lit les idées en attente :
   `wrangler d1 execute two-bees-free --remote --command "SELECT * FROM notes WHERE statut!='fait'"`
 
