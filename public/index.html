@@ -6,29 +6,29 @@
 <title>Two Bees Free – Miel et douceurs de Noël</title>
 <meta name="description" content="Miel, pains d'épices, nougats, bonbons et bougies en cire d'abeille, faits avec amour à Sainte-Euphémie (Ain, Auvergne-Rhône-Alpes). Commande en ligne, paiement par carte ou au retrait.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: doux, tendre et pro — une maison familiale qui prépare Noël avec amour
+/* VOICE: doux, tendre et pro (DA tirée de l’étiquette du pot : blanc, trait noir, miel, alvéoles pointillées) — une maison familiale qui prépare Noël avec amour
    IDEA: l'étiquette du pot et l'alvéole, sous la neige — chaque produit est une cellule de la ruche
    PICTURE: colline enneigée de Rhône-Alpes, sapins, ruche coiffée de neige, pot de miel au ruban rouge, guirlande
-   COLOUR and TYPE: crème lumineux, miel doré dominant, rouge Noël doux et vert sapin en accents ; Caveat Brush + Figtree
+   COLOUR and TYPE: crème lumineux, miel doré dominant, rouge Noël doux et vert sapin en accents ; Kaushan Script (comme le nom sur l’étiquette) + DM Sans (sans-serif sobre comme le texte de l’étiquette)
    LAYOUT: en-tête, grand visuel, engagements, coffret des fêtes, boutique, commande, histoire, contact */
-:root{color-scheme:light;--bg:#fffaf2;--paper:#fff;--ink:#3b2a1a;--soft:#7d6650;--honey:#f4b740;--amber:#e39a2d;
---deep:#5a3d22;--line:#f3e4cc;--blush:#fdeee9;--red:#c2413a;--pine:#2e5e4a;--shadow:0 10px 30px #c98d3a1f}
+:root{color-scheme:light;--bg:#fffdf8;--paper:#fff;--ink:#1d1a17;--soft:#5f574e;--honey:#f0a422;--amber:#d98a12;
+--deep:#1d1a17;--line:#ebe3d5;--blush:#faf4e8;--red:#b5322b;--pine:#2e5e4a;--gold:#c9a43a;--shadow:0 8px 24px #1d1a1712}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%2797%27 viewBox=%270 0 84 97%27%3E%3Cg fill=%27none%27 stroke=%27%231d1a17%27 stroke-opacity=%27.07%27 stroke-width=%271.4%27%3E%3Cpath d=%27M21 2l19 11v22L21 46 2 35V13z%27/%3E%3Cpath d=%27M63 50l19 11v22L63 94 44 83V61z%27/%3E%3C/g%3E%3Cg fill=%27%231d1a17%27 fill-opacity=%27.09%27%3E%3Ccircle cx=%2758%27 cy=%2770%27 r=%271.3%27/%3E%3Ccircle cx=%2764%27 cy=%2766%27 r=%271.3%27/%3E%3Ccircle cx=%2768%27 cy=%2773%27 r=%271.3%27/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2,.brand{font-family:"Caveat Brush",cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(34px,5vw,48px);color:var(--deep)}
+h1,h2,.brand{font-family:"Kaushan Script",cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.6vw,46px);color:var(--ink);transform:rotate(-2deg);transform-origin:left}
 .lead{color:var(--soft);font-size:17px;max-width:40em;margin:8px 0 0}
 a{color:inherit}button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 /* header */
-header{position:sticky;top:0;z-index:5;background:#fffaf2ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:#fffdf8ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.brand{font-size:32px;color:var(--deep);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand{font-size:30px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
 nav a:hover{background:var(--blush)}
@@ -36,15 +36,15 @@ nav a:hover{background:var(--blush)}
 .cartbtn b{background:#fff;color:var(--red);border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
 .cartbtn.bump{animation:bump .4s}@keyframes bump{50%{transform:scale(1.12)}}
 /* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(170deg,#fff6e6 0%,#fdebd6 50%,#fbe0da 100%)}
+.hero{position:relative;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%2797%27 viewBox=%270 0 84 97%27%3E%3Cg fill=%27none%27 stroke=%27%231d1a17%27 stroke-opacity=%27.07%27 stroke-width=%271.4%27%3E%3Cpath d=%27M21 2l19 11v22L21 46 2 35V13z%27/%3E%3Cpath d=%27M63 50l19 11v22L63 94 44 83V61z%27/%3E%3C/g%3E%3Cg fill=%27%231d1a17%27 fill-opacity=%27.09%27%3E%3Ccircle cx=%2758%27 cy=%2770%27 r=%271.3%27/%3E%3Ccircle cx=%2764%27 cy=%2766%27 r=%271.3%27/%3E%3Ccircle cx=%2768%27 cy=%2773%27 r=%271.3%27/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(170deg,#fffdf8 0%,#fdf3e1 100%);border-bottom:2px solid var(--ink)}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:24px;padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.hero h1{font-size:clamp(46px,7vw,78px);color:var(--deep)}
-.hero h1 em{font-style:normal;color:var(--red)}
+.hero h1{font-size:clamp(44px,6.6vw,74px);color:var(--ink);transform:rotate(-3deg);transform-origin:left}
+.hero h1 em{font-style:normal;color:var(--amber)}
 .hero p{font-size:18px;color:var(--soft);max-width:34em;margin:14px 0 24px}
-.cta{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 10px 24px #c2413a33;margin:0 8px 8px 0}
-.cta.alt{background:#fff;color:var(--deep);box-shadow:var(--shadow)}
-.tag{display:inline-block;background:#fff;color:var(--pine);box-shadow:var(--shadow);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
-.scene{width:100%;height:auto;display:block;clip-path:inset(0 round 28px);box-shadow:0 20px 40px #c98d3a30}
+.cta{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 18px #b5322b2e;margin:0 8px 8px 0}
+.cta.alt{background:#fff;color:var(--ink);box-shadow:none;border:2px solid var(--ink)}
+.tag{display:inline-block;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.scene{width:100%;height:auto;display:block;clip-path:inset(0 round 28px);box-shadow:0 20px 40px #1d1a1724}
 .snow{position:absolute;inset:0;pointer-events:none;z-index:2}
 .snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px #e9c9b0;animation:fall var(--d) linear infinite;animation-delay:var(--l)}
 @keyframes fall{to{transform:translate(var(--x),110vh)}}
@@ -52,15 +52,15 @@ nav a:hover{background:var(--blush)}
 .twinkle{animation:tw 2.4s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:-1.2s}@keyframes tw{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.snow,.bee,.twinkle{animation:none!important}.snow{display:none}html{scroll-behavior:auto}}
 /* trust */
-.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:22px max(5vw,16px);background:#fff;border-block:1px solid var(--line)}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:22px max(5vw,16px);background:#fff;border-bottom:1px solid var(--line)}
 .trust div{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;color:var(--deep)}
 .trust svg{flex:none;width:34px;height:34px}
 /* noël */
-.noel{background:var(--pine);color:#fff7ea;position:relative;overflow:hidden}
+.noel{background:#1d1a17 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%2797%27 viewBox=%270 0 84 97%27%3E%3Cg fill=%27none%27 stroke=%27%23f0a422%27 stroke-opacity=%27.16%27 stroke-width=%271.4%27%3E%3Cpath d=%27M21 2l19 11v22L21 46 2 35V13z%27/%3E%3Cpath d=%27M63 50l19 11v22L63 94 44 83V61z%27/%3E%3C/g%3E%3Cg fill=%27%23f0a422%27 fill-opacity=%27.2%27%3E%3Ccircle cx=%2758%27 cy=%2770%27 r=%271.3%27/%3E%3Ccircle cx=%2764%27 cy=%2766%27 r=%271.3%27/%3E%3Ccircle cx=%2768%27 cy=%2773%27 r=%271.3%27/%3E%3C/g%3E%3C/svg%3E");color:#fff7ea;position:relative;overflow:hidden}
 .noel .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
-.noel h2{color:#ffe1a1;font-size:clamp(38px,5.5vw,56px)}
-.noel p{color:#e3eedf;font-size:17px;max-width:32em}
-.noel .box{background:#fffaf2;color:var(--ink);border-radius:24px;padding:20px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 20px 40px #0003}
+.noel h2{color:var(--honey);font-size:clamp(38px,5.5vw,56px)}
+.noel p{color:#e9e1d3;font-size:17px;max-width:32em}
+.noel .box{background:#fffaf2;color:var(--ink);border-radius:24px;padding:20px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 20px 40px #0006;border:2px solid var(--gold)}
 .noel .box svg{width:100%;height:auto}
 .noel ul{margin:14px 0 22px;padding:0;list-style:none;display:grid;gap:6px}
 .noel li{padding-left:26px;position:relative}
@@ -68,15 +68,15 @@ nav a:hover{background:var(--blush)}
 /* shop */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
 .chip{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
-.chip[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--deep)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .2s}
+.card{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--honey);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .2s}
 .card:hover{transform:translateY(-3px)}
 .card.big{grid-column:span 2}
-.pic{position:relative;background:linear-gradient(#fff4e0,#fdebe6);border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center}
+.pic{position:relative;background:#fdf6e9 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%2797%27 viewBox=%270 0 84 97%27%3E%3Cg fill=%27none%27 stroke=%27%231d1a17%27 stroke-opacity=%27.07%27 stroke-width=%271.4%27%3E%3Cpath d=%27M21 2l19 11v22L21 46 2 35V13z%27/%3E%3Cpath d=%27M63 50l19 11v22L63 94 44 83V61z%27/%3E%3C/g%3E%3Cg fill=%27%231d1a17%27 fill-opacity=%27.09%27%3E%3Ccircle cx=%2758%27 cy=%2770%27 r=%271.3%27/%3E%3Ccircle cx=%2764%27 cy=%2766%27 r=%271.3%27/%3E%3Ccircle cx=%2768%27 cy=%2773%27 r=%271.3%27/%3E%3C/g%3E%3C/svg%3E");border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center}
 .pic svg{width:58%;height:auto}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px}
-.photo{width:100%;aspect-ratio:600/440;object-fit:cover;border-radius:28px;box-shadow:0 20px 40px #c98d3a40;border:8px solid #fff;transform:rotate(1.5deg)}
+.photo{width:100%;aspect-ratio:600/440;object-fit:cover;border-radius:28px;box-shadow:0 20px 40px #1d1a1730;border:8px solid #fff;outline:2px solid var(--ink);transform:rotate(1.5deg)}
 .ribbon{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:3px 10px}
 .card h3{margin:6px 0 0;font-size:18px;line-height:1.25}
 .card p{margin:0;color:var(--soft);font-size:15px}
@@ -87,7 +87,7 @@ nav a:hover{background:var(--blush)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
 .price{font-weight:800;font-size:20px;white-space:nowrap}
 .price small{font-weight:400;color:var(--soft);font-size:13px}
-.add{background:var(--honey);color:var(--deep);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800}
+.add{background:var(--honey);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800}
 .add.done{background:var(--pine);color:#fff}
 .add:disabled{background:#eee;color:#999;cursor:not-allowed}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
@@ -95,17 +95,17 @@ nav a:hover{background:var(--blush)}
 .how{background:var(--blush)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
 .step{display:flex;gap:14px;align-items:flex-start}
-.hex{flex:none;width:52px;height:58px;display:grid;place-items:center;background:var(--honey);color:#fff;font-weight:800;font-size:22px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hex{flex:none;width:52px;height:58px;display:grid;place-items:center;background:var(--ink);color:var(--honey);font-weight:800;font-size:22px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .step p{margin:4px 0 0;color:var(--soft)}
 /* about */
 .about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
 .contact{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .contact a{font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
-footer{background:var(--deep);color:#f6e6cf;font-size:14px;padding:28px max(5vw,16px)}
+footer{background:#1d1a17 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2784%27 height=%2797%27 viewBox=%270 0 84 97%27%3E%3Cg fill=%27none%27 stroke=%27%23f0a422%27 stroke-opacity=%27.16%27 stroke-width=%271.4%27%3E%3Cpath d=%27M21 2l19 11v22L21 46 2 35V13z%27/%3E%3Cpath d=%27M63 50l19 11v22L63 94 44 83V61z%27/%3E%3C/g%3E%3Cg fill=%27%23f0a422%27 fill-opacity=%27.2%27%3E%3Ccircle cx=%2758%27 cy=%2770%27 r=%271.3%27/%3E%3Ccircle cx=%2764%27 cy=%2766%27 r=%271.3%27/%3E%3Ccircle cx=%2768%27 cy=%2773%27 r=%271.3%27/%3E%3C/g%3E%3C/svg%3E");color:#f6e6cf;font-size:14px;padding:28px max(5vw,16px)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 footer a{color:#fff}
 /* drawer */
-.veil{position:fixed;inset:0;background:#5a3d2259;z-index:9;display:none}.veil.open{display:block}
+.veil{position:fixed;inset:0;background:#1d1a1766;z-index:9;display:none}.veil.open{display:block}
 aside{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;visibility:hidden}
 aside.open{transform:none;visibility:visible}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--blush);color:var(--deep)}
@@ -149,7 +149,7 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;b
 </defs></svg>
 
 <header><div class="wrap">
- <a class="brand" href="#top"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f4b740"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg><span>Two Bees Free</span></a>
+ <a class="brand" href="#top"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 2l12 7.5v15L15 32 3 24.5v-15z" fill="#fff" stroke="#1d1a17" stroke-width="2"/><ellipse cx="15" cy="18" rx="4.5" ry="6.5" fill="#f0a422" stroke="#1d1a17" stroke-width="1.5"/><path d="M10.8 16h8.4M10.8 20h8.4" stroke="#1d1a17" stroke-width="1.3"/><ellipse cx="11" cy="10.5" rx="3" ry="4.5" fill="#fff" stroke="#1d1a17" stroke-width="1.2" transform="rotate(-25 11 10.5)"/><ellipse cx="19" cy="10.5" rx="3" ry="4.5" fill="#fff" stroke="#1d1a17" stroke-width="1.2" transform="rotate(25 19 10.5)"/></svg><span>Two Bees Free</span></a>
  <nav><a href="#noel">Noël</a><a href="#boutique">Boutique</a><a href="#comment" class="hide">Commander</a><a href="#nous">Qui sommes-nous</a></nav>
  <button class="cartbtn" id="openCart" aria-label="Ouvrir le panier">Panier <b id="count">0</b></button>
 </div></header>
