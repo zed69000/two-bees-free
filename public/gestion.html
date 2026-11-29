@@ -71,7 +71,16 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .check{display:flex;gap:8px;align-items:center;margin-top:14px}.check input{width:auto;min-height:0}
 .drop{border:2px dashed var(--amber);border-radius:14px;padding:16px;text-align:center;background:#fffaf0;margin-top:10px}
-.drop img{max-width:160px;border-radius:10px;display:block;margin:8px auto 0}
+.drop img{max-width:160px;border-radius:10px;display:block;margin:10px auto 0}
+.drop.over{background:#ffefc9;border-style:solid}.picks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.picks .btn{display:inline-flex;align-items:center;cursor:pointer}
+.drop .ia{justify-content:center;margin-top:10px}.drop textarea{margin-top:6px}
+@media(pointer:fine){.picks .cam{display:none}}@media(pointer:coarse){.dz{display:none}}
+.cnt{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font:700 15px/1.6 inherit;vertical-align:middle}
+.ia-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.ia-row:first-child{border-top:0}
+.ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.55}
+.ia-row details{margin-bottom:8px}.ia-row summary{cursor:pointer;font-weight:700}.ia-row textarea{font:13px/1.4 ui-monospace,monospace;margin-top:6px}
+.ia-row .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ia-row .row select{width:auto}.ia-row .row a.btn{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:640px){.ia-row{grid-template-columns:80px minmax(0,1fr)}.ia-row img{width:80px;height:80px}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 /* notes */
 .note{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
@@ -160,7 +169,13 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
      <div><label for="fg">Même fiche que… (formats)</label><input id="fg" maxlength="24" placeholder="ex : miel"></div>
     </div>
     <label for="fd">Description</label><textarea id="fd" rows="2" maxlength="300"></textarea>
-    <div class="drop"><b>Photo du produit</b><p class="muted" style="margin:4px 0 8px">Une photo nette, à la lumière du jour, sur fond simple.</p><input id="ff" type="file" accept="image/jpeg,image/png,image/webp"><img id="fImg" alt="" hidden></div>
+    <div class="drop" id="drop"><b>Photo du produit</b>
+     <p class="muted" style="margin:4px 0 10px"><span class="dz">Glissez la photo ici, ou </span>choisissez-la :</p>
+     <div class="picks"><label class="btn ghost">Choisir une photo<input id="ff" type="file" accept="image/*" hidden></label><label class="btn ghost cam">Prendre une photo<input id="fcam" type="file" accept="image/*" capture="environment" hidden></label></div>
+     <img id="fImg" alt="" hidden>
+     <label class="check ia"><input type="checkbox" id="fIA"> Je veux que l’IA améliore cette photo</label>
+     <textarea id="fIAtxt" rows="2" maxlength="1000" placeholder="Ce que vous aimeriez (facultatif) : un plus joli fond, plus de lumière, une ambiance de Noël…" hidden></textarea>
+     <p class="muted" style="margin:8px 0 0;font-size:.85em">Une photo nette, à la lumière du jour, sur fond simple.</p></div>
     <label class="check"><input type="checkbox" id="fa" checked> Visible dans la boutique</label>
     <p class="err" id="pErr" role="alert"></p>
     <div class="row"><button class="btn dark">Enregistrer</button><button type="button" class="btn ghost" id="pNew">Nouveau produit</button><button type="button" class="btn red" id="pDel" hidden>Supprimer</button></div>
@@ -193,6 +208,11 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  </section>
 
  <section class="panel" id="p-idees">
+  <div class="card" id="iaCard" hidden>
+   <h2>Photos à améliorer par l’IA <b class="cnt" id="iaN">0</b></h2>
+   <p class="muted" style="margin-top:-4px">Les photos de produits envoyées avec « Je veux que l’IA améliore cette photo ». Copiez le message et donnez-le à Claude : il fait améliorer la photo par Musclor, puis la remet sur le produit.</p>
+   <div id="iaList"></div>
+  </div>
   <div class="card">
    <h2>Une idée, une demande ?</h2>
    <p class="muted" style="margin-top:-4px">Améliorations du site, où trouver de nouvelles photos, un souci… Tout est noté ici et Claude s'en occupe à la prochaine mise à jour.</p>
@@ -215,7 +235,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=c=>(c/100).toFixed(2).replace(".",",")+" €";
 const ST={en_attente_paiement:"Paiement carte en attente",a_preparer:"À préparer",prete:"Prête",recuperee:"Récupérée",annulee:"Annulée",abandonnee:"Paiement abandonné",erreur_paiement:"Erreur de paiement"};
-const NT={amelioration:"Amélioration",photos:"Photos",bug:"Problème",autre:"Autre"};
+const NT={amelioration:"Amélioration",photos:"Photos",photo_ia:"Photo IA",bug:"Problème",autre:"Autre"};
 let DEMO=false,orders=[],products=[],cats=[],notes=[],editing=null,newImg=null;
 
 // --- mode aperçu (sans serveur) ---
@@ -257,7 +277,7 @@ $("#setupForm").addEventListener("submit",async e=>{e.preventDefault();$("#setup
 $("#cForm").addEventListener("submit",async e=>{e.preventDefault();$("#cErr").textContent="";
  if($("#cNew").value!==$("#cNew2").value){$("#cErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
  try{await api("/api/admin/password",{method:"POST",body:JSON.stringify({old:$("#cOld").value,password:$("#cNew").value})});$("#cForm").reset();$("#cErr").textContent="Mot de passe changé ✓"}catch(err){$("#cErr").textContent=err.message}});
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete(),loadRetrait()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -334,25 +354,65 @@ async function toggleRupture(p){
 function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Modifier « "+p.n+" »":"Ajouter un produit";
  $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
  $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fg").value=p?.g||"";$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
- $("#ff").value="";const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
+ $("#ff").value="";$("#fcam").value="";$("#fIA").checked=false;$("#fIAtxt").value="";$("#fIAtxt").hidden=true;const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
 $("#plist").addEventListener("click",e=>{const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
 $("#pNew").addEventListener("click",()=>fill(null));
-$("#ff").addEventListener("change",async()=>{const f=$("#ff").files[0];if(!f)return;$("#pErr").textContent="Envoi de la photo…";
- try{const blob=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:blob,headers:{"content-type":blob.type}});newImg=j.path;const im=$("#fImg");im.src=imgUrl(j.path);im.hidden=false;$("#pErr").textContent=""}catch(err){$("#pErr").textContent=err.message}});
+// Photo : glissée dans l'encart, choisie dans la bibliothèque du téléphone ou prise avec l'appareil photo
+async function sendPhoto(f){if(!f)return;if(!/^image\//.test(f.type)){$("#pErr").textContent="Ce fichier n’est pas une photo.";return}$("#pErr").textContent="Envoi de la photo…";
+ try{const blob=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:blob,headers:{"content-type":blob.type}});newImg=j.path;const im=$("#fImg");im.src=imgUrl(j.path);im.hidden=false;$("#pErr").textContent=""}catch(err){$("#pErr").textContent=err.message}}
+$("#ff").addEventListener("change",()=>sendPhoto($("#ff").files[0]));
+$("#fcam").addEventListener("change",()=>sendPhoto($("#fcam").files[0]));
+const drop=$("#drop");
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();if(t==="drop"||!drop.contains(e.relatedTarget))drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>sendPhoto(e.dataTransfer.files[0]));
+$("#fIA").addEventListener("change",()=>{$("#fIAtxt").hidden=!$("#fIA").checked;if($("#fIA").checked)$("#fIAtxt").focus()});
 // Réduit la photo à 1600 px max avant envoi (plus rapide, plus léger)
 function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.85)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 $("#pForm").addEventListener("submit",async e=>{e.preventDefault();$("#pErr").textContent="";
  const old=products.find(p=>p.id===editing);
  const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),g:$("#fg").value,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??products.length};
- try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});await loadProducts();fill(null);$("#pErr").textContent="Enregistré ✓"}catch(err){$("#pErr").textContent=err.message}});
+ if($("#fIA").checked&&!body.img){$("#pErr").textContent="Ajoutez d’abord une photo pour que l’IA l’améliore.";return}
+ try{const j=await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});
+  const ia=$("#fIA").checked;
+  if(ia)await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:"photo_ia",img:body.img,produit:j.id||body.id,texte:$("#fIAtxt").value})});
+  await loadProducts();fill(null);$("#pErr").textContent=ia?"Enregistré ✓ La demande d’amélioration de la photo est envoyée.":"Enregistré ✓";if(ia)loadNotes()}catch(err){$("#pErr").textContent=err.message}});
 let delArm=false;
 $("#pDel").addEventListener("click",async()=>{if(!delArm){delArm=true;$("#pDel").textContent="Confirmer la suppression";setTimeout(()=>{delArm=false;$("#pDel").textContent="Supprimer"},4000);return}
  delArm=false;$("#pDel").textContent="Supprimer";try{await api("/api/admin/products?id="+encodeURIComponent(editing),{method:"DELETE"});await loadProducts();fill(null)}catch(err){$("#pErr").textContent=err.message}});
 
 // --- idées ---
+// Photos que la gérante veut faire améliorer par l'IA : la photo, son souhait, et le message tout prêt à donner
+// à Claude (Musclor / ComfyUI). Une fois la nouvelle photo mise sur le produit, passer la demande à « Fait ».
+const NSEL=n=>`<select data-n="${n.id}" aria-label="État"><option value="nouveau" ${n.statut==="nouveau"?"selected":""}>Nouveau</option><option value="en_cours" ${n.statut==="en_cours"?"selected":""}>En cours</option><option value="fait" ${n.statut==="fait"?"selected":""}>Fait</option></select>`;
+function promptIA(n,p){
+ const url=location.origin+"/"+n.img,nom=p?`${p.n}${p.w?" ("+p.w+")":""}`:"un produit de la boutique";
+ return `/musclor Améliore la photo d’un produit de Two Bees Free (miel et douceurs faits main par des apiculteurs de Sainte-Euphémie, dans l’Ain).
+Photo : ${url}
+Produit : ${nom}${p&&p.d?" — "+p.d:""}
+Souhait de la gérante : ${n.texte||"(aucun, juste la rendre plus belle)"}
+
+Avec comfy_retouche : télécharge la photo, masque blanc sur le fond et la lumière seulement (le produit, le pot et l’étiquette restent intacts), force 0.8.
+Prompt : professional artisan product photo of ${p?p.n:"a handmade honey product"}, same product, same jar and label kept exactly, soft natural daylight from the side, warm honey tones, clean simple background (light wood table, linen, a few beeswax and honeycomb details), shallow depth of field, sharp focus on the product, appetizing, authentic and cosy, high detail
+Négatif : text, letters, watermark, logo change, deformed label, extra jars, plastic look, oversaturated, blurry product, cartoon
+Puis montre-moi le résultat ; si c’est bon, mets-le comme photo du produit « ${p?p.n:"?"} » dans la gestion et passe la demande à « Fait ».`;
+}
 async function loadNotes(){notes=(await api("/api/admin/notes")).notes;
+ const ia=notes.filter(n=>n.type==="photo_ia");notes=notes.filter(n=>n.type!=="photo_ia");
+ $("#iaCard").hidden=!ia.length;$("#iaN").textContent=ia.filter(n=>n.statut!=="fait").length;
+ $("#iaList").innerHTML=ia.map(n=>{const p=products.find(x=>x.id===n.produit);return `<div class="ia-row ${n.statut}">
+  <a href="${esc(imgUrl(n.img))}" target="_blank" rel="noopener"><img src="${esc(imgUrl(n.img))}" alt="Photo envoyée"></a>
+  <div><b>${esc(p?p.n+(p.w?" · "+p.w:""):"Produit supprimé")}</b> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span>
+   <p>${n.texte?"« "+esc(n.texte)+" »":'<span class="muted">Pas de souhait particulier</span>'}</p>
+   <details><summary>Message pour Musclor</summary><textarea readonly rows="9">${esc(promptIA(n,p))}</textarea></details>
+   <div class="row"><button type="button" class="btn dark" data-copy="${n.id}">Copier le message</button><a class="btn ghost" href="${esc(imgUrl(n.img))}" download>Télécharger la photo</a>${NSEL(n)}</div></div></div>`}).join("");
  $("#notes").innerHTML=notes.length?notes.map(n=>`<div class="note ${n.statut}"><div><span class="pill t">${esc(NT[n.type]||n.type)}</span> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span><p>${esc(n.texte)}</p></div>
   <select data-n="${n.id}" aria-label="État"><option value="nouveau" ${n.statut==="nouveau"?"selected":""}>Nouveau</option><option value="en_cours" ${n.statut==="en_cours"?"selected":""}>En cours</option><option value="fait" ${n.statut==="fait"?"selected":""}>Fait</option></select></div>`).join(""):'<p class="muted">Aucune demande pour le moment.</p>'}
+$("#iaList").addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;
+ const n=(await api("/api/admin/notes")).notes.find(x=>x.id===Number(b.dataset.copy));
+ try{await navigator.clipboard.writeText(promptIA(n,products.find(x=>x.id===n.produit)));b.textContent="Copié ✓"}catch(err){b.closest(".ia-row").querySelector("details").open=true;b.textContent="Sélectionnez le texte"}
+ setTimeout(()=>b.textContent="Copier le message",2500)});
+$("#iaList").addEventListener("change",async e=>{const s=e.target.closest("[data-n]");if(!s)return;try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({id:Number(s.dataset.n),statut:s.value})});loadNotes()}catch(err){alert(err.message)}});
 $("#notes").addEventListener("change",async e=>{const s=e.target.closest("[data-n]");if(!s)return;try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({id:Number(s.dataset.n),statut:s.value})});loadNotes()}catch(err){$("#nErr").textContent=err.message}});
 $("#nForm").addEventListener("submit",async e=>{e.preventDefault();$("#nErr").textContent="";
  try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:$("#nt").value,texte:$("#nx").value})});$("#nx").value="";$("#nErr").textContent="Envoyé ✓";loadNotes()}catch(err){$("#nErr").textContent=err.message}});

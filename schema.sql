@@ -38,10 +38,12 @@ CREATE INDEX IF NOT EXISTS orders_ip ON orders(ip, created_at);
 CREATE TABLE IF NOT EXISTS notes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  type TEXT NOT NULL,               -- amelioration | photos | bug | autre
+  type TEXT NOT NULL,               -- amelioration | photos | photo_ia | bug | autre
   texte TEXT NOT NULL,
   statut TEXT NOT NULL DEFAULT 'nouveau', -- nouveau | en_cours | fait
-  reponse TEXT
+  reponse TEXT,
+  img TEXT,                         -- demande « photo à améliorer par l’IA » : la photo (img/…)
+  produit TEXT                      -- … et le produit concerné
 );
 
 -- Protection contre les essais de mot de passe à répétition
