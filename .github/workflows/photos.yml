@@ -1,0 +1,39 @@
+name: Photos d'ambiance (IA Cloudflare)
+# Lancer à la main : Actions > Photos d'ambiance > Run workflow.
+# Génère les photos manquantes de scripts/photos.json, les ajoute au dépôt, puis redéploie le site.
+# Le jeton Cloudflare doit avoir le droit « Workers AI ».
+on:
+  workflow_dispatch:
+    inputs:
+      refaire:
+        description: "Refaire toutes les photos ? (oui / non)"
+        default: "non"
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Générer les photos
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REFAIRE: ${{ inputs.refaire }}
+        run: node scripts/photos.mjs
+      - name: Ajouter au dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/photos
+          git diff --cached --quiet && echo "Rien de nouveau" || { git commit -m "Photos d'ambiance générées (Workers AI)"; git push; }
+
+  deploy:
+    needs: photos
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

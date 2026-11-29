@@ -15,3 +15,8 @@ Pourquoi seulement l'ambiance : les photos des **produits** doivent être les vr
 | bougies.jpg | beeswax candles glowing on a windowsill, snowy window, warm light, christmas evening |
 
 Négatif : `text, logo, watermark, brand, label text, plastic, studio lighting, oversaturated, deformed hands`
+
+## Génération automatique (sans ComfyUI)
+GitHub > Actions > « Photos d'ambiance (IA Cloudflare) » > Run workflow.
+Les prompts sont dans `scripts/photos.json`. Seules les photos manquantes sont créées (mettre « oui » pour tout refaire).
+Le jeton `CLOUDFLARE_API_TOKEN` doit avoir le droit « Workers AI ».

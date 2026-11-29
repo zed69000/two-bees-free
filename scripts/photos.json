@@ -1,0 +1,9 @@
+{
+  "style": "amateur smartphone photo, natural light, warm cozy christmas mood, soft focus background, slight grain, authentic, not studio, french countryside, no text",
+  "photos": [
+    { "file": "hero.jpg", "prompt": "wooden beehives covered with light snow in a rural field in Ain France, winter morning, pale pink sky, small fir trees, a jar of golden honey with a red ribbon on a wooden fence post in the foreground" },
+    { "file": "noel-table.jpg", "prompt": "rustic wooden kitchen table with jars of golden honey, slices of gingerbread, white nougat, lit beeswax candles, fir branches and red ribbons" },
+    { "file": "ruches.jpg", "prompt": "beekeeper hands in gloves holding a honeycomb frame dripping golden honey, bees around, close-up, soft daylight" },
+    { "file": "bougies.jpg", "prompt": "beeswax candles glowing on a windowsill, snowy window behind, warm light, christmas evening" }
+  ]
+}
