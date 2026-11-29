@@ -1,0 +1,33 @@
+import { json, isAdmin } from "../../_util.js";
+
+const STATUTS = ["en_attente_paiement", "a_preparer", "prete", "recuperee", "annulee", "abandonnee", "erreur_paiement"];
+const OFF = ["annulee", "abandonnee", "erreur_paiement"];
+
+// GET : toutes les commandes
+export async function onRequestGet({ request, env }) {
+  if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
+  const { results } = await env.DB.prepare(
+    "SELECT numero, created_at, nom, tel, email, mode, mot, paiement, paye, statut, total, lignes FROM orders ORDER BY created_at DESC LIMIT 2000"
+  ).all();
+  return json({ orders: results.map((o) => ({ ...o, lignes: JSON.parse(o.lignes) })) });
+}
+
+// PATCH { numero, statut?, paye? }
+export async function onRequestPatch({ request, env }) {
+  if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
+  const b = await request.json().catch(() => ({}));
+  const o = await env.DB.prepare("SELECT statut, lignes FROM orders WHERE numero=?").bind(String(b.numero)).first();
+  if (!o) return json({ error: "Commande introuvable." }, 404);
+  if (b.statut && STATUTS.includes(b.statut) && b.statut !== o.statut) {
+    const wasOff = OFF.includes(o.statut), nowOff = OFF.includes(b.statut);
+    if (wasOff !== nowOff) {
+      const sign = nowOff ? 1 : -1; // annuler rend le stock, réactiver le reprend
+      for (const l of JSON.parse(o.lignes))
+        await env.DB.prepare("UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL").bind(sign * l.qty, l.id).run();
+    }
+    await env.DB.prepare("UPDATE orders SET statut=? WHERE numero=?").bind(b.statut, b.numero).run();
+  }
+  if (b.paye === 0 || b.paye === 1)
+    await env.DB.prepare("UPDATE orders SET paye=? WHERE numero=?").bind(b.paye, b.numero).run();
+  return json({ ok: true });
+}

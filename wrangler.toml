@@ -1,0 +1,17 @@
+name = "two-bees-free"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "two-bees-free"
+database_id = "A_REMPLACER_par_l_id_donne_par_wrangler_d1_create"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "two-bees-free-photos"
+
+# Secrets (jamais dans ce fichier) :
+#   npx wrangler pages secret put ADMIN_PASSWORD        (10 caractères minimum)
+#   npx wrangler pages secret put STRIPE_SECRET_KEY     (sk_live_... ou sk_test_... pour essayer)
+#   npx wrangler pages secret put STRIPE_WEBHOOK_SECRET (whsec_...)

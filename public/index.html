@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Bees Free – Miel et douceurs de Noël</title>
+<meta name="description" content="Miel, pains d'épices, nougats, bonbons et bougies en cire d'abeille, faits avec amour à Sainte-Euphémie (Ain, Auvergne-Rhône-Alpes). Commande en ligne, paiement par carte ou au retrait.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: doux, tendre et pro — une maison familiale qui prépare Noël avec amour
+   IDEA: l'étiquette du pot et l'alvéole, sous la neige — chaque produit est une cellule de la ruche
+   PICTURE: colline enneigée de Rhône-Alpes, sapins, ruche coiffée de neige, pot de miel au ruban rouge, guirlande
+   COLOUR and TYPE: crème lumineux, miel doré dominant, rouge Noël doux et vert sapin en accents ; Caveat Brush + Figtree
+   LAYOUT: en-tête, grand visuel, engagements, coffret des fêtes, boutique, commande, histoire, contact */
+:root{color-scheme:light;--bg:#fffaf2;--paper:#fff;--ink:#3b2a1a;--soft:#7d6650;--honey:#f4b740;--amber:#e39a2d;
+--deep:#5a3d22;--line:#f3e4cc;--blush:#fdeee9;--red:#c2413a;--pine:#2e5e4a;--shadow:0 10px 30px #c98d3a1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.brand{font-family:"Caveat Brush",cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,5vw,48px);color:var(--deep)}
+.lead{color:var(--soft);font-size:17px;max-width:40em;margin:8px 0 0}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:#fffaf2ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{font-size:32px;color:var(--deep);text-decoration:none;display:flex;align-items:center;gap:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover{background:var(--blush)}
+.cartbtn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;min-height:44px;display:flex;gap:8px;align-items:center}
+.cartbtn b{background:#fff;color:var(--red);border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
+.cartbtn.bump{animation:bump .4s}@keyframes bump{50%{transform:scale(1.12)}}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(170deg,#fff6e6 0%,#fdebd6 50%,#fbe0da 100%)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:24px;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.hero h1{font-size:clamp(46px,7vw,78px);color:var(--deep)}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p{font-size:18px;color:var(--soft);max-width:34em;margin:14px 0 24px}
+.cta{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 10px 24px #c2413a33;margin:0 8px 8px 0}
+.cta.alt{background:#fff;color:var(--deep);box-shadow:var(--shadow)}
+.tag{display:inline-block;background:#fff;color:var(--pine);box-shadow:var(--shadow);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.scene{width:100%;height:auto;display:block;clip-path:inset(0 round 28px);box-shadow:0 20px 40px #c98d3a30}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:2}
+.snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px #e9c9b0;animation:fall var(--d) linear infinite;animation-delay:var(--l)}
+@keyframes fall{to{transform:translate(var(--x),110vh)}}
+.bee{animation:fly 6s ease-in-out infinite}@keyframes fly{50%{transform:translate(16px,-12px)}}
+.twinkle{animation:tw 2.4s ease-in-out infinite}.twinkle:nth-child(2n){animation-delay:-1.2s}@keyframes tw{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.snow,.bee,.twinkle{animation:none!important}.snow{display:none}html{scroll-behavior:auto}}
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:22px max(5vw,16px);background:#fff;border-block:1px solid var(--line)}
+.trust div{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;color:var(--deep)}
+.trust svg{flex:none;width:34px;height:34px}
+/* noël */
+.noel{background:var(--pine);color:#fff7ea;position:relative;overflow:hidden}
+.noel .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.noel h2{color:#ffe1a1;font-size:clamp(38px,5.5vw,56px)}
+.noel p{color:#e3eedf;font-size:17px;max-width:32em}
+.noel .box{background:#fffaf2;color:var(--ink);border-radius:24px;padding:20px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 20px 40px #0003}
+.noel .box svg{width:100%;height:auto}
+.noel ul{margin:14px 0 22px;padding:0;list-style:none;display:grid;gap:6px}
+.noel li{padding-left:26px;position:relative}
+.noel li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:13px;background:var(--honey);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+/* shop */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
+.chip{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--honey);border-color:var(--honey);color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card.big{grid-column:span 2}
+.pic{position:relative;background:linear-gradient(#fff4e0,#fdebe6);border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center}
+.pic svg{width:58%;height:auto}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px}
+.photo{width:100%;aspect-ratio:600/440;object-fit:cover;border-radius:28px;box-shadow:0 20px 40px #c98d3a40;border:8px solid #fff;transform:rotate(1.5deg)}
+.ribbon{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:3px 10px}
+.card h3{margin:6px 0 0;font-size:18px;line-height:1.25}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.size{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:700;font-size:15px;line-height:1.15;text-align:center}
+.size small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.size[aria-pressed=true]{border-color:var(--amber);background:#fff6e3}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.price{font-weight:800;font-size:20px;white-space:nowrap}
+.price small{font-weight:400;color:var(--soft);font-size:13px}
+.add{background:var(--honey);color:var(--deep);border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800}
+.add.done{background:var(--pine);color:#fff}
+.add:disabled{background:#eee;color:#999;cursor:not-allowed}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+/* how */
+.how{background:var(--blush)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{display:flex;gap:14px;align-items:flex-start}
+.hex{flex:none;width:52px;height:58px;display:grid;place-items:center;background:var(--honey);color:#fff;font-weight:800;font-size:22px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.step p{margin:4px 0 0;color:var(--soft)}
+/* about */
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.contact{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.contact a{font-weight:800;font-size:20px;text-decoration:none;white-space:nowrap}
+footer{background:var(--deep);color:#f6e6cf;font-size:14px;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:#fff}
+/* drawer */
+.veil{position:fixed;inset:0;background:#5a3d2259;z-index:9;display:none}.veil.open{display:block}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;visibility:hidden}
+aside.open{transform:none;visibility:visible}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--blush);color:var(--deep)}
+.dh h2{font-size:34px}
+.x{background:none;border:0;color:var(--deep);font-size:28px;min-width:44px;min-height:44px}
+.db{flex:1;overflow:auto;padding:16px 18px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:800}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin:14px 0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px}
+.pay{display:grid;gap:8px}
+.pay label{display:flex;gap:10px;align-items:flex-start;margin:0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-weight:400;cursor:pointer}
+.pay label:has(input:checked){border-color:var(--amber);background:#fff6e3}
+.pay input{width:auto;min-height:0;margin-top:4px;accent-color:var(--amber)}
+.pay b{display:block}.pay small{color:var(--soft)}
+.pay label.off{opacity:.5;cursor:not-allowed}
+.hp{position:absolute;left:-9999px}
+.send{width:100%;margin-top:16px;min-height:52px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:17px}
+.send:disabled{opacity:.6}
+.err{color:var(--red);font-weight:600;margin:10px 0 0}
+.empty{color:var(--soft);text-align:center;padding:30px 0}
+.ok{background:#fff;border:2px solid var(--pine);border-radius:14px;padding:16px;margin-top:12px}
+.ok h3{margin:0 0 6px;color:var(--pine)}
+.secure{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--soft);margin-top:8px}
+@media(max-width:820px){.hero .wrap,.about .wrap,.noel .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.trust{grid-template-columns:repeat(2,minmax(0,1fr))}nav a.hide{display:none}.card.big{grid-column:auto}}
+@media(max-width:600px){nav{order:3;width:100%;margin:0}.brand{font-size:26px}.noel .box{grid-template-columns:80px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-jar" viewBox="0 0 100 100"><rect x="26" y="14" width="48" height="12" rx="3" fill="#c2413a"/><path d="M22 30h56v52a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#f2a516"/><path d="M22 30h56v8H22z" fill="#d9790b"/><circle cx="50" cy="60" r="16" fill="#fff8ea"/><path d="M44 60l6-4 6 4-6 4z" fill="#5a3d22"/><rect x="28" y="40" width="5" height="40" rx="2.5" fill="#fff" opacity=".45"/><path d="M26 26h48M50 14c-8-10-18-4-10 2M50 14c8-10 18-4 10 2" stroke="#2e5e4a" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-loaf" viewBox="0 0 100 100"><path d="M10 50c0-16 18-24 40-24s40 8 40 24v24H10z" fill="#9a4f14"/><path d="M10 74h80v8H10z" fill="#6e3409"/><path d="M18 46c6-10 20-14 32-14s26 4 32 14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 8"/><path d="M40 52l10-8 10 8-10 8z" fill="#f2c46b"/></symbol>
+ <symbol id="i-candle" viewBox="0 0 100 100"><path d="M50 8c8 10 8 18 0 22-8-4-8-12 0-22z" fill="#f2a516"/><rect x="48" y="28" width="4" height="8" fill="#5a3d22"/><rect x="30" y="36" width="40" height="54" rx="6" fill="#f6c453"/><path d="M30 46h40M30 56h40M30 66h40M30 76h40" stroke="#d9790b" stroke-width="2"/><path d="M26 82c8-6 16 6 24 0s16 6 24 0" stroke="#2e5e4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="80" r="4" fill="#c2413a"/></symbol>
+ <symbol id="i-candy" viewBox="0 0 100 100"><path d="M8 38l18 12-18 12zM92 38L74 50l18 12z" fill="#c2413a"/><circle cx="50" cy="50" r="26" fill="#f2a516"/><path d="M34 40a20 20 0 0 1 14-10" stroke="#fff" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/></symbol>
+ <symbol id="i-nougat" viewBox="0 0 100 100"><path d="M12 40l60-14 18 12-60 16z" fill="#fff4dc"/><path d="M12 40l18 14v22L12 62z" fill="#e9d3a6"/><path d="M30 54l60-16v22L30 76z" fill="#fbe9c2"/><g fill="#a96a2a"><ellipse cx="44" cy="62" rx="4" ry="3"/><ellipse cx="62" cy="56" rx="4" ry="3"/><ellipse cx="78" cy="54" rx="4" ry="3"/></g><path d="M50 24v46" stroke="#c2413a" stroke-width="5"/></symbol>
+ <symbol id="i-gift" viewBox="0 0 100 100"><rect x="16" y="40" width="68" height="48" rx="4" fill="#2e5e4a"/><rect x="12" y="30" width="76" height="14" rx="3" fill="#3d7a60"/><rect x="45" y="30" width="10" height="58" fill="#c2413a"/><path d="M50 30c-10-16-26-10-18 0zM50 30c10-16 26-10 18 0z" fill="#c2413a"/><g fill="#f4b740"><circle cx="28" cy="60" r="3"/><circle cx="70" cy="70" r="3"/><circle cx="32" cy="78" r="3"/></g></symbol>
+ <symbol id="i-bee" viewBox="-20 -24 50 40"><ellipse cx="0" cy="-12" rx="10" ry="8" fill="#fff" opacity=".9"/><ellipse cx="12" cy="-12" rx="10" ry="8" fill="#fff" opacity=".9"/><ellipse cx="6" cy="0" rx="16" ry="11" fill="#f4c64c"/><path d="M0 -10v20M8 -11v22" stroke="#3b2a1a" stroke-width="4"/><circle cx="22" cy="-2" r="7" fill="#3b2a1a"/><path d="M18 -9l6-8 8 4z" fill="#c2413a"/><circle cx="32" cy="-13" r="2.5" fill="#fff"/></symbol>
+ <symbol id="i-fir" viewBox="0 0 60 100"><rect x="26" y="80" width="8" height="14" fill="#6e4a2a"/><path d="M30 4L6 44h12L2 70h14L0 86h60L44 70h14L42 44h12z" fill="#2e5e4a"/><path d="M30 4L18 26h24zM14 44h32M10 70h40" stroke="#fff" stroke-width="3" opacity=".8"/></symbol>
+</defs></svg>
+
+<header><div class="wrap">
+ <a class="brand" href="#top"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f4b740"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg><span>Two Bees Free</span></a>
+ <nav><a href="#noel">Noël</a><a href="#boutique">Boutique</a><a href="#comment" class="hide">Commander</a><a href="#nous">Qui sommes-nous</a></nav>
+ <button class="cartbtn" id="openCart" aria-label="Ouvrir le panier">Panier <b id="count">0</b></button>
+</div></header>
+
+<section class="hero" id="top">
+ <div class="snow" id="snow" aria-hidden="true"></div>
+ <div class="wrap">
+ <div>
+  <span class="tag">Apiculteurs récoltants · Sainte-Euphémie, Ain · Auvergne-Rhône-Alpes</span>
+  <h1>Un Noël tout en douceur, fait avec <em>amour</em></h1>
+  <p>Notre miel, nos pains d'épices, nougats, bonbons et bougies en cire d'abeille, préparés à la main au cœur de Rhône-Alpes. De jolis cadeaux gourmands à glisser sous le sapin.</p>
+  <a class="cta" href="#noel">Voir le coffret des fêtes</a><a class="cta alt" href="#boutique">Toute la boutique</a>
+ </div>
+ <svg class="scene" viewBox="0 0 600 440" role="img" aria-label="Colline enneigée avec sapins, une ruche coiffée de neige, un pot de miel avec un ruban rouge et des abeilles">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde9d9"/><stop offset="1" stop-color="#fff7ef"/></linearGradient></defs><rect width="600" height="440" fill="url(#sky)"/>
+  <path d="M0 40q75 30 150 0t150 0 150 0 150 0" stroke="#5a3d22" stroke-width="2" fill="none" opacity=".5"/>
+  <g><circle class="twinkle" cx="40" cy="52" r="7" fill="#c2413a"/><circle class="twinkle" cx="110" cy="54" r="7" fill="#f4b740"/><circle class="twinkle" cx="190" cy="52" r="7" fill="#2e5e4a"/><circle class="twinkle" cx="260" cy="54" r="7" fill="#c2413a"/><circle class="twinkle" cx="340" cy="52" r="7" fill="#f4b740"/><circle class="twinkle" cx="410" cy="54" r="7" fill="#2e5e4a"/><circle class="twinkle" cx="490" cy="52" r="7" fill="#c2413a"/><circle class="twinkle" cx="560" cy="54" r="7" fill="#f4b740"/></g>
+  <path d="M0 250l70-60 50 30 80-80 70 60 60-40 90 70 70-50 110 80v40H0z" fill="#eed7d4"/>
+  <path d="M190 150l20 17-16-4-14 9zM410 160l14 10-12-2-10 6z" fill="#fff"/>
+  <path d="M0 280c90-40 190-50 300-24s200 10 300-24v210H0z" fill="#f4f1ee"/>
+  <path d="M0 330c120-36 230-26 330 0s190 18 270-8v120H0z" fill="#fff"/>
+  <use href="#i-fir" x="12" y="170" width="70" height="120"/><use href="#i-fir" x="64" y="200" width="54" height="94"/><use href="#i-fir" x="520" y="180" width="64" height="110"/>
+  <g transform="translate(110 190)">
+   <rect x="-6" y="170" width="152" height="14" rx="4" fill="#6e4a2a"/>
+   <rect x="0" y="120" width="140" height="52" rx="6" fill="#f6c453"/><rect x="0" y="120" width="140" height="10" fill="#e8a52c"/>
+   <rect x="6" y="64" width="128" height="58" rx="6" fill="#f2a516"/><rect x="6" y="64" width="128" height="10" fill="#d9890f"/>
+   <rect x="58" y="150" width="24" height="10" rx="5" fill="#5a3d22"/>
+   <path d="M-10 66l80-46 80 46z" fill="#9a4f14"/>
+   <path d="M-14 66c10-10 22-4 30-12s16 0 24-10 18 2 30-16 22 12 32 12 18 12 26 8 16 10 28 18c-30 6-140 6-170 0z" fill="#fff"/>
+   <path d="M30 120c0 8 10 6 10 14M110 120c0 10 10 8 8 16" stroke="#2e5e4a" stroke-width="4" fill="none"/>
+  </g>
+  <g transform="translate(340 214)">
+   <ellipse cx="80" cy="170" rx="86" ry="10" fill="#d9c8bc" opacity=".6"/>
+   <rect x="22" y="0" width="116" height="26" rx="6" fill="#c2413a"/>
+   <path d="M10 34h140v112a20 20 0 0 1-20 20H30a20 20 0 0 1-20-20z" fill="#f2a516"/>
+   <path d="M10 34h140v22c-20 0-20 18-36 18s-14-18-34-18-18 26-34 26-18-26-36-26z" fill="#d9790b"/>
+   <circle cx="80" cy="116" r="32" fill="#fff8ea"/><path d="M64 116l16-10 16 10-16 10z" fill="#5a3d22"/>
+   <rect x="22" y="48" width="10" height="104" rx="5" fill="#fff" opacity=".4"/>
+   <path d="M10 30h140" stroke="#2e5e4a" stroke-width="8"/>
+   <path d="M80 28c-20-26-46-12-26 2zM80 28c20-26 46-12 26 2z" fill="#c2413a"/><circle cx="80" cy="28" r="7" fill="#9e2f29"/>
+   <path d="M80 30l-14 34M80 30l14 34" stroke="#c2413a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g class="bee"><use href="#i-bee" x="270" y="110" width="66" height="54"/></g>
+  <g class="bee" style="animation-delay:-3s"><use href="#i-bee" x="480" y="120" width="50" height="40"/></g>
+ </svg>
+ </div>
+</section>
+
+<section class="trust" id="engagements" aria-label="Nos engagements">
+ <div><svg viewBox="0 0 34 34"><path d="M17 2l14 8v14l-14 8-14-8V10z" fill="#f4b740"/><path d="M11 17l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Récolté par nous, sans intermédiaire</div>
+ <div><svg viewBox="0 0 34 34"><path d="M17 30S4 21 4 12a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 18-13 18z" fill="#c2413a"/></svg>Fait main, en petites séries</div>
+ <div><svg viewBox="0 0 34 34"><path d="M17 3a10 10 0 0 0-10 10c0 8 10 18 10 18s10-10 10-18A10 10 0 0 0 17 3z" fill="#2e5e4a"/><circle cx="17" cy="13" r="4" fill="#fff"/></svg>Produit local en Rhône-Alpes</div>
+ <div><svg viewBox="0 0 34 34"><rect x="5" y="14" width="24" height="16" rx="3" fill="#e39a2d"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="#e39a2d" stroke-width="3" fill="none"/><circle cx="17" cy="22" r="3" fill="#fff"/></svg>Paiement sécurisé, carte ou au retrait</div>
+</section>
+
+<section class="band noel" id="noel"><div class="wrap">
+ <div>
+  <h2>Le coffret des fêtes</h2>
+  <p>Le cadeau qu'on aime offrir : tout le goût de nos ruches dans une jolie boîte, prête à poser sous le sapin.</p>
+  <ul><li>2 pots de notre miel</li><li>1 pain d'épices au miel</li><li>1 nougat tendre miel-amandes</li><li>1 bougie en cire d'abeille</li></ul>
+  <a class="cta" href="#" id="addCoffret">Ajouter le coffret au panier</a>
+ </div>
+ <div class="box"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-gift"/></svg><div><b style="font-size:20px">Pensez-y tôt</b><p style="color:var(--soft);margin:4px 0 0">Nos séries sont petites : commandez dès maintenant pour être sûr d'être servi avant Noël. On vous prévient dès que votre commande est prête.</p></div></div>
+</div></section>
+
+<section class="band" id="boutique"><div class="wrap">
+ <h2>La boutique</h2>
+ <p class="lead">Chaque pot, chaque bougie, chaque nougat passe entre nos mains avant d'arriver chez vous.</p>
+ <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
+ <div class="grid" id="grid"></div>
+ <p class="note" id="demoNote">Prix d'exemple, à remplacer par les vôtres.</p>
+</div></section>
+
+<section class="band how" id="comment"><div class="wrap">
+ <h2>Comment commander</h2>
+ <p class="lead">Simple, sans compte à créer.</p>
+ <div class="steps">
+  <div class="step"><div class="hex">1</div><div><b>Remplissez votre panier</b><p>Choisissez vos douceurs, le format et la quantité.</p></div></div>
+  <div class="step"><div class="hex">2</div><div><b>Payez comme vous voulez</b><p>Par carte en ligne, paiement sécurisé par Stripe, ou sur place au retrait.</p></div></div>
+  <div class="step"><div class="hex">3</div><div><b>On prépare avec soin</b><p>On vous appelle quand c'est prêt, pour le retrait ou une livraison proche.</p></div></div>
+ </div>
+</div></section>
+
+<section class="band about" id="nous"><div class="wrap">
+ <div>
+  <h2>Qui sommes-nous</h2>
+  <p class="lead">Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.</p>
+  <p class="lead">Avec ce miel, nous cuisinons des recettes simples et gourmandes, comme à la maison. Two Bees Free, c'est un travail de passion, et chaque commande nous fait chaud au cœur.</p>
+ </div>
+ <div class="contact">
+  <b>Nous joindre</b>
+  <p style="margin:8px 0;color:var(--soft)">Sainte-Euphémie (01600), Ain · Auvergne-Rhône-Alpes</p>
+  <p style="margin:4px 0"><a href="tel:+33769537685">07 69 53 76 85</a></p>
+  <p style="margin:4px 0"><a href="tel:+33630126535">06 30 12 65 35</a></p>
+ </div>
+</div></section>
+
+<footer><div class="wrap"><span><b>Two Bees Free</b> · Apiculteurs récoltants · Sainte-Euphémie (01), Auvergne-Rhône-Alpes</span><span><a href="mentions.html">Mentions légales et CGV</a> · <a href="#nous">Contact</a></span></div></footer>
+
+<div class="veil" id="veil"></div>
+<aside id="drawer" aria-label="Panier">
+ <div class="dh"><h2>Votre panier</h2><button class="x" id="closeCart" aria-label="Fermer">×</button></div>
+ <div class="db">
+  <div id="lines"></div>
+  <div class="total" id="totalRow"><span>Total</span><span id="total">0,00 €</span></div>
+  <form id="order" novalidate>
+   <label for="nom">Votre nom</label><input id="nom" required autocomplete="name" maxlength="80">
+   <label for="tel">Votre téléphone</label><input id="tel" type="tel" required autocomplete="tel" maxlength="20">
+   <label for="email">E-mail (pour recevoir le reçu, facultatif)</label><input id="email" type="email" autocomplete="email" maxlength="120">
+   <label for="mode">Récupération</label><select id="mode"></select>
+   <label>Paiement</label>
+   <div class="pay">
+    <label id="lCarte"><input type="radio" name="pay" value="carte" checked><span><b>Carte bancaire, en ligne</b><small>Paiement sécurisé sur la page Stripe.</small></span></label>
+    <label><input type="radio" name="pay" value="retrait"><span><b>Au retrait</b><small>Espèces, chèque ou carte sur place.</small></span></label>
+   </div>
+   <label for="mot">Un mot ? (facultatif)</label><textarea id="mot" rows="2" maxlength="500" placeholder="Un message, un jour de retrait préféré…"></textarea>
+   <input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <p class="err" id="err" role="alert"></p>
+   <button class="send" id="send" type="submit">Valider ma commande</button>
+   <p class="secure"><svg width="14" height="14" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="#7d6650"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="#7d6650" stroke-width="3" fill="none"/></svg>Vos données de carte ne passent jamais par notre site.</p>
+  </form>
+  <div id="out"></div>
+ </div>
+</aside>
+
+<script>
+{
+const ICON={miel:"jar",epice:"loaf",bougie:"candle",bonbon:"candy",nougat:"nougat",coffret:"gift"};
+// Données de secours (aperçu sans serveur). En ligne, le catalogue vient de /api/catalog.
+const FALLBACK={categories:[["miel","Miels"],["epice","Pains d'épices"],["bougie","Bougies"],["bonbon","Bonbons"],["nougat","Nougats"],["coffret","Coffrets"]],
+ retrait:["Retrait à Sainte-Euphémie","Livraison (secteur proche, à convenir)"],carte:true,products:[
+ {id:"m300",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"300 g",p:700},
+ {id:"m500",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"500 g",p:1000},
+ {id:"m1l",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"1 L",p:1800},
+ {id:"e1",c:"epice",n:"Pain d'épices au miel",d:"Recette maison, 50 % de miel.",w:"400 g",p:800},
+ {id:"e2",c:"epice",n:"Pain d'épices à l'orange",d:"Avec écorces d'orange confites.",w:"400 g",p:850},
+ {id:"b1",c:"bougie",n:"Bougie en pot, cire d'abeille",d:"Environ 25 h de combustion.",w:"pot",p:700},
+ {id:"b2",c:"bougie",n:"Bougies roulées",d:"Feuilles de cire gaufrée, par deux.",w:"x2",p:600},
+ {id:"o1",c:"bonbon",n:"Bonbons au miel",d:"Pour la gorge en hiver.",w:"150 g",p:450},
+ {id:"o2",c:"bonbon",n:"Sucettes au miel",d:"Les enfants adorent.",w:"x5",p:400},
+ {id:"n1",c:"nougat",n:"Nougat tendre miel-amandes",d:"Blanc, moelleux, amandes entières.",w:"150 g",p:600},
+ {id:"n2",c:"nougat",n:"Nougat noir",d:"Miel caramélisé, croquant.",w:"150 g",p:650},
+ {id:"g1",c:"coffret",n:"Coffret des fêtes",d:"2 miels, 1 pain d'épices, 1 nougat, 1 bougie.",w:"coffret",p:2500}]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=c=>(c/100).toFixed(2).replace(".",",")+" €";
+let CAT=FALLBACK,cat="all",cart={},pick={},online=false;
+try{cart=JSON.parse(localStorage.getItem("tbf-cart")||"{}")||{}}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem("tbf-cart",JSON.stringify(cart))}catch(e){}};
+const P=id=>CAT.products.find(x=>x.id===id);
+
+// neige
+const snow=$("#snow");snow.innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;--s:${3+Math.random()*5}px;--d:${8+Math.random()*10}s;--l:-${Math.random()*18}s;--x:${(Math.random()*80-40)|0}px"></i>`).join("");
+
+function groups(){const out=[],seen={};for(const p of CAT.products){if(cat!=="all"&&p.c!==cat)continue;const k=p.g||p.id;if(seen[k]){seen[k].v.push(p);continue}seen[k]={k,v:[p]};out.push(seen[k])}return out}
+function chips(){$("#chips").innerHTML=[["all","Tout"],...CAT.categories].map(([k,l])=>`<button class="chip" data-c="${esc(k)}" aria-pressed="${k===cat}">${esc(l)}</button>`).join("")}
+function grid(){
+ $("#grid").innerHTML=groups().map(g=>{
+  const sel=P(pick[g.k])&&g.v.includes(P(pick[g.k]))?P(pick[g.k]):g.v[Math.min(1,g.v.length-1)];
+  const x=sel,multi=g.v.length>1;
+  return `<article class="card${multi?" big":""}">
+  <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${x.img?`<img src="${esc(x.img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"?'<span class="ribbon">Spécial Noël</span>':""}</div>
+  <h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
+  ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}">${esc(v.w)}<small>${eur(v.p)}</small></button>`).join("")}</div>`:""}
+  <div class="row"><span class="price">${eur(x.p)} <small>${esc(x.w)}</small></span>
+  <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"Épuisé":"Ajouter"}</button></div></article>`}).join("");
+}
+function render(){
+ for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
+ const ids=Object.keys(cart);
+ $("#count").textContent=ids.reduce((s,k)=>s+cart[k],0);
+ $("#total").textContent=eur(ids.reduce((s,k)=>s+cart[k]*P(k).p,0));
+ $("#lines").innerHTML=ids.length?ids.map(k=>{const x=P(k);return `<div class="line"><div><b>${esc(x.n)}</b><br><small>${esc(x.w)} · ${eur(x.p)}</small></div>
+  <div class="qty"><button data-q="${esc(k)}" data-d="-1" aria-label="Retirer un">−</button><span>${cart[k]}</span><button data-q="${esc(k)}" data-d="1" aria-label="Ajouter un">+</button></div><b>${eur(x.p*cart[k])}</b></div>`}).join(""):`<p class="empty">Votre panier est vide.<br>Un petit pot de miel pour commencer ?</p>`;
+ $("#order").style.display=ids.length?"block":"none";$("#totalRow").style.display=ids.length?"flex":"none";
+ save();
+}
+function add(id){cart[id]=Math.min(50,(cart[id]||0)+1);render();const c=$("#openCart");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}
+const open=v=>{$("#drawer").classList.toggle("open",v);$("#veil").classList.toggle("open",v);if(v)$("#closeCart").focus()};
+
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();grid()});
+$("#grid").addEventListener("click",e=>{
+ const s=e.target.closest(".size");if(s){pick[s.dataset.g]=s.dataset.id;grid();return}
+ const b=e.target.closest(".add");if(!b||b.disabled)return;add(b.dataset.id);
+ b.textContent="Ajouté ✓";b.classList.add("done");setTimeout(()=>{b.textContent="Ajouter";b.classList.remove("done")},1200)});
+$("#addCoffret").addEventListener("click",e=>{e.preventDefault();if(P("g1")){add("g1");open(true)}});
+$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+Number(b.dataset.d));render()});
+$("#openCart").addEventListener("click",()=>open(true));
+$("#closeCart").addEventListener("click",()=>open(false));
+$("#veil").addEventListener("click",()=>open(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
+
+$("#order").addEventListener("submit",async e=>{
+ e.preventDefault();$("#err").textContent="";
+ const data={items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
+  paiement:(document.querySelector('input[name=pay]:checked')||{}).value,site:$("#site").value};
+ if(data.nom.trim().length<2){$("#err").textContent="Merci d'indiquer votre nom.";return}
+ if(!/^[+0-9 .()-]{8,20}$/.test(data.tel.trim())){$("#err").textContent="Merci d'indiquer un téléphone valide.";return}
+ if(!online){$("#out").innerHTML=`<div class="ok"><h3>Aperçu</h3><p>Ici, une fois le site en ligne, la commande est enregistrée${data.paiement==="carte"?" puis le client part payer sur la page sécurisée Stripe":""}.</p></div>`;return}
+ const btn=$("#send");btn.disabled=true;btn.textContent="Un instant…";
+ try{
+  const r=await fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error||"Erreur");
+  if(j.url){location.href=j.url;return}
+  cart={};render();
+  $("#out").innerHTML=`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}, à régler au retrait.</p><p>On vous appelle dès qu'elle est prête.</p></div>`;
+ }catch(err){$("#err").textContent=err.message}
+ finally{btn.disabled=false;btn.textContent="Valider ma commande"}
+});
+
+function boot(){
+ $("#mode").innerHTML=CAT.retrait.map(m=>`<option>${esc(m)}</option>`).join("");
+ if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
+ chips();grid();render();
+ const a=new URLSearchParams(location.search).get("annule");
+ if(a){open(true);$("#err").textContent="Paiement annulé : votre panier est toujours là, vous pouvez réessayer ou payer au retrait."}
+}
+// Photo d'ambiance : si photos/hero.jpg existe, elle remplace l'illustration
+{const im=new Image();im.onload=()=>{im.className="photo";im.alt="Nos pots de miel décorés pour Noël";$(".scene").replaceWith(im)};im.src="photos/hero.jpg"}
+fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAT=j;online=true;$("#demoNote").remove()}).catch(()=>{}).finally(boot);
+}
+</script>
+</body>
+</html>

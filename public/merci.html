@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Merci – Two Bees Free</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@400;800&display=swap" rel="stylesheet">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(170deg,#fff6e6,#fbe0da);font:17px/1.6 Figtree,system-ui,sans-serif;color:#3b2a1a;padding:20px;box-sizing:border-box}
+.c{background:#fff;border-radius:24px;padding:32px;max-width:460px;text-align:center;box-shadow:0 20px 40px #c98d3a30}
+h1{font:400 48px/1.05 "Caveat Brush",cursive;color:#5a3d22;margin:10px 0}b{color:#c2413a}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#c2413a;color:#fff;font-weight:800;text-decoration:none;margin-top:10px}</style></head>
+<body><div class="c"><svg width="60" height="68" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f4b740"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg>
+<h1>Merci, et belles fêtes !</h1><p>Votre paiement est bien reçu. Commande <b id="n"></b></p><p>Nous préparons tout avec soin et vous appelons dès que c'est prêt.</p><a href="/">Retour à la boutique</a></div>
+<script>{const n=new URLSearchParams(location.search).get("n")||"";document.getElementById("n").textContent=/^TBF-[A-Z0-9-]{4,20}$/.test(n)?n:"";try{localStorage.removeItem("tbf-cart")}catch(e){}}</script></body></html>

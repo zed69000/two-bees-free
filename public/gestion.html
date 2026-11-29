@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Espace gérant – Two Bees Free</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail calme et clair, même maison que la boutique
+   IDEA: le carnet de l'apiculteur — commandes, produits, idées
+   PICTURE: la liste « à préparer » regroupée, en grand, en haut
+   COLOUR and TYPE: crème, miel, rouge Noël pour l'urgent, vert sapin pour le fait ; Caveat Brush + Figtree
+   LAYOUT: barre d'onglets, une colonne lisible au téléphone, tableaux empilés en mobile */
+:root{color-scheme:light;--bg:#fffaf2;--paper:#fff;--ink:#3b2a1a;--soft:#7d6650;--honey:#f4b740;--amber:#e39a2d;--deep:#5a3d22;--line:#f3e4cc;--blush:#fdeee9;--red:#c2413a;--pine:#2e5e4a;--shadow:0 8px 24px #c98d3a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Caveat Brush",cursive;font-weight:400;line-height:1.05;margin:0;color:var(--deep)}
+h2{font-size:34px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px}
+header h1{font-size:28px;margin-right:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:none;border:0;background:none;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;color:var(--soft);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--honey);color:var(--deep)}
+.tab b{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:13px;margin-left:4px}
+main{padding:24px 0 60px}
+.panel{display:none}.panel.on{display:block}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;background:var(--honey);color:var(--deep)}
+.btn.dark{background:var(--deep);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.muted{color:var(--soft);font-size:14px}
+/* login */
+.login{max-width:380px;margin:12vh auto;text-align:center}
+.login h1{font-size:44px}
+/* prep */
+.prep{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.prep div{background:var(--blush);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.prep b{font-size:26px;color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(22px,4vw,30px)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select,.filters input{width:auto;flex:1 1 180px}
+/* orders */
+.order{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.order:first-child{border-top:0}
+.order h3{margin:0;font-size:17px}
+.order ul{margin:6px 0 0;padding-left:18px;color:var(--soft)}
+.order .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end;text-align:right}
+.order .side select{width:auto}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.p-carte{background:#e6efe9;color:var(--pine)}.p-retrait{background:#fff1d6;color:#8a5a12}
+.paid{background:var(--pine);color:#fff}.unpaid{background:#f6dcd9;color:var(--red)}
+.tot{font-weight:800;font-size:18px;white-space:nowrap}
+a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
+/* products */
+.plist{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
+.prow.off{opacity:.55}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px}.check input{width:auto;min-height:0}
+.drop{border:2px dashed var(--amber);border-radius:14px;padding:16px;text-align:center;background:#fffaf0;margin-top:10px}
+.drop img{max-width:160px;border-radius:10px;display:block;margin:8px auto 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* notes */
+.note{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.note p{margin:4px 0 0;white-space:pre-wrap}
+.note.fait p{color:var(--soft);text-decoration:line-through}
+.t{background:var(--blush);color:var(--deep)}
+.demo{background:#fff1d6;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:16px}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.order,.note{grid-template-columns:minmax(0,1fr)}.order .side{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .btn{grid-column:1/-1}.thumb{width:52px;height:52px}}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+ <svg width="60" height="68" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l13 8v16l-13 8-13-8V9z" fill="#f4b740"/><path d="M15 9l6 4v8l-6 4-6-4v-8z" fill="#fff"/></svg>
+ <h1>Espace gérant</h1>
+ <p class="muted">Two Bees Free · accès réservé</p>
+ <form id="loginForm" class="card" style="text-align:left">
+  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required>
+  <p class="err" id="loginErr" role="alert"></p>
+  <button class="btn dark" style="width:100%">Se connecter</button>
+ </form>
+</section>
+
+<div id="app" hidden>
+<header><div class="wrap">
+ <h1>Two Bees Free · gestion</h1>
+ <a href="/" class="muted" style="margin-right:6px">Voir le site</a>
+ <button class="btn ghost" id="logout">Se déconnecter</button>
+ <nav class="tabs" role="tablist" style="width:100%">
+  <button class="tab" role="tab" data-t="cmd" aria-selected="true">Commandes <b id="nbPrep">0</b></button>
+  <button class="tab" role="tab" data-t="prod" aria-selected="false">Produits et prix</button>
+  <button class="tab" role="tab" data-t="idees" aria-selected="false">Idées et demandes</button>
+ </nav>
+</div></header>
+
+<main class="wrap">
+ <p class="demo" id="demo" hidden>Aperçu avec des données d'exemple : une fois le site en ligne, ce sont les vraies commandes.</p>
+
+ <section class="panel on" id="p-cmd">
+  <div class="kpis"><div class="kpi"><span class="muted">À préparer</span><b id="kPrep">0</b></div><div class="kpi"><span class="muted">Encaissé</span><b id="kPaid">0 €</b></div><div class="kpi"><span class="muted">Reste à encaisser</span><b id="kDue">0 €</b></div></div>
+  <div class="card"><h2>À préparer, tout regroupé</h2><p class="muted" style="margin-top:-4px">Total des produits pour toutes les commandes « à préparer ».</p><div class="prep" id="prep"></div></div>
+  <div class="card">
+   <h2>Commandes</h2>
+   <div class="filters"><select id="fStatut"><option value="actives">En cours (à préparer et prêtes)</option><option value="">Toutes</option><option value="a_preparer">À préparer</option><option value="prete">Prêtes</option><option value="recuperee">Récupérées</option><option value="en_attente_paiement">Paiement carte en attente</option><option value="annulee">Annulées</option></select><input id="fQ" type="search" placeholder="Nom, téléphone, n° de commande"></div>
+   <div id="orders"></div>
+  </div>
+ </section>
+
+ <section class="panel" id="p-prod">
+  <div class="card" id="editor">
+   <h2 id="edTitle">Ajouter un produit</h2>
+   <form id="pForm">
+    <div class="grid2">
+     <div><label for="fn">Nom</label><input id="fn" required maxlength="80" placeholder="Miel de nos ruches"></div>
+     <div><label for="fc">Catégorie</label><select id="fc"></select></div>
+     <div><label for="fw">Format</label><input id="fw" maxlength="30" placeholder="500 g, pot, x2…"></div>
+     <div><label for="fp">Prix (€)</label><input id="fp" inputmode="decimal" required placeholder="10,00"></div>
+     <div><label for="fs">Stock (vide = illimité)</label><input id="fs" inputmode="numeric" placeholder="ex : 40"></div>
+     <div><label for="fg">Même fiche que… (formats)</label><input id="fg" maxlength="24" placeholder="ex : miel"></div>
+    </div>
+    <label for="fd">Description</label><textarea id="fd" rows="2" maxlength="300"></textarea>
+    <div class="drop"><b>Photo du produit</b><p class="muted" style="margin:4px 0 8px">Une photo nette, à la lumière du jour, sur fond simple.</p><input id="ff" type="file" accept="image/jpeg,image/png,image/webp"><img id="fImg" alt="" hidden></div>
+    <label class="check"><input type="checkbox" id="fa" checked> Visible dans la boutique</label>
+    <p class="err" id="pErr" role="alert"></p>
+    <div class="row"><button class="btn dark">Enregistrer</button><button type="button" class="btn ghost" id="pNew">Nouveau produit</button><button type="button" class="btn red" id="pDel" hidden>Supprimer</button></div>
+   </form>
+  </div>
+  <div class="card"><h2>Mes produits</h2><div class="plist" id="plist"></div></div>
+ </section>
+
+ <section class="panel" id="p-idees">
+  <div class="card">
+   <h2>Une idée, une demande ?</h2>
+   <p class="muted" style="margin-top:-4px">Améliorations du site, où trouver de nouvelles photos, un souci… Tout est noté ici et Claude s'en occupe à la prochaine mise à jour.</p>
+   <form id="nForm">
+    <label for="nt">Type</label><select id="nt"><option value="amelioration">Amélioration du site</option><option value="photos">Photos (où elles sont, lesquelles changer)</option><option value="bug">Quelque chose ne marche pas</option><option value="autre">Autre</option></select>
+    <label for="nx">Votre message</label><textarea id="nx" rows="4" maxlength="3000" placeholder="Ex : les photos du nougat sont dans le dossier Google Photos « Noël 2026 »…"></textarea>
+    <p class="err" id="nErr" role="alert"></p>
+    <button class="btn dark">Envoyer</button>
+   </form>
+  </div>
+  <div class="card"><h2>Suivi</h2><div id="notes"></div></div>
+ </section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=c=>(c/100).toFixed(2).replace(".",",")+" €";
+const ST={en_attente_paiement:"Paiement carte en attente",a_preparer:"À préparer",prete:"Prête",recuperee:"Récupérée",annulee:"Annulée",abandonnee:"Paiement abandonné",erreur_paiement:"Erreur de paiement"};
+const NT={amelioration:"Amélioration",photos:"Photos",bug:"Problème",autre:"Autre"};
+let DEMO=false,orders=[],products=[],cats=[],notes=[],editing=null,newImg=null;
+
+// --- mode aperçu (sans serveur) ---
+const demoData={
+ cats:[["miel","Miels"],["epice","Pains d'épices"],["bougie","Bougies"],["bonbon","Bonbons"],["nougat","Nougats"],["coffret","Coffrets"]],
+ products:[{id:"m300",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"300 g",p:700,actif:1,stock:null,ordre:0},{id:"m500",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"500 g",p:1000,actif:1,stock:24,ordre:1},{id:"m1l",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"1 L",p:1800,actif:1,stock:8,ordre:2},{id:"n1",c:"nougat",n:"Nougat tendre miel-amandes",d:"Blanc, moelleux.",w:"150 g",p:600,actif:1,stock:null,ordre:3},{id:"g1",c:"coffret",n:"Coffret des fêtes",d:"2 miels, 1 pain d'épices, 1 nougat, 1 bougie.",w:"coffret",p:2500,actif:1,stock:15,ordre:4}],
+ orders:[{numero:"TBF-261128-K2PA",created_at:"2026-11-28 18:12:00",nom:"Claire M.",tel:"06 11 22 33 44",email:"",mode:"Retrait à Sainte-Euphémie",mot:"Samedi matin si possible",paiement:"retrait",paye:0,statut:"a_preparer",total:3500,lignes:[{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:1},{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1}]},
+  {numero:"TBF-261129-8FQZ",created_at:"2026-11-29 09:40:00",nom:"Julien R.",tel:"07 55 66 77 88",email:"",mode:"Livraison (secteur proche, à convenir)",mot:"",paiement:"carte",paye:1,statut:"a_preparer",total:4300,lignes:[{id:"m1l",nom:"Miel de nos ruches",format:"1 L",prix:1800,qty:1},{id:"n1",nom:"Nougat tendre miel-amandes",format:"150 g",prix:600,qty:4},{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:0}]},
+  {numero:"TBF-261127-3MWD",created_at:"2026-11-27 14:05:00",nom:"Sophie L.",tel:"06 98 76 54 32",email:"",mode:"Retrait à Sainte-Euphémie",mot:"",paiement:"carte",paye:1,statut:"recuperee",total:2500,lignes:[{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1}]}],
+ notes:[{id:1,created_at:"2026-11-29 10:00:00",type:"photos",texte:"Les photos des bougies sont dans l'album « Bougies 2026 » sur mon téléphone.",statut:"nouveau"}]};
+demoData.orders[1].lignes.pop();
+
+async function api(path,opt={}){
+ if(DEMO)return demoApi(path,opt);
+ const r=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401&&path!=="/api/admin/login"){showLogin();throw new Error("Session expirée, reconnectez-vous.")}
+ if(!r.ok)throw new Error(j.error||"Erreur");
+ return j;
+}
+function demoApi(path,opt){
+ const b=opt.body&&typeof opt.body==="string"?JSON.parse(opt.body):{};
+ if(path.startsWith("/api/admin/orders")){if(opt.method==="PATCH"){const o=demoData.orders.find(x=>x.numero===b.numero);if(b.statut)o.statut=b.statut;if(b.paye!==undefined)o.paye=b.paye}return {orders:demoData.orders}}
+ if(path.startsWith("/api/admin/products")){
+  if(opt.method==="POST"){const p=Math.round(Number(String(b.p).replace(",","."))*100);const o={...b,id:b.id||"p"+Date.now().toString(36),p,actif:b.actif?1:0,stock:b.stock===""?null:Number(b.stock)};const i=demoData.products.findIndex(x=>x.id===o.id);i<0?demoData.products.push(o):demoData.products[i]=o;return {ok:true}}
+  if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
+  return {products:demoData.products,categories:demoData.cats}}
+ if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
+ if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
+ return {ok:true};
+}
+
+// --- connexion ---
+function showLogin(){$("#app").hidden=true;$("#login").hidden=false;$("#pw").focus()}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes()])}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
+ try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("#pw").value})});$("#pw").value="";showApp()}catch(err){$("#loginErr").textContent=err.message}});
+$("#logout").addEventListener("click",async()=>{try{await api("/api/admin/login",{method:"DELETE"})}catch(e){}showLogin()});
+
+// --- onglets ---
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+t.dataset.t))}));
+
+// --- commandes ---
+async function loadOrders(){orders=(await api("/api/admin/orders")).orders;drawOrders()}
+function drawOrders(){
+ const prep=orders.filter(o=>o.statut==="a_preparer");
+ $("#nbPrep").textContent=prep.length;$("#kPrep").textContent=prep.length;
+ const live=orders.filter(o=>!["annulee","abandonnee","erreur_paiement","en_attente_paiement"].includes(o.statut));
+ $("#kPaid").textContent=eur(live.filter(o=>o.paye).reduce((s,o)=>s+o.total,0));
+ $("#kDue").textContent=eur(live.filter(o=>!o.paye).reduce((s,o)=>s+o.total,0));
+ const tot={};for(const o of prep)for(const l of o.lignes){const k=l.nom+" · "+l.format;tot[k]=(tot[k]||0)+l.qty}
+ $("#prep").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><b>${v}</b></div>`).join(""):'<p class="muted">Rien à préparer pour le moment.</p>';
+ const f=$("#fStatut").value,q=$("#fQ").value.trim().toLowerCase();
+ const list=orders.filter(o=>(f==="actives"?["a_preparer","prete"].includes(o.statut):!f||o.statut===f)&&(!q||(o.nom+" "+o.tel+" "+o.numero).toLowerCase().includes(q)));
+ $("#orders").innerHTML=list.length?list.map(o=>`<div class="order">
+  <div><h3>${esc(o.nom)} · <a class="tel" href="tel:${esc(o.tel.replace(/[^+0-9]/g,""))}">${esc(o.tel)}</a></h3>
+   <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}</span>
+   <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
+   ${o.mot?`<p class="muted" style="margin:6px 0 0">« ${esc(o.mot)} »</p>`:""}${o.email?`<p class="muted" style="margin:2px 0 0">${esc(o.email)}</p>`:""}</div>
+  <div class="side"><span class="tot">${eur(o.total)}</span>
+   <span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Carte":"Au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>
+   <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select></div></div>`).join(""):'<p class="muted">Aucune commande ici.</p>';
+}
+$("#fStatut").addEventListener("change",drawOrders);$("#fQ").addEventListener("input",drawOrders);
+$("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;
+ try{await api("/api/admin/orders",{method:"PATCH",body:JSON.stringify({numero:s.dataset.st,statut:s.value})});await loadOrders()}catch(err){alertBox(err.message)}});
+$("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-pay]");if(!b)return;const o=orders.find(x=>x.numero===b.dataset.pay);
+ try{await api("/api/admin/orders",{method:"PATCH",body:JSON.stringify({numero:o.numero,paye:o.paye?0:1})});await loadOrders()}catch(err){alertBox(err.message)}});
+function alertBox(m){const d=$("#demo");d.hidden=false;d.textContent=m}
+
+// --- produits ---
+async function loadProducts(){const j=await api("/api/admin/products");products=j.products;cats=j.categories;
+ $("#fc").innerHTML=cats.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join("");drawProducts()}
+const imgUrl=p=>p&&(p.startsWith("blob:")?p:"/"+p);
+function drawProducts(){
+ $("#plist").innerHTML=products.map(p=>`<div class="prow ${p.actif?"":"off"}">
+  <div class="thumb" ${p.img?`style="background-image:url('${esc(imgUrl(p.img))}')"`:""}>${p.img?"":"photo"}</div>
+  <div><b>${esc(p.n)}</b> <span class="muted">${esc(p.w)}</span><br><span class="muted">${eur(p.p)} · ${p.stock===null||p.stock===undefined?"stock illimité":"stock : "+p.stock}${p.actif?"":" · masqué"}</span></div>
+  <button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div>`).join("");
+}
+function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Modifier « "+p.n+" »":"Ajouter un produit";
+ $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
+ $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fg").value=p?.g||"";$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
+ $("#ff").value="";const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
+$("#plist").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
+$("#pNew").addEventListener("click",()=>fill(null));
+$("#ff").addEventListener("change",async()=>{const f=$("#ff").files[0];if(!f)return;$("#pErr").textContent="Envoi de la photo…";
+ try{const blob=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:blob,headers:{"content-type":blob.type}});newImg=j.path;const im=$("#fImg");im.src=imgUrl(j.path);im.hidden=false;$("#pErr").textContent=""}catch(err){$("#pErr").textContent=err.message}});
+// Réduit la photo à 1600 px max avant envoi (plus rapide, plus léger)
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.85)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+$("#pForm").addEventListener("submit",async e=>{e.preventDefault();$("#pErr").textContent="";
+ const old=products.find(p=>p.id===editing);
+ const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),g:$("#fg").value,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??products.length};
+ try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});await loadProducts();fill(null);$("#pErr").textContent="Enregistré ✓"}catch(err){$("#pErr").textContent=err.message}});
+let delArm=false;
+$("#pDel").addEventListener("click",async()=>{if(!delArm){delArm=true;$("#pDel").textContent="Confirmer la suppression";setTimeout(()=>{delArm=false;$("#pDel").textContent="Supprimer"},4000);return}
+ delArm=false;$("#pDel").textContent="Supprimer";try{await api("/api/admin/products?id="+encodeURIComponent(editing),{method:"DELETE"});await loadProducts();fill(null)}catch(err){$("#pErr").textContent=err.message}});
+
+// --- idées ---
+async function loadNotes(){notes=(await api("/api/admin/notes")).notes;
+ $("#notes").innerHTML=notes.length?notes.map(n=>`<div class="note ${n.statut}"><div><span class="pill t">${esc(NT[n.type]||n.type)}</span> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span><p>${esc(n.texte)}</p></div>
+  <select data-n="${n.id}" aria-label="État"><option value="nouveau" ${n.statut==="nouveau"?"selected":""}>Nouveau</option><option value="en_cours" ${n.statut==="en_cours"?"selected":""}>En cours</option><option value="fait" ${n.statut==="fait"?"selected":""}>Fait</option></select></div>`).join(""):'<p class="muted">Aucune demande pour le moment.</p>'}
+$("#notes").addEventListener("change",async e=>{const s=e.target.closest("[data-n]");if(!s)return;try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({id:Number(s.dataset.n),statut:s.value})});loadNotes()}catch(err){$("#nErr").textContent=err.message}});
+$("#nForm").addEventListener("submit",async e=>{e.preventDefault();$("#nErr").textContent="";
+ try{await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:$("#nt").value,texte:$("#nx").value})});$("#nx").value="";$("#nErr").textContent="Envoyé ✓";loadNotes()}catch(err){$("#nErr").textContent=err.message}});
+
+// --- démarrage ---
+fetch("/api/admin/login",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>j.ok?showApp():showLogin())
+ .catch(()=>{DEMO=true;showApp()});
+}
+</script>
+</body>
+</html>
