@@ -148,6 +148,7 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 .hive{position:absolute;z-index:0;width:clamp(96px,11vw,150px);aspect-ratio:120/140;color:#1d1a17;opacity:.13;pointer-events:none}
 .feat .hive{color:#f0a422;opacity:.22}
 .hive.h-hero{left:max(1.5vw,8px);bottom:-6px}.hive.h-fete{right:3vw;bottom:24px}.hive.h-shop{right:2vw;top:28px}.hive.h-how{left:2vw;bottom:18px}.hive.h-nous{left:3vw;bottom:10px}
+.edition .reveal,.edition .rv{opacity:1!important;transform:none!important}
 #bees{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none}
 .abeille,.tip svg{overflow:visible}
 .abeille{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*.87);will-change:transform;transition:opacity .35s}
@@ -374,7 +375,7 @@ const FX={
  leaves:{n:22,img:SVGI('<path d="M3 17C3 8 9 2 18 2c0 9-6 15-15 15z" fill="#d9822b"/><path d="M3 17L14 6" stroke="#9a5418"/>'),s:[12,20]},
  pollen:{n:30,img:SVGI('<circle cx="10" cy="10" r="6" fill="#f0a422"/>'),s:[3,7],up:true}};
 // Textes changés par la gérante (gestion.html, onglet « Textes du site ») : remplacent ceux de textes.js et de la page
-let F=FETES.noel,T={};
+let F=FETES.noel,T={},FID="noel";
 const lignes=(k,def)=>T[k]?T[k].split("\n").map(x=>x.trim()).filter(Boolean):def;
 function applyTextes(){
  T=CAT.textes||{};
@@ -383,7 +384,7 @@ function applyTextes(){
  $("#mq").innerHTML=Array(2).fill(lignes("bandeau",BANDEAU).map(x=>`<span>${esc(x)}</span><i></i>`).join("")).join("");
 }
 function applyFete(id){
- id=id==="auto"||!FETES[id]?feteAuto():id;F={...FETES[id]};
+ id=id==="auto"||!FETES[id]?feteAuto():id;FID=id;F={...FETES[id]};
  for(const [k] of FETE_CHAMPS){const v=T[id+"."+k];if(v)F[k]=k==="h1"?esc(v).replace(/\*([^*]+)\*/g,"<em>$1</em>"):v}
  document.documentElement.style.setProperty("--accent",F.accent);
  $("#navFete").textContent=F.nav;$("#fH1").innerHTML=F.h1;$("#fLead").textContent=F.lead;$("#fCta").textContent=F.cta;
@@ -506,6 +507,10 @@ function boot(){
  $("#mode").innerHTML=CAT.retrait.map(m=>`<option>${esc(m)}</option>`).join("");
  if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
  applyTextes();applyFete(CAT.fete||"auto");chips();grid();render();reveal();
+ // Mode modification des textes (?edition, ouvert depuis gestion.html) : edition.js rend les textes modifiables sur la page
+ if(new URLSearchParams(location.search).has("edition")){
+  window.TBF={get T(){return T},set T(v){T=v},get fete(){return FID},get online(){return online},applyFete};
+  const s=document.createElement("script");s.src="edition.js";document.body.append(s)}
  const a=new URLSearchParams(location.search).get("annule");
  if(a){open(true);$("#err").textContent="Paiement annulé : votre panier est toujours là, vous pouvez réessayer ou payer au retrait."}
 }

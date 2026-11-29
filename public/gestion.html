@@ -67,7 +67,6 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
-.tx label{margin-top:12px}.tx h3{margin:22px 0 4px;font-size:1.05em}.tx .def{font-size:.85em;color:var(--soft);margin:2px 0 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .check{display:flex;gap:8px;align-items:center;margin-top:14px}.check input{width:auto;min-height:0}
 .drop{border:2px dashed var(--amber);border-radius:14px;padding:16px;text-align:center;background:#fffaf0;margin-top:10px}
@@ -164,19 +163,11 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  </section>
 
  <section class="panel" id="p-textes">
-  <div class="card tx">
+  <div class="card" style="max-width:620px">
    <h2>Textes du site</h2>
-   <p class="muted" style="margin-top:-4px">Changez un texte puis cliquez sur « Enregistrer ». Un champ vidé reprend le texte d’origine (écrit en gris dessous).</p>
-   <h3>Fête</h3>
-   <p class="muted" style="margin:0">Chaque fête a ses propres textes. Choisissez celle à modifier :</p>
-   <select id="txFete" style="max-width:320px;margin-top:8px"></select>
-   <div id="txFeteF"></div>
-   <h3>Listes (une ligne par élément)</h3>
-   <div id="txListes"></div>
-   <h3>Page d’accueil</h3>
-   <div id="txPage"><p class="muted">Chargement…</p></div>
-   <p class="err" id="txMsg" role="status"></p>
-   <div class="row" style="position:sticky;bottom:0;background:var(--paper);padding:10px 0"><button type="button" class="btn dark" id="txSave">Enregistrer les textes</button><a class="btn ghost" href="/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Voir le site</a></div>
+   <p>Le site s’ouvre tel que vos clients le voient : cliquez sur un texte encadré, changez-le directement, puis « Enregistrer ».</p>
+   <p class="muted">Vous pouvez aussi voir et modifier les textes de chaque fête (Noël, Saint-Valentin, Pâques…). Un texte vidé reprend l’original.</p>
+   <a class="btn dark" href="/?edition" style="display:inline-flex;align-items:center;text-decoration:none">Modifier les textes sur le site</a>
   </div>
  </section>
 
@@ -210,7 +201,6 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 </main>
 </div>
 
-<script src="textes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -260,29 +250,7 @@ $("#cForm").addEventListener("submit",async e=>{e.preventDefault();$("#cErr").te
  if($("#cNew").value!==$("#cNew2").value){$("#cErr").textContent="Les deux mots de passe ne sont pas identiques.";return}
  try{await api("/api/admin/password",{method:"POST",body:JSON.stringify({old:$("#cOld").value,password:$("#cNew").value})});$("#cForm").reset();$("#cErr").textContent="Mot de passe changé ✓"}catch(err){$("#cErr").textContent=err.message}});
 async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadOrders(),loadProducts(),loadNotes(),loadFete()])}
-async function loadFete(){const j=await api("/api/admin/settings");$("#fete").value=j.fete;TX={...j.textes};
- const cur=j.fete==="auto"?feteAuto():j.fete;$("#txFete").innerHTML=Object.entries(FETES).map(([k,f])=>`<option value="${k}" ${k===cur?"selected":""}>${esc(f.nav)}${k===feteAuto()?" (en ce moment)":""}</option>`).join("");
- drawTextes()}
-// --- textes du site : TX = textes changés ({clé: texte}), les autres gardent leur texte d’origine ---
-let TX={},PAGE=null;
-const h1Txt=h=>h.replace(/<em>(.*?)<\/em>/g,"*$1*");
-const txField=(k,label,def,long)=>`<label for="tx_${k}">${esc(label)}</label>${long?`<textarea id="tx_${k}" data-k="${k}" rows="${Math.min(6,Math.max(2,Math.ceil(def.length/70)))}">`+esc(TX[k]??def)+"</textarea>":`<input id="tx_${k}" data-k="${k}" value="${esc(TX[k]??def)}">`}<p class="def" data-def="${k}">${TX[k]&&TX[k]!==def?"D’origine : "+esc(def):""}</p>`;
-const TXDEF={};
-async function drawTextes(){
- const id=$("#txFete").value,F=FETES[id];
- $("#txFeteF").innerHTML=FETE_CHAMPS.map(([c,l])=>{const k=id+"."+c,d=c==="h1"?h1Txt(F[c]):F[c];TXDEF[k]=d;return txField(k,l,d,d.length>60)}).join("");
- TXDEF.coffret=COFFRET.join("\n");TXDEF.bandeau=BANDEAU.join("\n");
- $("#txListes").innerHTML=txField("coffret","Contenu du coffret",TXDEF.coffret,true)+txField("bandeau","Bandeau qui défile",TXDEF.bandeau,true);
- if(!PAGE){try{const d=new DOMParser().parseFromString(await (await fetch("/",{cache:"no-store"})).text(),"text/html");
-  PAGE=[...d.querySelectorAll("[data-txt]")].map(e=>({k:e.dataset.txt,l:e.dataset.lbl,d:e.textContent.trim().replace(/\s+/g," ")}))}catch(e){PAGE=[]}}
- $("#txPage").innerHTML=PAGE.map(p=>{TXDEF[p.k]=p.d;return txField(p.k,p.l,p.d,p.d.length>60)}).join("")||'<p class="muted">Page introuvable.</p>';
-}
-$("#txFete").addEventListener("change",drawTextes);
-$("#p-textes").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value.trim();
- if(v&&v!==TXDEF[k])TX[k]=e.target.value;else delete TX[k];
- const p=document.querySelector(`[data-def="${k}"]`);p.textContent=TX[k]?"D’origine : "+TXDEF[k]:"";$("#txMsg").textContent=""});
-$("#txSave").addEventListener("click",async()=>{$("#txMsg").textContent="";
- try{const j=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({textes:TX})});TX={...(j.textes||TX)};$("#txMsg").textContent="C’est en ligne ✓"}catch(err){$("#txMsg").textContent=err.message}});
+async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
