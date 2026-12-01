@@ -479,20 +479,20 @@ const reveal=()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>io?io.obs
 
 function groups(){const out=[],seen={};for(const p of CAT.products){if(cat!=="all"&&p.c!==cat)continue;const k=p.g||p.id;if(seen[k]){seen[k].v.push(p);continue}seen[k]={k,v:[p]};out.push(seen[k])}return out}
 function chips(){$("#chips").innerHTML=[["all","Tout"],...CAT.categories].map(([k,l])=>`<button class="chip" data-c="${esc(k)}" aria-pressed="${k===cat}">${esc(l)}</button>`).join("")}
-function grid(){
- $("#grid").innerHTML=groups().map((g,i)=>{
+function grid(){$("#grid").innerHTML=groups().map((g,i)=>card(g,i)).join("");reveal()}
+// une fiche produit ; vu = déjà affichée (changement de format : pas d'animation d'apparition)
+function card(g,i,vu){
   // format affiché : celui choisi, sinon le 2e (le plus courant) s'il est en vente, sinon le premier en vente
   const dispo=g.v.filter(v=>!v.epuise),def=g.v[Math.min(1,g.v.length-1)];
   const sel=P(pick[g.k])&&g.v.includes(P(pick[g.k]))?P(pick[g.k]):!def.epuise?def:dispo[0]||def;
   const x=sel,multi=g.v.length>1,tout=!dispo.length;
   const img=x.c==="coffret"?F.img:x.img;
-  return `<article class="card rv${multi?" big":""}${tout?" out":""}" style="--i:${i%4}">
+  return `<article class="card rv${vu?" in":""}${multi?" big":""}${tout?" out":""}" data-k="${esc(g.k)}" style="--i:${i%4}">
   <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${img?`<img src="${esc(img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"&&!tout?`<span class="ribbon">${esc(F.kick)}</span>`:""}${tout?`<span class="rupture">En rupture de stock</span>`:""}</div>
   <h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
   ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size${v.epuise?" ko":""}" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}">${esc(v.w)}<small>${v.epuise?"épuisé":eur(v.p)}</small></button>`).join("")}</div>`:""}
   <div class="row"><span class="price">${eur(x.p)} <small>${esc(x.w)}</small></span>
-  <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"En rupture":"Ajouter"}</button></div></article>`}).join("");
- reveal();
+  <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"En rupture":"Ajouter"}</button></div></article>`;
 }
 function render(){
  for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
@@ -516,7 +516,10 @@ const open=v=>{$("#drawer").classList.toggle("open",v);$("#veil").classList.togg
 
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();grid()});
 $("#grid").addEventListener("click",e=>{
- const s=e.target.closest(".size");if(s){pick[s.dataset.g]=s.dataset.id;grid();return}
+ // changer de format : on ne refait que cette fiche, sans animation, et le bouton choisi garde le focus
+ const s=e.target.closest(".size");if(s){pick[s.dataset.g]=s.dataset.id;
+  const el=s.closest(".card"),gs=groups(),i=gs.findIndex(g=>g.k===s.dataset.g);
+  if(i>=0){el.outerHTML=card(gs[i],i,true);$(`#grid .size[data-id="${CSS.escape(s.dataset.id)}"]`)?.focus()}return}
  const b=e.target.closest(".add");if(!b||b.disabled)return;add(b.dataset.id,b);
  b.textContent="Ajouté ✓";b.classList.add("done");setTimeout(()=>{b.textContent="Ajouter";b.classList.remove("done")},1200)});
 $("#addCoffret").addEventListener("click",e=>{e.preventDefault();const g=P("g1");if(g&&!g.epuise){add("g1");open(true)}});
