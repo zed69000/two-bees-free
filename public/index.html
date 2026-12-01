@@ -431,6 +431,8 @@ const coffretListe=()=>{const g=P("g1");return g&&g.d?g.d.split(/\s*,\s*/).filte
 function applyFete(id){
  id=id==="auto"||!FETES[id]?feteAuto():id;FID=id;F={...FETES[id]};
  for(const [k] of FETE_CHAMPS){const v=T[id+"."+k];if(v)F[k]=k==="h1"?esc(v).replace(/\*([^*]+)\*/g,"<em>$1</em>"):v}
+ // photo de présentation changée par la gérante (mode modification), une par fête
+ const hp=T[id+".hero"];if(hp&&/^img\/[\w.-]+$/.test(hp))F.hero=hp;
  document.documentElement.style.setProperty("--accent",F.accent);
  $("#navFete").textContent=F.nav;$("#fH1").innerHTML=F.h1;$("#fLead").textContent=F.lead;$("#fCta").textContent=F.cta;
  const h=$("#fHero");if(!h.src.endsWith(F.hero)){h.src=F.hero}h.alt=F.heroAlt;

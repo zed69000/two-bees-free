@@ -74,7 +74,10 @@
 #edBar select,#edBar button{font:inherit;border-radius:999px;min-height:40px;padding:0 14px;border:0}
 #edBar select{background:#fff;color:#1d1a17}
 #edBar .ok{background:#f0a422;color:#1d1a17;font-weight:800}#edBar .gh{background:transparent;color:#fff;border:2px solid #5a524a}
-#edMsg{min-width:0}`;
+#edMsg{min-width:0}
+.edition .heroPic{outline:2px dashed #c06a00;outline-offset:6px;border-radius:12px}.edition .heroPic.ed-mod{outline-color:#2f9e5b}.edition .heroPic.ed-over{outline-style:solid;outline-width:4px}
+.ed-pic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ed-btn{font:700 15px "DM Sans",sans-serif;background:#1d1a17;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}.ed-btn.gh{background:#fff;color:#1d1a17}`;
   document.head.append(css);
   const bar = document.createElement("div");
   bar.id = "edBar";
@@ -87,7 +90,7 @@
 
   // Les liens et boutons de la page ne réagissent pas pendant la modification (on clique pour écrire)
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#edBar")) return;
+    if (e.target.closest("#edBar, .ed-pic")) return;
     if (e.target.closest("a,button")) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   document.addEventListener("paste", (e) => {
@@ -101,7 +104,49 @@
   });
   document.addEventListener("input", () => { mark(); $("#edMsg").textContent = ""; });
 
-  $("#edFete").addEventListener("change", (e) => { collect(); TBF.applyFete(e.target.value); mark(); });
+  // Photo de présentation (en haut de la page) : une par fête, changée en cliquant sur « Changer la photo »
+  // (glisser une photo dessus marche aussi). Envoyée tout de suite ; gardée à l'enregistrement (clé « <fête>.hero »).
+  const pic = document.querySelector(".heroPic");
+  const tools = document.createElement("div");
+  tools.className = "ed-pic";
+  tools.innerHTML = `<label class="ed-btn">Changer la photo<input type="file" accept="image/*" hidden></label><button type="button" class="ed-btn gh" hidden>Photo d’origine</button>`;
+  pic.append(tools);
+  const [pick, orig] = [tools.querySelector("input"), tools.querySelector("button")];
+  const heroKey = () => TBF.fete + ".hero";
+  const showPic = () => { orig.hidden = !T[heroKey()]; pic.classList.toggle("ed-mod", !!T[heroKey()]); };
+  const shrink = (file) => new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => res(b || file), "image/jpeg", 0.85);
+    };
+    img.onerror = () => res(file);
+    img.src = URL.createObjectURL(file);
+  });
+  const sendPic = async (file) => {
+    if (!file || !/^image\//.test(file.type)) return;
+    $("#edMsg").textContent = "Envoi de la photo…";
+    try {
+      const blob = await shrink(file);
+      const r = await fetch("/api/admin/photo", { method: "POST", credentials: "same-origin", headers: { "content-type": blob.type }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Erreur");
+      T[heroKey()] = j.path;
+      $("#fHero").src = j.path;
+      showPic();
+      $("#edMsg").textContent = "Photo prête : cliquez sur « Enregistrer »";
+    } catch (err) { $("#edMsg").textContent = err.message; }
+  };
+  pick.addEventListener("change", () => { sendPic(pick.files[0]); pick.value = ""; });
+  orig.addEventListener("click", () => { delete T[heroKey()]; $("#fHero").src = FETES[TBF.fete].hero; showPic(); $("#edMsg").textContent = ""; });
+  pic.addEventListener("dragover", (e) => { e.preventDefault(); pic.classList.add("ed-over"); });
+  pic.addEventListener("dragleave", () => pic.classList.remove("ed-over"));
+  pic.addEventListener("drop", (e) => { e.preventDefault(); pic.classList.remove("ed-over"); sendPic(e.dataTransfer.files[0]); });
+  showPic();
+
+  $("#edFete").addEventListener("change", (e) => { collect(); TBF.applyFete(e.target.value); mark(); showPic(); });
   $("#edSave").addEventListener("click", async () => {
     collect();
     $("#edMsg").textContent = "Enregistrement…";
