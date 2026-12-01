@@ -564,7 +564,7 @@ function boot(){
  chips();grid();render();reveal();
  // Mode modification des textes (?edition, ouvert depuis gestion.html) : edition.js rend les textes modifiables sur la page
  if(new URLSearchParams(location.search).has("edition")){
-  window.TBF={get T(){return T},set T(v){T=v},get fete(){return FID},get online(){return online},applyFete};
+  window.TBF={get T(){return T},set T(v){T=v},get fete(){return FID},get online(){return online},applyFete,coffretListe};
   const s=document.createElement("script");s.src="edition.js";document.body.append(s)}
  const a=new URLSearchParams(location.search).get("annule");
  if(a){open(true);$("#err").textContent="Paiement annulé : votre panier est toujours là, vous pouvez réessayer ou payer au retrait."}

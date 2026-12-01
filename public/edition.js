@@ -36,7 +36,7 @@
     });
   }
   const list = $("#fList");
-  zones.push({ el: list, key: () => "coffret", def: () => COFFRET.join("\n"), get: () => list.innerText.split("\n").map(line).filter(Boolean).join("\n") });
+  zones.push({ el: list, key: () => "coffret", def: () => TBF.coffretListe().join("\n"), get: () => list.innerText.split("\n").map(line).filter(Boolean).join("\n") });
   // Bandeau : arrêté et mis sur une seule ligne, éléments séparés par « · »
   const mq = $("#mq");
   mq.innerHTML = `<span id="edMq"></span>`;
