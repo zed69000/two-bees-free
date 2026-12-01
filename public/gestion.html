@@ -156,7 +156,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
      <div><label for="fw">Format</label><input id="fw" maxlength="30" placeholder="500 g, pot, x2…"></div>
      <div><label for="fp">Prix (€)</label><input id="fp" inputmode="decimal" required placeholder="10,00"></div>
      <div><label for="fs">Stock (vide = illimité, 0 = en rupture)</label><input id="fs" inputmode="numeric" placeholder="ex : 40"></div>
-     <div><label for="fg">Même fiche que… (formats)</label><input id="fg" maxlength="24" placeholder="ex : miel"></div>
+     <div><label for="fg">Autre format d’un produit ?</label><select id="fg"></select></div>
     </div>
     <label for="fd">Description</label><textarea id="fd" rows="2" maxlength="300"></textarea>
     <div class="drop" id="drop"><b>Photo du produit</b>
@@ -328,7 +328,7 @@ function alertBox(m){const d=$("#demo");d.hidden=false;d.textContent=m}
 
 // --- produits ---
 async function loadProducts(){const j=await api("/api/admin/products");products=j.products;cats=j.categories;
- $("#fc").innerHTML=cats.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join("");drawProducts()}
+ $("#fc").innerHTML=cats.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join("");drawProducts();if(!editing)grpOptions(null)}
 const imgUrl=p=>p&&(p.startsWith("blob:")?p:"/"+p);
 function drawProducts(){
  $("#plist").innerHTML=products.map(p=>`<div class="prow ${p.actif?"":"off"}">
@@ -341,9 +341,23 @@ async function toggleRupture(p){
  const body={...p,p:p.p/100,stock:p.stock===0?"":0,actif:!!p.actif};
  try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});await loadProducts()}catch(err){alert(err.message)}
 }
+// Formats : un produit peut être un autre format d'un produit existant (même fiche sur le site, ex. miel 500 g / 1 kg).
+// La fiche est identifiée par g ; un produit encore seul prend son id comme g quand on lui ajoute un format.
+const grpKey=p=>p.g||p.id;
+function grpOptions(p){
+ const seen=new Set(),opts=[];
+ for(const x of products){const k=grpKey(x);if(seen.has(k))continue;seen.add(k);
+  const fmts=products.filter(y=>grpKey(y)===k&&y.id!==p?.id);if(!fmts.length)continue;
+  opts.push(`<option value="${esc(k)}">Oui, de « ${esc(fmts[0].n)} » (${esc(fmts.map(y=>y.w||"?").join(", "))})</option>`)}
+ $("#fg").innerHTML=`<option value="">Non, fiche à part</option>`+opts.join("");
+ $("#fg").value=p&&p.g&&products.some(y=>y.id!==p.id&&grpKey(y)===p.g)?p.g:"";
+}
+// en choisissant la fiche d'un nouveau produit, on reprend son nom, sa catégorie et sa description
+$("#fg").addEventListener("change",()=>{const t=products.find(y=>grpKey(y)===$("#fg").value&&y.id!==editing);if(!t||editing)return;
+ $("#fn").value=t.n;$("#fc").value=t.c;$("#fd").value=t.d||"";$("#fw").focus()});
 function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Modifier « "+p.n+" »":"Ajouter un produit";
  $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
- $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fg").value=p?.g||"";$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
+ $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";grpOptions(p);$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
  $("#ff").value="";$("#fcam").value="";$("#fIA").checked=false;$("#fIAtxt").value="";$("#fIAtxt").hidden=true;const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
 $("#plist").addEventListener("click",e=>{const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
 $("#pNew").addEventListener("click",()=>fill(null));
@@ -361,9 +375,12 @@ $("#fIA").addEventListener("change",()=>{$("#fIAtxt").hidden=!$("#fIA").checked;
 function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.85)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 $("#pForm").addEventListener("submit",async e=>{e.preventDefault();$("#pErr").textContent="";
  const old=products.find(p=>p.id===editing);
- const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),g:$("#fg").value,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??products.length};
+ const g=$("#fg").value,freres=products.filter(y=>y.id!==editing&&g&&grpKey(y)===g);
+ const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),g,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??(freres[0]?.ordre??products.length)};
  if($("#fIA").checked&&!body.img){$("#pErr").textContent="Ajoutez d’abord une photo pour que l’IA l’améliore.";return}
  try{const j=await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});
+  // le produit qui était seul rejoint la fiche (il prend la même clé de formats)
+  for(const f of freres.filter(y=>!y.g))await api("/api/admin/products",{method:"POST",body:JSON.stringify({...f,p:f.p/100,stock:f.stock??"",actif:!!f.actif,g})});
   const ia=$("#fIA").checked;
   if(ia)await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:"photo_ia",img:body.img,produit:j.id||body.id,texte:$("#fIAtxt").value})});
   await loadProducts();fill(null);$("#pErr").textContent=ia?"Enregistré ✓ La demande d’amélioration de la photo est envoyée.":"Enregistré ✓";if(ia)loadNotes()}catch(err){$("#pErr").textContent=err.message}});
