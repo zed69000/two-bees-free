@@ -424,14 +424,18 @@ function applyTextes(){
   if(el.matches("a[href^=tel]")){const d=v.replace(/\D/g,"");el.href="tel:"+(d.length===10&&d[0]==="0"?"+33"+d.slice(1):d)}});
  $("#mq").innerHTML=Array(2).fill(lignes("bandeau",BANDEAU).map(x=>`<span>${esc(x)}</span><i></i>`).join("")).join("");
 }
+// Coffret : la photo envoyée dans la gestion (img/…) passe avant celle de la fête ; son contenu suit sa description
+// (« 1 miel, 1 pain d’épices… »), sauf si la gérante a changé la liste dans « Textes du site »
+const photoCoffret=g=>g&&/^img\//.test(g.img||"")?g.img:F.img;
+const coffretListe=()=>{const g=P("g1");return g&&g.d?g.d.split(/\s*,\s*/).filter(Boolean):COFFRET};
 function applyFete(id){
  id=id==="auto"||!FETES[id]?feteAuto():id;FID=id;F={...FETES[id]};
  for(const [k] of FETE_CHAMPS){const v=T[id+"."+k];if(v)F[k]=k==="h1"?esc(v).replace(/\*([^*]+)\*/g,"<em>$1</em>"):v}
  document.documentElement.style.setProperty("--accent",F.accent);
  $("#navFete").textContent=F.nav;$("#fH1").innerHTML=F.h1;$("#fLead").textContent=F.lead;$("#fCta").textContent=F.cta;
  const h=$("#fHero");if(!h.src.endsWith(F.hero)){h.src=F.hero}h.alt=F.heroAlt;
- $("#fKick").textContent=F.kick;$("#fTitle").textContent=F.title;$("#fText").textContent=F.text;$("#fList").innerHTML=lignes("coffret",COFFRET).map(x=>`<li>${esc(x)}</li>`).join("");
- $("#fImg").src=F.img;$("#fCap").textContent=F.title;$("#fTipT").textContent=F.tipT;$("#fTip").textContent=F.tip;
+ $("#fKick").textContent=F.kick;$("#fTitle").textContent=F.title;$("#fText").textContent=F.text;$("#fList").innerHTML=lignes("coffret",coffretListe()).map(x=>`<li>${esc(x)}</li>`).join("");
+ $("#fImg").src=photoCoffret(P("g1"));$("#fCap").textContent=F.title;$("#fTipT").textContent=F.tipT;$("#fTip").textContent=F.tip;
  const g=P("g1");if(g){$("#hexPrice").innerHTML=`<span><small>le coffret</small>${eur(g.p).replace(",00","")}</span>`;$("#hexPrice").hidden=false}
  const ac=$("#addCoffret");ac.textContent=g&&g.epuise?"Coffret en rupture de stock":"Ajouter le coffret au panier";ac.classList.toggle("off",!!(g&&g.epuise));
  window.FeteExtras&&FeteExtras.start(id,document.querySelector(".hero"));
@@ -486,7 +490,7 @@ function card(g,i,vu){
   const dispo=g.v.filter(v=>!v.epuise),def=g.v[Math.min(1,g.v.length-1)];
   const sel=P(pick[g.k])&&g.v.includes(P(pick[g.k]))?P(pick[g.k]):!def.epuise?def:dispo[0]||def;
   const x=sel,multi=g.v.length>1,tout=!dispo.length;
-  const img=x.c==="coffret"?F.img:x.img;
+  const img=x.c==="coffret"?photoCoffret(x):x.img;
   return `<article class="card rv${vu?" in":""}${multi?" big":""}${tout?" out":""}" data-k="${esc(g.k)}" style="--i:${i%4}">
   <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${img?`<img src="${esc(img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"&&!tout?`<span class="ribbon">${esc(F.kick)}</span>`:""}${tout?`<span class="rupture">En rupture de stock</span>`:""}</div>
   <h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
