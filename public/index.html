@@ -29,6 +29,10 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 /* header */
 header{position:sticky;top:0;z-index:5;background:#fffdf8ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brandMark{display:flex;align-items:center;gap:1px;flex:none}
+.brandHex{width:30px;height:41px;margin-right:-2px}
+@media(max-width:440px){.brandHex{width:22px;height:30px}.brandLogo{width:32px;height:37px}.brand{font-size:23px!important;gap:6px!important}}
+@media(max-width:380px){.brandHex{width:17px;height:23px}.brandLogo{width:28px;height:32px}.brand{font-size:20px!important}.cartbtn{padding:8px 12px!important}}
 .brand{font-size:30px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
 nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
@@ -253,7 +257,7 @@ footer .admin:hover{background:#ffffff14}
 </defs></svg>
 
 <header><div class="wrap">
- <a class="brand" href="#top"><img class="brandLogo" src="logo-abeille-icone.svg" width="34" height="39" alt=""><span>Two Bees Free</span></a>
+ <a class="brand" href="#top"><span class="brandMark"><svg class="brandHex" viewBox="0 0 40 54" aria-hidden="true"><g fill="none" stroke="#1d1a17" stroke-width="1.5" stroke-linejoin="round"><polygon points="29.0,1.5 34.6,4.7 34.6,11.2 29.0,14.5 23.4,11.3 23.4,4.7"/><polygon points="33.5,6.5 37.8,9.0 37.8,14.0 33.5,16.5 29.2,14.0 29.2,9.0"/><polygon points="14.0,9.5 19.6,12.8 19.6,19.2 14.0,22.5 8.4,19.3 8.4,12.8"/><polygon points="21.0,24.0 26.2,27.0 26.2,33.0 21.0,36.0 15.8,33.0 15.8,27.0"/><polygon points="6.0,26.8 9.6,28.9 9.6,33.1 6.0,35.2 2.4,33.1 2.4,28.9"/><polygon points="17.0,40.0 22.2,43.0 22.2,49.0 17.0,52.0 11.8,49.0 11.8,43.0"/></g><g fill="#1d1a17"><circle cx="11" cy="14" r="1.3"/><circle cx="14.2" cy="14.6" r=".9"/><circle cx="12" cy="17" r="1"/><circle cx="14.5" cy="44" r="1.3"/><circle cx="17.7" cy="44.6" r=".9"/><circle cx="15.5" cy="47" r="1"/></g></svg><img class="brandLogo" src="logo-abeille-icone.svg" width="38" height="44" alt=""></span><span>Two Bees Free</span></a>
  <nav><a href="#fete" id="navFete">Noël</a><a href="#boutique">Boutique</a><a href="#comment" class="hide">Commander</a><a href="#nous">Qui sommes-nous</a></nav>
  <button class="cartbtn" id="openCart" aria-label="Ouvrir le panier">Panier <b id="count">0</b></button>
 </div></header>
