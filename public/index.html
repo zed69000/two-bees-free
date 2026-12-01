@@ -228,6 +228,8 @@ footer .admin:hover{background:#ffffff14}
 .newsMsg{min-height:1.4em;margin:8px 0 0;font-weight:600}
 .newsMsg.ok{color:var(--pine)}.newsMsg.ko{color:var(--red)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.callus{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e3;font-size:15px;text-align:center}
+.callus a{font-weight:800;color:var(--ink);white-space:nowrap;text-decoration:none;border-bottom:2px solid var(--honey)}
 .optnote{font-size:13px;color:var(--soft);margin:6px 0 0}
 .optin{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px;color:var(--soft);margin:8px 0 0!important;cursor:pointer}
 .optin input{width:18px!important;height:18px;min-height:0!important;margin-top:3px;accent-color:var(--amber);flex:none}
@@ -372,6 +374,7 @@ footer .admin:hover{background:#ffffff14}
    <input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
    <p class="err" id="err" role="alert"></p>
    <button class="send" id="send" type="submit">Valider ma commande</button>
+   <p class="callus">Une question, une livraison à organiser ? Appelez-nous : <span id="cartTels"></span></p>
    <p class="secure"><svg width="14" height="14" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="#7d6650"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="#7d6650" stroke-width="3" fill="none"/></svg>Vos données de carte ne passent jamais par notre site.</p>
   </form>
   <div id="out"></div>
@@ -518,7 +521,10 @@ function add(id,from){cart[id]=Math.min(50,(cart[id]||0)+1);render();const c=$("
  h.style.left=a.left+a.width/2-11+"px";h.style.top=a.top+a.height/2-12+"px";
  h.animate([{transform:"translate(0,0) scale(1) rotate(0)"},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(1.3) rotate(180deg)`},{transform:`translate(${dx}px,${dy}px) scale(.4) rotate(360deg)`}],{duration:700,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{h.remove();bump()};
 }
-const open=v=>{$("#drawer").classList.toggle("open",v);$("#veil").classList.toggle("open",v);if(v)$("#closeCart").focus()};
+// numéros du panier : repris des numéros de contact (modifiables en mode modification)
+function cartTels(){const t=[...document.querySelectorAll('a[data-txt^="contact.tel"]')].filter(a=>a.textContent.trim());
+ $("#cartTels").innerHTML=t.map(a=>`<a href="${esc(a.getAttribute("href"))}">${esc(a.textContent.trim())}</a>`).join(" · ")}
+const open=v=>{if(v)cartTels();$("#drawer").classList.toggle("open",v);$("#veil").classList.toggle("open",v);if(v)$("#closeCart").focus()};
 
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();grid()});
 $("#grid").addEventListener("click",e=>{
