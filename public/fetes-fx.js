@@ -16,6 +16,7 @@
   const css = document.createElement("style");
   css.textContent = `
 #fx2{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#fx2 .trail{animation:tw .8s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
 #fx2 .bank{position:absolute;left:0;bottom:0;width:100%;height:46px}
 #fx2 .tap{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fxs{position:absolute;left:0;top:0;will-change:transform;overflow:visible;transform-origin:50% 50%;max-width:none}
@@ -107,20 +108,37 @@
       const bank = svg(1200, 60, `<path d="M0 34c60-14 110 6 170-6s90-18 150-4 110 14 170 2 100-20 170-8 110 16 170 4 120-14 170-4 90 8 150 0V60H0z" fill="#fff"/><path d="M0 34c60-14 110 6 170-6s90-18 150-4 110 14 170 2 100-20 170-8 110 16 170 4 120-14 170-4 90 8 150 0" fill="none" stroke="#c9d7e3" stroke-width="2" vector-effect="non-scaling-stroke"/>
         <path d="M60 40c20-4 40-2 60 2M420 34c30-6 60-4 80 2M820 36c30-5 50-3 70 2" stroke="#dde7ef" stroke-width="3" fill="none" stroke-linecap="round"/>`, "bank");
       bank.setAttribute("preserveAspectRatio", "none"); layer.append(bank);
-      crosser(() => svg(230, 90, `
-        <path d="M74 50 Q40 46 22 40M74 58 Q40 56 22 48" stroke="#7a5a2a" stroke-width="1.3" fill="none"/>
-        ${BEE(0, 26, 34, true)}${BEE(26, 12, 30, true)}
-        <g transform="translate(70 18)">
-          <path d="M18 28c0-10 8-16 14-14 4 1 6 5 6 9" fill="#b5322b" stroke="#1d1a17" stroke-width="1.6"/>
-          <circle cx="34" cy="18" r="7" fill="#f7d6bf" stroke="#1d1a17" stroke-width="1.4"/>
-          <path d="M28 21c0 9 12 9 12 0z" fill="#fff" stroke="#1d1a17" stroke-width="1.2"/>
-          <path d="M27 14c2-10 14-12 18-4l-4 3z" fill="#b5322b" stroke="#1d1a17" stroke-width="1.4"/><circle cx="46" cy="10" r="3" fill="#fff" stroke="#1d1a17"/>
-          <path d="M27 14h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M52 30c4-14 26-14 28 0z" fill="#9a5a1c" stroke="#1d1a17" stroke-width="1.5"/>
-          <rect x="58" y="12" width="10" height="9" fill="#2e5e4a" stroke="#1d1a17"/><rect x="66" y="16" width="9" height="8" fill="#f0a422" stroke="#1d1a17"/>
-          <path d="M6 30h80c6 0 10 6 4 14H18C10 44 6 38 6 30z" fill="#b5322b" stroke="#1d1a17" stroke-width="1.8"/>
-          <path d="M12 36h70" stroke="#f0a422" stroke-width="2"/>
-          <path d="M2 54h92c8 0 10-8 4-10M20 44v10M76 44v10" fill="none" stroke="#c9a43a" stroke-width="3" stroke-linecap="round"/>
+      crosser(() => svg(250, 96, `
+        <g class="trail" fill="#f0a422" stroke="#1d1a17" stroke-width=".7">
+          <path d="M210 50l2 5 5 .5-4 3 1.3 5-4.3-2.8-4.3 2.8 1.3-5-4-3 5-.5z"/>
+          <path d="M228 38l1.4 3.4 3.6.4-2.8 2.2 1 3.6-3.2-2-3.2 2 1-3.6-2.8-2.2 3.6-.4z"/>
+          <circle cx="222" cy="66" r="2"/><circle cx="240" cy="56" r="1.4"/>
+        </g>
+        <path d="M83 47 Q52 46 26 44M83 48 Q52 60 26 54" stroke="#7a5a2a" stroke-width="1.4" fill="none"/>
+        ${BEE(0, 30, 34, true)}${BEE(26, 14, 30, true)}
+        <g transform="translate(70 6)" stroke="#1d1a17" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M62 52c-4-16 6-26 16-26s18 10 14 26z" fill="#a8682a" stroke-width="1.6"/>
+          <rect x="68" y="16" width="11" height="10" rx="1" fill="#2e5e4a" stroke-width="1.3"/><path d="M73.5 16v10M68 21h11" stroke="#f0a422" stroke-width="2"/>
+          <rect x="79" y="20" width="9" height="8" rx="1" fill="#f0a422" stroke-width="1.3"/><path d="M83.5 20v8" stroke="#b5322b" stroke-width="2"/>
+          <ellipse cx="44" cy="14" rx="6" ry="11" transform="rotate(25 44 14)" fill="#fff" fill-opacity=".92" stroke-width="1.3"/>
+          <ellipse cx="52" cy="17" rx="5" ry="9" transform="rotate(40 52 17)" fill="#fff" fill-opacity=".92" stroke-width="1.3"/>
+          <ellipse cx="40" cy="33" rx="15" ry="11" fill="#f6c64c" stroke-width="1.7"/>
+          <path d="M38 22.5c-3 6-3 15 0 20.5M46.5 23.8c-2.5 5-2.5 13 0 18" fill="none" stroke-width="3.6"/>
+          <path d="M28 34c-4 2-9 4-14 6" fill="none" stroke-width="2.2"/><circle cx="13" cy="40.5" r="2.2" fill="#1d1a17"/>
+          <circle cx="24" cy="23" r="8.5" fill="#f6c64c" stroke-width="1.7"/>
+          <circle cx="20.5" cy="22" r="1.4" fill="#1d1a17" stroke="none"/>
+          <path d="M17.5 26q2.8 2.4 5.6 0" fill="none" stroke-width="1.3"/>
+          <circle cx="26.5" cy="26" r="1.8" fill="#f09a8c" stroke="none" opacity=".8"/>
+          <path d="M18 16c-4-4-9-2-8 2 1 2.5 4 1.5 3.5-.5" fill="none" stroke-width="1.3"/>
+          <path d="M15.5 17c2-9 11-13 19-10 5 2 8 7 10 11l-4 2.3c-2-3-4-5-6-6.3z" fill="#c8352d" stroke-width="1.6"/>
+          <circle cx="44.5" cy="19.5" r="3.2" fill="#fff" stroke-width="1.3"/>
+          <path d="M15.5 17.5c5.5-3 13-3 18.5-.8" fill="none" stroke="#fff" stroke-width="4.2"/>
+          <path d="M15.5 15.2c5.5-3 13-3 18.5-.8M15.5 19.8c5.5-3 13-3 18.5-.8" fill="none" stroke-width=".9"/>
+          <g transform="translate(100 0) scale(-1 1)">
+            <path d="M8 40h84c7 0 10 7 5 15H20C12 55 8 48 8 40z" fill="#c8352d" stroke-width="1.9"/>
+            <path d="M14 46h76" stroke="#f0a422" stroke-width="2.2"/>
+            <path d="M3 64h94c9 0 11-9 4-11M22 55v9M78 55v9" fill="none" stroke="#c9a43a" stroke-width="3.2"/>
+          </g>
         </g>`), {
         every: 22000, first: 2000, dur: 12000,
         onTap(el) {
