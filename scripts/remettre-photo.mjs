@@ -2,8 +2,8 @@
 //   node scripts/remettre-photo.mjs <n° de la demande> <image améliorée>
 // - convertit l'image en JPEG 1600 px max (ImageMagick, s'il est installé) ;
 // - l'envoie dans le stockage des photos (KV « PHOTOS ») ;
-// - la met comme photo du produit de la demande, garde l'ancienne dans la demande ;
-// - passe la demande à « Fait » (la gestion montre alors l'avant / après).
+// - passe la demande « À valider » : la gérante voit l'avant / après dans la gestion et clique « C'est bon »
+//   (la photo va sur le produit) ou « À refaire » (la demande revient avec ce qui ne va pas).
 // Utilise wrangler avec les variables CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID de la machine.
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -38,7 +38,6 @@ try {
   const kvId = readFileSync(join(root, "wrangler.toml"), "utf8").match(/binding\s*=\s*"PHOTOS"\s*\n\s*id\s*=\s*"([0-9a-f]+)"/)[1];
   wrangler("kv", "key", "put", name, "--path", file, "--namespace-id", kvId, "--metadata", JSON.stringify(JSON.stringify({ contentType: type })), "--remote");
   const img = "img/" + name;
-  sql(`UPDATE products SET img='${img}' WHERE id='${note.produit.replace(/'/g, "")}'`);
-  sql(`UPDATE notes SET statut='fait', reponse='${img}' WHERE id=${Number(id)}`);
-  console.log(`Photo en ligne : ${img} (produit ${note.produit}, demande ${id} passée à « Fait »).`);
+  sql(`UPDATE notes SET statut='a_valider', reponse='${img}' WHERE id=${Number(id)}`);
+  console.log(`Photo envoyée : ${img} (demande ${id} « À valider » par la gérante dans la gestion).`);
 } finally { rmSync(tmp, { recursive: true, force: true }); }

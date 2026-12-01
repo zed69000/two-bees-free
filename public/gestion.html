@@ -78,7 +78,10 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 @media(pointer:fine){.picks .cam{display:none}}@media(pointer:coarse){.dz{display:none}}
 .cnt{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font:700 15px/1.6 inherit;vertical-align:middle}
 .ia-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.ia-row:first-child{border-top:0}
-.ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.85}.ia-pics{display:grid;gap:6px;align-content:start}.ia-pics .after{position:relative;display:block}.ia-pics .after span{position:absolute;left:6px;bottom:6px;background:var(--pine);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
+.ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.85}.ia-row.av{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.ia-row.av .ia-pics{grid-template-columns:1fr 1fr}.ia-row.av img{width:100%;height:auto;aspect-ratio:4/3}
+.ia-pics a{position:relative;display:block}.ia-pics .bef{position:absolute;left:6px;bottom:6px;background:#5f574e;color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
+.btn.ok{background:var(--pine);color:#fff}.st-av{background:#e6efe9;color:var(--pine)}.st-ia{background:#fff1d6;color:#8a5a12}
+.redo{margin-top:8px}.redo .btn{margin-top:8px}.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px;padding:4px 0;margin-top:4px;cursor:pointer}.ia-pics{display:grid;gap:6px;align-content:start}.ia-pics .after{position:relative;display:block}.ia-pics .after span{position:absolute;left:6px;bottom:6px;background:var(--pine);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
 .ia-row details{margin-bottom:8px}.ia-row summary{cursor:pointer;font-weight:700}.ia-row textarea{font:13px/1.4 ui-monospace,monospace;margin-top:6px}
 .ia-row .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ia-row .row select{width:auto}.ia-row .row a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:640px){.ia-row{grid-template-columns:80px minmax(0,1fr)}.ia-row img{width:80px;height:80px}}
@@ -202,7 +205,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  <section class="panel" id="p-idees">
   <div class="card" id="iaCard" hidden>
    <h2>Photos à améliorer par l’IA <b class="cnt" id="iaN">0</b></h2>
-   <p class="muted" style="margin-top:-4px">Les photos de produits envoyées avec « Je veux que l’IA améliore cette photo ». Copiez le message et donnez-le à Claude : il fait améliorer la photo par Musclor, puis la remet sur le produit.</p>
+   <p class="muted" style="margin-top:-4px">Les photos de produits envoyées avec « Je veux que l’IA améliore cette photo ». Quand l’IA a fini, la photo passe « À valider » : regardez l’avant / après, puis « C’est bon » (elle va sur le produit) ou « À refaire » (dites ce qui ne va pas).</p>
    <div id="iaList"></div>
   </div>
   <div class="card">
@@ -383,20 +386,39 @@ Avec comfy_retouche : télécharge la photo dans ref/ia/ du projet two-bees-free
 Prompt : professional artisan product photo of ${p?p.n:"a handmade honey product"}, same product, same jar and label kept exactly, soft natural daylight from the side, warm honey tones, clean simple background (light wood table, linen, a few beeswax and honeycomb details), shallow depth of field, sharp focus on the product, appetizing, authentic and cosy, high detail
 Négatif : text, letters, watermark, logo change, deformed label, extra jars, plastic look, oversaturated, blurry product, cartoon
 Regarde le résultat (pas de halo, produit intact, pas de faux texte) ; refais-le si besoin.
-Puis remets-la sur le site : node scripts/remettre-photo.mjs ${n.id} <image améliorée>
-(elle devient la photo du produit « ${p?p.n:"?"} » et la demande passe à « Fait »). Montre-moi l’avant / après.`;
+Puis envoie-la : node scripts/remettre-photo.mjs ${n.id} <image améliorée>
+(la demande passe « À valider » : la gérante voit l’avant / après dans la gestion et clique « C’est bon » ou « À refaire »). Montre-moi l’avant / après.`;
 }
 async function loadNotes(){notes=(await api("/api/admin/notes")).notes;
  const ia=notes.filter(n=>n.type==="photo_ia");notes=notes.filter(n=>n.type!=="photo_ia");
+ // les photos à valider d'abord ; le compteur = ce qui attend la gérante (à valider) ou l'IA (nouveau)
+ ia.sort((a,b)=>(b.statut==="a_valider")-(a.statut==="a_valider"));
  $("#iaCard").hidden=!ia.length;$("#iaN").textContent=ia.filter(n=>n.statut!=="fait").length;
- $("#iaList").innerHTML=ia.map(n=>{const p=products.find(x=>x.id===n.produit);return `<div class="ia-row ${n.statut}">
-  <div class="ia-pics"><a href="${esc(imgUrl(n.img))}" target="_blank" rel="noopener"><img src="${esc(imgUrl(n.img))}" alt="Photo envoyée"></a>${n.reponse?`<a href="${esc(imgUrl(n.reponse))}" target="_blank" rel="noopener" class="after"><img src="${esc(imgUrl(n.reponse))}" alt="Photo améliorée"><span>Après</span></a>`:""}</div>
+ $("#iaList").innerHTML=ia.map(n=>{const p=products.find(x=>x.id===n.produit),av=n.statut==="a_valider"&&n.reponse;return `<div class="ia-row ${n.statut}${av?" av":""}">
+  <div class="ia-pics"><a href="${esc(imgUrl(n.img))}" target="_blank" rel="noopener"><img src="${esc(imgUrl(n.img))}" alt="Photo envoyée">${av?"<span class=\"bef\">Avant</span>":""}</a>${n.reponse?`<a href="${esc(imgUrl(n.reponse))}" target="_blank" rel="noopener" class="after"><img src="${esc(imgUrl(n.reponse))}" alt="Photo améliorée"><span>Après</span></a>`:""}</div>
   <div><b>${esc(p?p.n+(p.w?" · "+p.w:""):"Produit supprimé")}</b> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span>
-   <p>${n.texte?"« "+esc(n.texte)+" »":'<span class="muted">Pas de souhait particulier</span>'}</p>
-   <details><summary>Message pour Musclor</summary><textarea readonly rows="9">${esc(promptIA(n,p))}</textarea></details>
-   <div class="row"><button type="button" class="btn dark" data-copy="${n.id}">Copier le message</button><a class="btn ghost" href="${esc(imgUrl(n.img))}" download>Télécharger la photo</a>${NSEL(n)}</div></div></div>`}).join("");
+   <span class="pill ${av?"st-av":"st-ia"}">${av?"À valider":"En attente de l’IA"}</span>
+   <p style="white-space:pre-line">${n.texte?"« "+esc(n.texte)+" »":'<span class="muted">Pas de souhait particulier</span>'}</p>
+   ${av?`<div class="row"><button type="button" class="btn ok" data-ok="${n.id}">C’est bon, mettre en ligne</button><button type="button" class="btn ghost" data-redo="${n.id}">À refaire</button></div>
+   <div class="redo" id="redo${n.id}" hidden><label for="rt${n.id}">Qu’est-ce qui ne va pas ?</label><textarea id="rt${n.id}" rows="2" maxlength="500" placeholder="Ex : le pot est mal découpé, je préfère un fond en bois, moins de Noël…"></textarea><button type="button" class="btn dark" data-redo-send="${n.id}">Envoyer à refaire</button></div>`
+   :`<details><summary>Message pour Musclor</summary><textarea readonly rows="9">${esc(promptIA(n,p))}</textarea></details>
+   <div class="row"><button type="button" class="btn dark" data-copy="${n.id}">Copier le message</button><a class="btn ghost" href="${esc(imgUrl(n.img))}" download>Télécharger la photo</a></div>`}
+   <p class="err" id="iaErr${n.id}" role="alert"></p>
+   <button type="button" class="linkbtn" data-del="${n.id}">Supprimer la demande</button></div></div>`}).join("");
  $("#notes").innerHTML=notes.length?notes.map(n=>`<div class="note ${n.statut}"><div><span class="pill t">${esc(NT[n.type]||n.type)}</span> <span class="muted">${esc(n.created_at.slice(0,10).split("-").reverse().join("/"))}</span><p>${esc(n.texte)}</p></div>
   <select data-n="${n.id}" aria-label="État"><option value="nouveau" ${n.statut==="nouveau"?"selected":""}>Nouveau</option><option value="en_cours" ${n.statut==="en_cours"?"selected":""}>En cours</option><option value="fait" ${n.statut==="fait"?"selected":""}>Fait</option></select></div>`).join(""):'<p class="muted">Aucune demande pour le moment.</p>'}
+// Valider (la photo passe sur le produit et la demande disparaît), refaire (avec ce qui ne va pas), supprimer
+$("#iaList").addEventListener("click",async e=>{
+ const t=e.target,id=Number(t.dataset.ok||t.dataset.redo||t.dataset.redoSend||t.dataset.del||0);if(!id)return;
+ const err=$("#iaErr"+id);err.textContent="";
+ if(t.dataset.redo){$("#redo"+id).hidden=false;$("#rt"+id).focus();return}
+ if(t.dataset.del&&!confirm("Supprimer cette demande ?"))return;
+ try{
+  if(t.dataset.del)await api("/api/admin/notes?id="+id,{method:"DELETE"});
+  else await api("/api/admin/notes",{method:"POST",body:JSON.stringify(t.dataset.ok?{id,action:"valider"}:{id,action:"refaire",texte:$("#rt"+id).value})});
+  if(t.dataset.ok)await loadProducts();
+  loadNotes();
+ }catch(x){err.textContent=x.message}});
 $("#iaList").addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;
  const n=(await api("/api/admin/notes")).notes.find(x=>x.id===Number(b.dataset.copy));
  try{await navigator.clipboard.writeText(promptIA(n,products.find(x=>x.id===n.produit)));b.textContent="Copié ✓"}catch(err){b.closest(".ia-row").querySelector("details").open=true;b.textContent="Sélectionnez le texte"}
