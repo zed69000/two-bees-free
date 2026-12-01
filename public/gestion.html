@@ -382,7 +382,13 @@ Photo : ${url}
 Produit : ${nom}${p&&p.d?" — "+p.d:""}
 Souhait de la gérante : ${n.texte||"(aucun, juste la rendre plus belle)"}
 
-Avec comfy_retouche : télécharge la photo dans ref/ia/ du projet two-bees-free, fais un masque BLANC sur tout le fond (mordant de 3 px sur le bord du produit pour éviter un halo, petits trous du produit en noir) et NOIR sur le produit, le pot et l’étiquette, qui restent intacts ; force 0.95.
+Méthode (projet two-bees-free, photo dans ref/ia/, outils dans scripts/) : le produit, son étiquette et ses textes restent les vrais pixels.
+1. Masque : contours des produits tracés à la main + GrabCut (masque-objets.py, « fixe » pour une carte blanche ou une mèche) ; vérifier le masque en rouge sur la photo.
+2. comfy_retouche sur le fond, force 0.95 ; puis recoller.py (remet les vrais pixels du produit).
+3. Raccord : raccord.py (bande fine autour du produit + restes de mur), comfy_retouche force 0.5, recoller.py.
+4. Un texte à enlever : inpainting OpenCV ou copie d’une bande de la même matière, pas FLUX (il redessine des lettres).
+5. Recomposer si ça sert le produit (decouper.py pour un PNG transparent, poser sur une scène générée) ; regarder chaque bord zoomé.
+6. Faire juger l’avant / après par Musclor (qwen_task avec les deux images côte à côte), puis vérifier soi-même.
 Prompt : professional artisan product photo of ${p?p.n:"a handmade honey product"}, same product, same jar and label kept exactly, soft natural daylight from the side, warm honey tones, clean simple background (light wood table, linen, a few beeswax and honeycomb details), shallow depth of field, sharp focus on the product, appetizing, authentic and cosy, high detail
 Négatif : text, letters, watermark, logo change, deformed label, extra jars, plastic look, oversaturated, blurry product, cartoon
 Regarde le résultat (pas de halo, produit intact, pas de faux texte) ; refais-le si besoin.
