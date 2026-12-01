@@ -37,3 +37,20 @@ def build(thick, sw):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}"><polygon points="{hx}" fill="#fff" stroke="#1d1a17" stroke-width="{sw}" stroke-linejoin="round"/><path d="{paths(y,1.5)}" fill="#f0b92a"/><path d="{paths(b)}" fill="#1d1a17" fill-rule="evenodd"/></svg>'
 open("/home/claude/logo/abeille.svg","w").write(build(1,3.5))
 open("/home/claude/logo/abeille-icone.svg","w").write(build(6,7))
+
+# ---- Version petite taille (favicon, en-tête, tampon) : lisible de 16 à 48 px ----
+# Abeille agrandie dans l'hexagone, traits épaissis, ventre jaune plein, hexagone épais.
+def build_small(scale=0.97, line=15, sw=12):
+    ys, xs = np.nonzero(bee)
+    bx, by = (xs.min()+xs.max())/2/S, (ys.min()+ys.max())/2/S        # centre de l'abeille (coord. d'origine)
+    b = cv2.dilate(bee, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (line,)*2))
+    b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9,9)))
+    y = cv2.morphologyEx(yel & inner, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31,31)))
+    y = cv2.dilate(y, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7,7)))
+    hx = " ".join(f"{x:.1f},{yy:.1f}" for x, yy in hexpts)
+    x0, y0 = cx-R*0.866-sw/2-1, cy-R-sw/2-1; w = 2*R*0.866+sw+2; h = 2*R+sw+2
+    tf = f'translate({cx-6:.1f} {cy:.1f}) scale({scale}) translate({-bx:.1f} {-by:.1f})'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}">'
+            f'<polygon points="{hx}" fill="#fff" stroke="#1d1a17" stroke-width="{sw}" stroke-linejoin="round"/>'
+            f'<g transform="{tf}"><path d="{paths(y,2)}" fill="#f0b92a"/><path d="{paths(b,1.2)}" fill="#1d1a17" fill-rule="evenodd"/></g></svg>')
+open("/home/claude/logo/abeille-petit.svg","w").write(build_small())
