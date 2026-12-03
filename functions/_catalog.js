@@ -31,6 +31,6 @@ export const PRODUCTS = [
 ];
 
 export const RETRAIT = [
-  "Retrait à Sainte-Euphémie",
+  "Retrait (lieu et heure convenus ensemble)",
   "Livraison (secteur proche, à convenir)",
 ];

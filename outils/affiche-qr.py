@@ -132,7 +132,7 @@ steps = step(W / 2 - 430, 1, "Ouvrez", "l’appareil photo", cam(W / 2 - 430)) +
 by = H - 270
 bas = f'''<path d="M0 {by}c120-36 240 30 370 0s250-34 370 0 250 30 370 0 250-34 370 0V{H}H0z" fill="{HONEY}" stroke="{INK}" stroke-width="6"/>
 <text x="{W / 2}" y="{by + 112}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="42" fill="{INK}">Miel · Pains d’épices · Nougats · Bonbons · Bougies</text>
-<text x="{W / 2}" y="{by + 172}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="33" fill="{INK}">Commandez en ligne · retrait à Sainte-Euphémie ou livraison proche</text>'''
+<text x="{W / 2}" y="{by + 172}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="33" fill="{INK}">Commandez en ligne · retrait ou livraison à convenir ensemble</text>'''
 
 deco = ("" if NOEL else flower(150, 470, 2.0, "#fff")) + flower(1340, 560, 1.6, "#f6b8c8") + flower(110, by - 60, 1.5, "#f6b8c8") + flower(1380, by - 90, 1.9, "#fff")
 def traineau():

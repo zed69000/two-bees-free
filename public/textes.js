@@ -30,4 +30,4 @@ function feteAuto(t=new Date()){
 }
 // Où récupérer les commandes (réglable dans la gestion, onglet Commandes) : montré au client dans le panier,
 // à la confirmation et dans le message « commande prête »
-const RETRAIT_INFOS="À Sainte-Euphémie (01600). On vous donne l’adresse et l’heure quand on vous appelle.";
+const RETRAIT_INFOS="On convient ensemble du lieu et de l’heure de retrait quand on vous appelle.";
