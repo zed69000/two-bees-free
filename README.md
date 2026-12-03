@@ -75,6 +75,26 @@ Pour déconnecter tout le monde d’un coup :
 wrangler d1 execute two-bees-free --remote --command "DELETE FROM settings WHERE k='session_key'"
 ```
 
+## Sécurité des données clients
+
+```
+Client ──HTTPS (chiffré)──► Cloudflare ──► fonction /api/order ──► base D1 (chiffrée sur disque)
+   │                          │  CSP : seuls le site, les polices        │  coordonnées lisibles seulement
+   │                          │  et Google sont autorisés                │  dans l'espace gérant (Google)
+   └── carte bancaire ──► Stripe (jamais chez nous)                      └── IP effacée à 2 jours,
+                                                                             coordonnées anonymisées à 3 ans
+```
+
+| Protection | Raison |
+|---|---|
+| **HTTPS partout** (HSTS) | Personne entre le client et le site ne peut lire ou modifier ce qu'il tape. |
+| **Politique de contenu (CSP)** dans `functions/_middleware.js` | Le navigateur refuse tout script venu d'un autre site : un script piégé ne peut pas espionner le formulaire. |
+| **Tout ce que tapent les clients est affiché comme du texte** (fonction `esc`) | Un nom piégé ne peut pas devenir du code dans l'espace gérant. |
+| **Base D1 chiffrée sur disque** (Cloudflare, AES-256) | Même un accès aux disques ne donne pas les données. |
+| **Accès gérant par Google uniquement**, cookie de session HttpOnly | Pas de mot de passe à voler ; la session n'est pas lisible par un script. |
+| **Limites anti-abus** (5 commandes / heure / IP, piège à robots) | Évite le remplissage de la base par des robots. |
+| **Minimisation** : IP effacée à 2 jours, coordonnées anonymisées 3 ans après la commande | Le RGPD demande de ne garder que le nécessaire, le temps nécessaire. Produits et montants restent pour la comptabilité. |
+
 ## Newsletter
 
 ```

@@ -235,6 +235,8 @@ footer .admin:hover{background:#ffffff14}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .callus{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e3;font-size:15px;text-align:center}
 .callus a{font-weight:800;color:var(--ink);white-space:nowrap;text-decoration:none;border-bottom:2px solid var(--honey)}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin:4px 0 6px;line-height:1.45}
+.privacy svg{flex:none;margin-top:2px}
 .optnote{font-size:13px;color:var(--soft);margin:6px 0 0}
 .optin{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px;color:var(--soft);margin:8px 0 0!important;cursor:pointer}
 .optin input{width:18px!important;height:18px;min-height:0!important;margin-top:3px;accent-color:var(--amber);flex:none}
@@ -363,6 +365,7 @@ footer .admin:hover{background:#ffffff14}
   <div id="lines"></div>
   <div class="total" id="totalRow"><span>Total</span><span id="total">0,00 €</span></div>
   <form id="order" novalidate>
+   <p class="privacy"><svg width="14" height="14" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Connexion chiffrée. Vos coordonnées servent uniquement à préparer votre commande et ne sont jamais revendues.</p>
    <label for="nom">Votre nom</label><input id="nom" required autocomplete="name" maxlength="80">
    <label for="tel">Votre téléphone</label><input id="tel" type="tel" required autocomplete="tel" maxlength="20">
    <label for="email">E-mail (pour recevoir le reçu, facultatif)</label><input id="email" type="email" autocomplete="email" maxlength="120">

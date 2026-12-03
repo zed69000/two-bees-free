@@ -66,6 +66,17 @@ export async function onRequestPost({ request, env }) {
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip).run();
 
+  // Minimisation des données (RGPD), à chaque nouvelle commande :
+  // - l'adresse IP ne sert qu'à freiner les abus (5 commandes / heure) : effacée au bout de 2 jours ;
+  // - les coordonnées des commandes terminées sont anonymisées 3 ans après (produits et montants gardés pour les comptes).
+  await env.DB.batch([
+    env.DB.prepare("UPDATE orders SET ip=NULL WHERE ip IS NOT NULL AND created_at < datetime('now','-2 days')"),
+    env.DB.prepare("UPDATE subscribers SET ip=NULL WHERE ip IS NOT NULL AND created_at < datetime('now','-2 days')"),
+    env.DB.prepare(`UPDATE orders SET nom='(anonymisé)', tel='', email=NULL, mot=NULL
+      WHERE created_at < datetime('now','-3 years') AND nom!='(anonymisé)'
+      AND statut IN ('recuperee','annulee','abandonnee','erreur_paiement')`),
+  ]).catch(() => {});
+
   // Clients : l'e-mail donné en commandant sert aussi à la newsletter, sauf si la case
   // « Je ne souhaite pas les recevoir » est cochée (« soft opt-in » autorisé par la CNIL pour les clients :
   // information au moment de la commande, refus possible tout de suite et dans chaque e-mail)
