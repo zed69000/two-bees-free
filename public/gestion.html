@@ -124,7 +124,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  <p class="demo" id="demo" hidden>Aperçu avec des données d'exemple : une fois le site en ligne, ce sont les vraies commandes.</p>
 
  <section class="panel on" id="p-cmd">
-  <div class="kpis"><div class="kpi"><span class="muted">À préparer</span><b id="kPrep">0</b></div><div class="kpi"><span class="muted">Encaissé</span><b id="kPaid">0 €</b></div><div class="kpi"><span class="muted">Reste à encaisser</span><b id="kDue">0 €</b></div></div>
+  <div class="kpis"><div class="kpi"><span class="muted">À préparer</span><b id="kPrep">0</b></div><div class="kpi"><span class="muted">Encaissé</span><b id="kPaid">0 €</b></div><div class="kpi" id="kDueBox" role="button" tabindex="0" title="Voir les commandes à encaisser" style="cursor:pointer"><span class="muted">Reste à encaisser · voir</span><b id="kDue">0 €</b></div></div>
   <div class="card">
    <h2>Où récupérer les commandes</h2>
    <p class="muted" style="margin-top:-4px">Montré au client dans son panier quand il choisit le retrait, à la confirmation, et dans le message « commande prête ».</p>
@@ -134,7 +134,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
   <div class="card"><h2>À préparer, tout regroupé</h2><p class="muted" style="margin-top:-4px">Total des produits pour toutes les commandes « à préparer ».</p><div class="prep" id="prep"></div></div>
   <div class="card">
    <h2>Commandes</h2>
-   <div class="filters"><select id="fStatut"><option value="actives">En cours (à préparer et prêtes)</option><option value="">Toutes</option><option value="a_preparer">À préparer</option><option value="prete">Prêtes</option><option value="recuperee">Récupérées</option><option value="en_attente_paiement">Paiement carte en attente</option><option value="annulee">Annulées</option></select><input id="fQ" type="search" placeholder="Nom, téléphone, n° de commande"></div>
+   <div class="filters"><select id="fStatut"><option value="actives">En cours (à préparer et prêtes)</option><option value="aencaisser">À encaisser (pas encore payées)</option><option value="">Toutes</option><option value="a_preparer">À préparer</option><option value="prete">Prêtes</option><option value="recuperee">Récupérées</option><option value="en_attente_paiement">Paiement carte en attente</option><option value="annulee">Annulées</option></select><input id="fQ" type="search" placeholder="Nom, téléphone, n° de commande"></div>
    <div id="orders"></div>
   </div>
   <div class="card">
@@ -259,7 +259,7 @@ async function api(path,opt={}){
 }
 function demoApi(path,opt){
  const b=opt.body&&typeof opt.body==="string"?JSON.parse(opt.body):{};
- if(path.startsWith("/api/admin/orders")){if(opt.method==="PATCH"){const o=demoData.orders.find(x=>x.numero===b.numero);if(b.statut)o.statut=b.statut;if(b.paye!==undefined)o.paye=b.paye}return {orders:demoData.orders}}
+ if(path.startsWith("/api/admin/orders")){if(opt.method==="PATCH"){const o=demoData.orders.find(x=>x.numero===b.numero);if(b.statut){o.statut=b.statut;if(b.statut==="recuperee"&&b.paye===undefined)o.paye=1}if(b.paye!==undefined)o.paye=b.paye}return {orders:demoData.orders}}
  if(path.startsWith("/api/admin/products")){
   if(opt.method==="POST"){const p=Math.round(Number(String(b.p).replace(",","."))*100);const o={...b,id:b.id||"p"+Date.now().toString(36),p,actif:b.actif?1:0,stock:b.stock===""?null:Number(b.stock)};const i=demoData.products.findIndex(x=>x.id===o.id);i<0?demoData.products.push(o):demoData.products[i]=o;return {ok:true}}
   if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
@@ -314,7 +314,8 @@ function drawOrders(){
  const tot={};for(const o of prep)for(const l of o.lignes){const k=l.nom+" · "+l.format;tot[k]=(tot[k]||0)+l.qty}
  $("#prep").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><b>${v}</b></div>`).join(""):'<p class="muted">Rien à préparer pour le moment.</p>';
  const f=$("#fStatut").value,q=$("#fQ").value.trim().toLowerCase();
- const list=orders.filter(o=>(f==="actives"?["a_preparer","prete"].includes(o.statut):!f||o.statut===f)&&(!q||(o.nom+" "+o.tel+" "+o.numero).toLowerCase().includes(q)));
+ const LIVE=o=>!["annulee","abandonnee","erreur_paiement","en_attente_paiement"].includes(o.statut);
+ const list=orders.filter(o=>(f==="actives"?["a_preparer","prete"].includes(o.statut):f==="aencaisser"?LIVE(o)&&!o.paye:!f||o.statut===f)&&(!q||(o.nom+" "+o.tel+" "+o.numero).toLowerCase().includes(q)));
  const OFF=["annulee","abandonnee","erreur_paiement"];
  $("#orders").innerHTML=list.length?list.map(o=>{const off=OFF.includes(o.statut);return `<div class="order${off?" off":""}">
   <div><h3>${esc(o.nom)} · <a class="tel" href="tel:${esc(o.tel.replace(/[^+0-9]/g,""))}">${esc(o.tel)}</a></h3>
@@ -326,7 +327,8 @@ function drawOrders(){
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
    ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
-$("#fStatut").addEventListener("change",drawOrders);$("#fQ").addEventListener("input",drawOrders);
+$("#fStatut").addEventListener("change",drawOrders);
+{const go=()=>{$("#fStatut").value="aencaisser";drawOrders();$("#orders").scrollIntoView({behavior:"smooth"})};$("#kDueBox").addEventListener("click",go);$("#kDueBox").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}$("#fQ").addEventListener("input",drawOrders);
 $("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;
  try{await api("/api/admin/orders",{method:"PATCH",body:JSON.stringify({numero:s.dataset.st,statut:s.value})});await loadOrders()}catch(err){alertBox(err.message)}});
 $("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-pay]");if(!b)return;const o=orders.find(x=>x.numero===b.dataset.pay);

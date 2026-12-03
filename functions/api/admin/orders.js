@@ -26,6 +26,10 @@ export async function onRequestPatch({ request, env }) {
         await env.DB.prepare("UPDATE products SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL").bind(sign * l.qty, l.id).run();
     }
     await env.DB.prepare("UPDATE orders SET statut=? WHERE numero=?").bind(b.statut, b.numero).run();
+    // Une commande récupérée a forcément été réglée (sur place pour le paiement au retrait) :
+    // on la marque payée, sinon elle resterait comptée dans « Reste à encaisser ».
+    if (b.statut === "recuperee" && b.paye === undefined)
+      await env.DB.prepare("UPDATE orders SET paye=1 WHERE numero=?").bind(b.numero).run();
   }
   if (b.paye === 0 || b.paye === 1)
     await env.DB.prepare("UPDATE orders SET paye=? WHERE numero=?").bind(b.paye, b.numero).run();
