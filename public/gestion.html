@@ -53,6 +53,7 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .filters select,.filters input{width:auto;flex:1 1 180px}
 /* orders */
 .order{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.order.off h3,.order.off ul{opacity:.55}
 .order:first-child{border-top:0}
 .order h3{margin:0;font-size:17px}
 .order ul{margin:6px 0 0;padding-left:18px;color:var(--soft)}
@@ -136,8 +137,12 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    <div class="filters"><select id="fStatut"><option value="actives">En cours (à préparer et prêtes)</option><option value="">Toutes</option><option value="a_preparer">À préparer</option><option value="prete">Prêtes</option><option value="recuperee">Récupérées</option><option value="en_attente_paiement">Paiement carte en attente</option><option value="annulee">Annulées</option></select><input id="fQ" type="search" placeholder="Nom, téléphone, n° de commande"></div>
    <div id="orders"></div>
   </div>
+  <div class="card">
+   <h2>Affiche QR code</h2>
+   <p class="muted" style="margin-top:-4px">À imprimer (format A5) et poser sur le stand, la table ou la vitrine : les clients visent le code avec l'appareil photo de leur téléphone et arrivent sur la boutique.</p>
+   <div class="row"><a class="btn dark" href="qr/affiche.pdf" target="_blank" rel="noopener">Affiche toute l'année (PDF)</a><a class="btn dark" href="qr/affiche-noel.pdf" target="_blank" rel="noopener">Affiche de Noël (PDF)</a><a class="btn ghost" href="qr/qr-two-bees-free.svg" target="_blank" rel="noopener">QR code seul</a></div>
+  </div>
  </section>
-
  <section class="panel" id="p-prod">
   <div class="card" id="feteCard">
    <h2>Fête mise en avant</h2>
@@ -310,15 +315,16 @@ function drawOrders(){
  $("#prep").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><b>${v}</b></div>`).join(""):'<p class="muted">Rien à préparer pour le moment.</p>';
  const f=$("#fStatut").value,q=$("#fQ").value.trim().toLowerCase();
  const list=orders.filter(o=>(f==="actives"?["a_preparer","prete"].includes(o.statut):!f||o.statut===f)&&(!q||(o.nom+" "+o.tel+" "+o.numero).toLowerCase().includes(q)));
- $("#orders").innerHTML=list.length?list.map(o=>`<div class="order">
+ const OFF=["annulee","abandonnee","erreur_paiement"];
+ $("#orders").innerHTML=list.length?list.map(o=>{const off=OFF.includes(o.statut);return `<div class="order${off?" off":""}">
   <div><h3>${esc(o.nom)} · <a class="tel" href="tel:${esc(o.tel.replace(/[^+0-9]/g,""))}">${esc(o.tel)}</a></h3>
    <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}</span>
    <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
    ${o.mot?`<p class="muted" style="margin:6px 0 0">« ${esc(o.mot)} »</p>`:""}${o.email?`<p class="muted" style="margin:2px 0 0">${esc(o.email)}</p>`:""}</div>
-  <div class="side"><span class="tot">${eur(o.total)}</span>
-   <span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>
+  <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
+   ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
-   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`).join(""):'<p class="muted">Aucune commande ici.</p>';
+   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
 $("#fStatut").addEventListener("change",drawOrders);$("#fQ").addEventListener("input",drawOrders);
 $("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;
