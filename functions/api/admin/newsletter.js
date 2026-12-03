@@ -13,10 +13,17 @@ export async function onRequestGet({ request, env }) {
   return json({ inscrits, envois, envoi: !!(env.BREVO_API_KEY && env.NEWSLETTER_FROM) });
 }
 
-// DELETE ?email= : retirer quelqu'un de la liste
+// DELETE ?email= : retirer quelqu'un de la liste ; ?id= : effacer une newsletter de l'historique
 export async function onRequestDelete({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
-  const email = new URL(request.url).searchParams.get("email") || "";
+  const q = new URL(request.url).searchParams;
+  // ?id= : supprimer une newsletter de l'historique (essais, doublons)
+  if (q.get("id")) {
+    await env.DB.prepare("DELETE FROM newsletters WHERE id=?").bind(Number(q.get("id")) || 0).run();
+    return json({ ok: true });
+  }
+  // ?email= : retirer quelqu'un de la liste
+  const email = q.get("email") || "";
   await env.DB.prepare("UPDATE subscribers SET actif=0 WHERE email=?").bind(email.toLowerCase()).run();
   return json({ ok: true });
 }
