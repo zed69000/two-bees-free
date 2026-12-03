@@ -91,18 +91,20 @@ tw = 760; ts = tw / TW; th = TH * ts
 lvw, lvh = map(float, LOGO_VB.split()[2:])
 logo_h = 185; logo_w = logo_h * lvw / lvh
 top = 85
+E = 50 if NOEL else 0   # à Noël, le traîneau prend le haut : on descend un peu le reste
+LX = W - 120 - logo_w if NOEL else W / 2 - logo_w / 2
 head = f'''
-<svg x="{W / 2 - logo_w / 2:.1f}" y="{top}" width="{logo_w:.1f}" height="{logo_h}" viewBox="{LOGO_VB}">{LOGO}</svg>
-<g transform="translate({W / 2 - tw / 2:.1f} {top + logo_h + 30}) scale({ts:.4f})"><path d="{TITRE}" fill="{INK}" fill-rule="evenodd"/></g>
-<text x="{W / 2}" y="{top + logo_h + 30 + th + 62:.0f}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="38" fill="#5f574e" letter-spacing="1">Apiculteurs récoltants · Sainte-Euphémie (01)</text>'''
+<svg x="{LX:.1f}" y="{top}" width="{logo_w:.1f}" height="{logo_h}" viewBox="{LOGO_VB}">{LOGO}</svg>
+<g transform="translate({W / 2 - tw / 2:.1f} {top + logo_h + 30 + E}) scale({ts:.4f})"><path d="{TITRE}" fill="{INK}" fill-rule="evenodd"/></g>
+<text x="{W / 2}" y="{top + logo_h + 30 + E + th + 62:.0f}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="38" fill="#5f574e" letter-spacing="1">Apiculteurs récoltants · Sainte-Euphémie (01)</text>'''
 
-hy = top + logo_h + 30 + th + 140
+hy = top + logo_h + 30 + E + th + 140
 accroche = ("Nos douceurs de Noël", "à portée de téléphone !") if NOEL else ("Le miel de nos ruches", "à portée de téléphone !")
 titre = f'''<text x="{W / 2}" y="{hy:.0f}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="74" fill="{INK}">{accroche[0]}</text>
 <text x="{W / 2}" y="{hy + 84:.0f}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="74" fill="{RED if NOEL else AMBER}">{accroche[1]}</text>'''
 
 # --- carte du QR ---
-qs = 680; qx = W / 2 - qs / 2; qy = hy + 170
+qs = 680 - E; qx = W / 2 - qs / 2; qy = hy + 170
 card = f'''
 <rect x="{qx - 34}" y="{qy - 34}" width="{qs + 68}" height="{qs + 68}" rx="56" fill="{INK}" transform="translate(16 18)"/>
 <rect x="{qx - 34}" y="{qy - 34}" width="{qs + 68}" height="{qs + 68}" rx="56" fill="#fff" stroke="{INK}" stroke-width="7"/>
@@ -129,13 +131,23 @@ steps = step(W / 2 - 430, 1, "Ouvrez", "l’appareil photo", cam(W / 2 - 430)) +
 # --- bas ---
 by = H - 270
 bas = f'''<path d="M0 {by}c120-36 240 30 370 0s250-34 370 0 250 30 370 0 250-34 370 0V{H}H0z" fill="{HONEY}" stroke="{INK}" stroke-width="6"/>
-<text x="{W / 2}" y="{by + 92}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="40" fill="{INK}">Miel · Pains d’épices · Nougats · Bonbons · Bougies</text>
-<text x="{W / 2}" y="{by + 146}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="32" fill="{INK}">Commandez en ligne · retrait à Sainte-Euphémie ou livraison proche</text>
-<text x="{W / 2}" y="{by + 202}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="34" fill="{INK}">{URL.replace("https://", "")}</text>'''
+<text x="{W / 2}" y="{by + 112}" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="42" fill="{INK}">Miel · Pains d’épices · Nougats · Bonbons · Bougies</text>
+<text x="{W / 2}" y="{by + 172}" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="33" fill="{INK}">Commandez en ligne · retrait à Sainte-Euphémie ou livraison proche</text>'''
 
-deco = flower(150, 470, 2.0, "#fff") + flower(1340, 560, 1.6, "#f6b8c8") + flower(110, by - 60, 1.5, "#f6b8c8") + flower(1380, by - 90, 1.9, "#fff")
+deco = ("" if NOEL else flower(150, 470, 2.0, "#fff")) + flower(1340, 560, 1.6, "#f6b8c8") + flower(110, by - 60, 1.5, "#f6b8c8") + flower(1380, by - 90, 1.9, "#fff")
+def traineau():
+    js = open("/home/claude/two-bees-free/public/fetes-fx.js").read()
+    a = js.index("crosser(() => svg(250, 96, `") + len("crosser(() => svg(250, 96, `")
+    b = js.index("`)", a)
+    body = js[a:b]
+    body = body.replace('class="trail"', '')
+    # abeilles de trait (dans le site : symbole #i-linebee) -> abeilles de l'affiche, tournées vers la gauche
+    body = body.replace("${BEE(0, 30, 34, true)}", bee(17, 45, 0.46, 0, True)).replace("${BEE(26, 14, 30, true)}", bee(41, 28, 0.4, 0, True))
+    return body
+
 if NOEL:
-    deco += sprig(-20, 60, 2.2, 20) + sprig(1500, 60, 2.2, 160) + "".join(snow(x, y, s) for x, y, s in [(260, 200, 1.6), (1210, 230, 1.9), (300, 700, 1.2), (1240, 760, 1.4), (140, 1150, 1.5), (1360, 1250, 1.2), (220, 1800, 1.1), (1290, 1730, 1.6)])
+    deco += f'<g transform="translate(70 26) scale(3.7)">{traineau()}</g>'
+    deco += sprig(1500, 330, 1.6, 160) + sprig(1500, 60, 2.2, 160) + "".join(snow(x, y, s) for x, y, s in [(1040, 330, 1.4), (300, 700, 1.2), (1240, 760, 1.4), (140, 1150, 1.5), (1360, 1250, 1.2), (220, 1800, 1.1), (1290, 1730, 1.6)])
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
 <rect width="{W}" height="{H}" fill="{CREAM}"/>{fond}{deco}{head}{titre}{vol}{card}{steps}{bas}
