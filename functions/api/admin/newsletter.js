@@ -54,8 +54,16 @@ async function brevo(env, sujet, texte, site, dest) {
 // POST { sujet, texte, essai?: email } : envoi d'un essai à une adresse, ou à tous les inscrits
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
-  if (!env.BREVO_API_KEY || !env.NEWSLETTER_FROM) return json({ error: "L'envoi automatique n'est pas encore configuré (Brevo)." }, 400);
   const b = await request.json().catch(() => ({}));
+  // Envoi fait depuis la messagerie de la gérante (sans Brevo) : on note seulement l'envoi dans l'historique
+  if (b.journal) {
+    const sujet = clean(b.sujet, 150), texte = String(b.texte || "").slice(0, 8000).trim();
+    if (sujet.length < 3) return json({ error: "Écrivez un sujet." }, 400);
+    const n = Math.max(0, Math.min(100000, Math.floor(Number(b.envoyes) || 0)));
+    await env.DB.prepare("INSERT INTO newsletters (sujet, texte, envoyes) VALUES (?,?,?)").bind(sujet, texte, n).run();
+    return json({ ok: true });
+  }
+  if (!env.BREVO_API_KEY || !env.NEWSLETTER_FROM) return json({ error: "L'envoi automatique n'est pas encore configuré (Brevo)." }, 400);
   const sujet = clean(b.sujet, 150), texte = String(b.texte || "").slice(0, 8000).trim();
   if (sujet.length < 3 || texte.length < 10) return json({ error: "Écrivez un sujet et un message." }, 400);
   const site = env.SITE_URL || new URL(request.url).origin;

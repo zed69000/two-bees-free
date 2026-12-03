@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Se désinscrire – Two Bees Free</title>
+<link rel="icon" type="image/svg+xml" href="logo-abeille-icone.svg">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fffaf0;font:17px/1.6 system-ui,sans-serif;color:#1d1a17;padding:20px;box-sizing:border-box}
+.c{background:#fff;border:2px solid #1d1a17;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:8px 8px 0 #f0b92a}
+h1{font-size:24px;margin:10px 0 6px}input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:48px;padding:0 14px;border:2px solid #1d1a17;border-radius:999px;margin:14px 0 10px}
+button{font:inherit;font-weight:800;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#1d1a17;color:#fff;cursor:pointer}p.m{min-height:1.4em;font-weight:600}a{color:#1d1a17}</style></head>
+<body><div class="c"><img src="logo-abeille.svg" width="64" height="74" alt="">
+<h1>Ne plus recevoir nos nouveautés</h1><p>Indiquez votre adresse e-mail : elle sera retirée de la liste.</p>
+<form id="f"><input id="e" type="email" autocomplete="email" placeholder="votre@email.fr" required maxlength="120"><button>Me désinscrire</button></form>
+<p class="m" id="m" role="status"></p><a href="/">Retour à la boutique</a></div>
+<script>{const f=document.getElementById("f"),m=document.getElementById("m");f.addEventListener("submit",async e=>{e.preventDefault();m.textContent="";
+try{const r=await fetch("/api/desabonner",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:document.getElementById("e").value})});const j=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(j.error||"Erreur, réessayez.");f.hidden=true;m.textContent="C'est fait : vous ne recevrez plus nos nouveautés.";}catch(err){m.textContent=err.message}})}</script>
+</body></html>

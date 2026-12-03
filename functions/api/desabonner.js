@@ -10,3 +10,15 @@ export async function onRequestGet({ request, env }) {
   if (!r.meta || !r.meta.changes) return page("Lien invalide", "Ce lien de désinscription n'est pas valide.");
   return page("C'est fait", "Vous ne recevrez plus nos nouveautés. Merci de nous avoir suivis, et à bientôt peut-être !");
 }
+
+// POST { email } : désinscription depuis la page /desinscription.html
+// (pour les newsletters envoyées depuis la messagerie, qui ne peuvent pas avoir un lien personnel par personne)
+export async function onRequestPost({ request, env }) {
+  const b = await request.json().catch(() => ({}));
+  const email = String(b.email || "").trim().toLowerCase();
+  if (!/^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]{2,}$/.test(email) || email.length > 120)
+    return new Response(JSON.stringify({ error: "Adresse e-mail invalide." }), { status: 400, headers: { "content-type": "application/json" } });
+  await env.DB.prepare("UPDATE subscribers SET actif=0 WHERE email=?").bind(email).run();
+  // Même réponse que l'adresse soit inscrite ou non : on ne révèle pas qui est inscrit
+  return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
