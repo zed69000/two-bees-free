@@ -88,7 +88,10 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .redo{margin-top:8px}.redo .btn{margin-top:8px}.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px;padding:4px 0;margin-top:4px;cursor:pointer}.ia-pics{display:grid;gap:6px;align-content:start}.ia-pics .after{position:relative;display:block}.ia-pics .after span{position:absolute;left:6px;bottom:6px;background:var(--pine);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
 .ia-row details{margin-bottom:8px}.ia-row summary{cursor:pointer;font-weight:700}.ia-row textarea{font:13px/1.4 ui-monospace,monospace;margin-top:6px}
 .ia-row .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ia-row .row select{width:auto}.ia-row .row a.btn{display:inline-flex;align-items:center;text-decoration:none}
-@media(max-width:640px){.ia-row{grid-template-columns:80px minmax(0,1fr)}.ia-row img{width:80px;height:80px}}
+@media(max-width:640px){.ia-row{grid-template-columns:80px minmax(0,1fr)}.ia-row img{width:80px;height:80px}
+ /* photo à valider : sur téléphone, avant/après en grand au-dessus, le texte et les boutons en dessous sur toute la largeur */
+ .ia-row.av{grid-template-columns:minmax(0,1fr)}.ia-row.av .ia-pics{grid-template-columns:1fr 1fr}.ia-row.av img{width:100%;height:auto;aspect-ratio:1/1}
+ .ia-row .row .btn{flex:1 1 auto}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 /* notes */
 .note{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
