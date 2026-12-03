@@ -53,6 +53,8 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .filters select,.filters input{width:auto;flex:1 1 180px}
 /* orders */
 .order{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.grid3 div{display:flex;align-items:center;gap:6px}.grid3 input{min-height:40px;padding:6px 8px}
+.envoi{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff6e3;font-size:14px}
 .order.off h3,.order.off ul{opacity:.55}
 .order:first-child{border-top:0}
 .order h3{margin:0;font-size:17px}
@@ -125,6 +127,19 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 
  <section class="panel on" id="p-cmd">
   <div class="kpis"><div class="kpi"><span class="muted">À préparer</span><b id="kPrep">0</b></div><div class="kpi"><span class="muted">Encaissé</span><b id="kPaid">0 €</b></div><div class="kpi" id="kDueBox" role="button" tabindex="0" title="Voir les commandes à encaisser" style="cursor:pointer"><span class="muted">Reste à encaisser · voir</span><b id="kDue">0 €</b></div></div>
+  <div class="card" id="envoisCard" hidden>
+   <h2>Envois en point relais</h2>
+   <p class="muted" style="margin-top:-4px">Ce que les colis te coûtent vraiment, et ton gain une fois les envois payés (commandes non annulées).</p>
+   <div class="kpis" style="margin:0">
+    <div class="kpi"><span class="muted">Ventes de produits</span><b id="kVentes">0 €</b></div>
+    <div class="kpi"><span class="muted">Port payé par les clients</span><b id="kPort">0 €</b></div>
+    <div class="kpi"><span class="muted">Coût réel des colis</span><b id="kCout">0 €</b></div>
+   </div>
+   <div class="kpis" style="margin:10px 0 0">
+    <div class="kpi"><span class="muted">Livraisons offertes : de ta poche</span><b id="kPoche" style="color:var(--red)">0 €</b><span class="muted" id="kPocheN"></span></div>
+    <div class="kpi" style="grid-column:span 2;background:#eef5ee"><span class="muted">Gain net (ventes + port payé − coût des colis)</span><b id="kNet" style="color:var(--pine)">0 €</b></div>
+   </div>
+  </div>
   <div class="card">
    <h2>Où récupérer les commandes</h2>
    <p class="muted" style="margin-top:-4px">Montré au client dans son panier quand il choisit le retrait, à la confirmation, et dans le message « commande prête ».</p>
@@ -136,6 +151,23 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    <h2>Commandes</h2>
    <div class="filters"><select id="fStatut"><option value="actives">En cours (à préparer et prêtes)</option><option value="aencaisser">À encaisser (pas encore payées)</option><option value="">Toutes</option><option value="a_preparer">À préparer</option><option value="prete">Prêtes</option><option value="recuperee">Récupérées</option><option value="en_attente_paiement">Paiement carte en attente</option><option value="annulee">Annulées</option></select><input id="fQ" type="search" placeholder="Nom, téléphone, n° de commande"></div>
    <div id="orders"></div>
+  </div>
+  <div class="card">
+   <h2>Envoi en point relais</h2>
+   <p class="muted" style="margin-top:-4px">Les frais sont calculés au poids de chaque produit (réglé dans « Produits et prix »), plus l'emballage. Le client voit le calcul dans son panier.</p>
+   <form id="lvForm">
+    <label class="check" style="margin-top:4px"><input type="checkbox" id="lvActif"> Proposer l'envoi en point relais</label>
+    <div class="grid2">
+     <div><label for="lvMin">Commande minimum (€)</label><input id="lvMin" inputmode="decimal"></div>
+     <div><label for="lvGrat">Livraison offerte dès (€)</label><input id="lvGrat" inputmode="decimal"></div>
+     <div><label for="lvEmb">Poids de l'emballage (g)</label><input id="lvEmb" inputmode="numeric"></div>
+     <div><label for="lvCart">Coût du carton et du calage (€)</label><input id="lvCart" inputmode="decimal"></div>
+    </div>
+    <label>Grille : poids du colis, prix payé par le client, coût réel pour toi (Mondial Relay)</label>
+    <div id="lvGrille"></div>
+    <p class="err" id="lvErr" role="alert"></p>
+    <div class="row"><button class="btn dark">Enregistrer</button></div>
+   </form>
   </div>
   <div class="card">
    <h2>Affiche QR code</h2>
@@ -162,6 +194,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
      <div><label for="fw">Format</label><input id="fw" maxlength="30" placeholder="500 g, pot, x2…"></div>
      <div><label for="fp">Prix (€)</label><input id="fp" inputmode="decimal" required placeholder="10,00"></div>
      <div><label for="fs">Stock (vide = illimité, 0 = en rupture)</label><input id="fs" inputmode="numeric" placeholder="ex : 40"></div>
+     <div><label for="fpo">Poids pour l'envoi, en grammes (avec le pot)</label><input id="fpo" inputmode="numeric" placeholder="vide = estimé"></div>
      <div><label for="fg">Autre format d’un produit ?</label><select id="fg"></select></div>
     </div>
     <label for="fd">Description</label><textarea id="fd" rows="2" maxlength="300"></textarea>
@@ -245,7 +278,9 @@ let DEMO=false,orders=[],products=[],cats=[],notes=[],editing=null,newImg=null;
 const demoData={
  cats:[["miel","Miels"],["epice","Pains d'épices"],["bougie","Bougies"],["bonbon","Bonbons"],["nougat","Nougats"],["coffret","Coffrets"]],
  products:[{id:"m300",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"300 g",p:700,actif:1,stock:null,ordre:0},{id:"m500",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"500 g",p:1000,actif:1,stock:24,ordre:1},{id:"m1l",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins.",w:"1 L",p:1800,actif:1,stock:8,ordre:2},{id:"n1",c:"nougat",n:"Nougat tendre miel-amandes",d:"Blanc, moelleux.",w:"150 g",p:600,actif:1,stock:null,ordre:3},{id:"g1",c:"coffret",n:"Coffret des fêtes",d:"2 miels, 1 pain d'épices, 1 nougat, 1 bougie.",w:"coffret",p:2500,actif:1,stock:15,ordre:4}],
- orders:[{numero:"TBF-261128-K2PA",created_at:"2026-11-28 18:12:00",nom:"Claire M.",tel:"06 11 22 33 44",email:"",mode:"Retrait (lieu et heure convenus ensemble)",mot:"Samedi matin si possible",paiement:"retrait",paye:0,statut:"a_preparer",total:3500,lignes:[{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:1},{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1}]},
+ orders:[{numero:"TBF-261203-R3LY",created_at:"2026-12-03 18:02:00",nom:"Martine P.",tel:"06 22 33 44 55",email:"",mode:"Envoi en point relais (Mondial Relay)",mot:"",paiement:"virement",paye:1,statut:"a_preparer",total:7500,port:0,expedition:{cp:"69100",ville:"Villeurbanne",relais:"",poids:7090,offert:true,cout:1649},lignes:[{id:"m1l",nom:"Miel de nos ruches",format:"1 L",prix:1800,qty:2},{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1},{id:"e1",nom:"Pain d'épices au miel",format:"400 g",prix:800,qty:1},{id:"n1",nom:"Nougat tendre miel-amandes",format:"150 g",prix:600,qty:1}]},
+  {numero:"TBF-261203-K8PL",created_at:"2026-12-03 17:40:00",nom:"Paul D.",tel:"07 11 22 33 44",email:"",mode:"Envoi en point relais (Mondial Relay)",mot:"",paiement:"virement",paye:0,statut:"a_preparer",total:5290,port:1690,expedition:{cp:"38000",ville:"Grenoble",relais:"Tabac de la gare",poids:2760,offert:false,cout:1649},lignes:[{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:2},{id:"e1",nom:"Pain d'épices au miel",format:"400 g",prix:800,qty:2}]},
+  {numero:"TBF-261128-K2PA",created_at:"2026-11-28 18:12:00",nom:"Claire M.",tel:"06 11 22 33 44",email:"",mode:"Retrait (lieu et heure convenus ensemble)",mot:"Samedi matin si possible",paiement:"retrait",paye:0,statut:"a_preparer",total:3500,lignes:[{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:1},{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1}]},
   {numero:"TBF-261129-8FQZ",created_at:"2026-11-29 09:40:00",nom:"Julien R.",tel:"07 55 66 77 88",email:"",mode:"Livraison (secteur proche, à convenir)",mot:"",paiement:"carte",paye:1,statut:"a_preparer",total:4300,lignes:[{id:"m1l",nom:"Miel de nos ruches",format:"1 L",prix:1800,qty:1},{id:"n1",nom:"Nougat tendre miel-amandes",format:"150 g",prix:600,qty:4},{id:"m500",nom:"Miel de nos ruches",format:"500 g",prix:1000,qty:0}]},
   {numero:"TBF-261127-3MWD",created_at:"2026-11-27 14:05:00",nom:"Sophie L.",tel:"06 98 76 54 32",email:"",mode:"Retrait (lieu et heure convenus ensemble)",mot:"",paiement:"carte",paye:1,statut:"recuperee",total:2500,lignes:[{id:"g1",nom:"Coffret des fêtes",format:"coffret",prix:2500,qty:1}]}],
  notes:[{id:1,created_at:"2026-11-29 10:00:00",type:"photos",texte:"Les photos des bougies sont dans l'album « Bougies 2026 » sur mon téléphone.",statut:"nouveau"}]};
@@ -270,13 +305,15 @@ function demoApi(path,opt){
  if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{}}}
  if(path.startsWith("/api/admin/newsletter")){demoData.nl=demoData.nl||{inscrits:[{email:"claire.m@exemple.fr",created_at:"2026-11-28 18:12:00",source:"commande"},{email:"julien.r@exemple.fr",created_at:"2026-11-20 09:40:00",source:"site"}],envois:[],envoi:false};
   if(opt.method==="DELETE"){const e=new URLSearchParams(path.split("?")[1]).get("email");demoData.nl.inscrits=demoData.nl.inscrits.filter(x=>x.email!==e)}return demoData.nl}
+ if(path.startsWith("/api/admin/livraison")){demoData.lv=demoData.lv||{actif:true,minimum:3000,gratuit:7000,emballage:300,coutCarton:50,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],cout:[{max:1000,p:599},{max:2000,p:799},{max:5000,p:1599},{max:10000,p:1599},{max:25000,p:2599}]};
+  if(opt.method==="POST")Object.assign(demoData.lv,b);return {livraison:demoData.lv}}
  if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
 }
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -298,6 +335,15 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 
 // --- commandes ---
 async function loadOrders(){orders=(await api("/api/admin/orders")).orders;drawOrders()}
+// --- réglages d'envoi en point relais ---
+const e2=v=>(v/100).toFixed(2).replace(".",","),c2=v=>Math.round(Number(String(v).replace(",","."))*100)||0;
+async function loadLivraison(){const L=(await api("/api/admin/livraison")).livraison;
+ $("#lvActif").checked=!!L.actif;$("#lvMin").value=e2(L.minimum);$("#lvGrat").value=e2(L.gratuit);$("#lvEmb").value=L.emballage;$("#lvCart").value=e2(L.coutCarton??50);
+ $("#lvGrille").innerHTML=L.grille.map((t,i)=>{const c=(L.cout||[])[i]||{p:t.p};return `<div class="grid3" data-i="${i}"><div><span class="muted">jusqu'à</span><input class="lvMax" inputmode="numeric" value="${t.max/1000}" aria-label="Poids maximum en kg"> kg</div><div><span class="muted">client</span><input class="lvP" inputmode="decimal" value="${e2(t.p)}" aria-label="Prix client"> €</div><div><span class="muted">coût réel</span><input class="lvC" inputmode="decimal" value="${e2(c.p)}" aria-label="Coût réel"> €</div></div>`}).join("")}
+$("#lvForm").addEventListener("submit",async e=>{e.preventDefault();$("#lvErr").textContent="";
+ const rows=[...document.querySelectorAll("#lvGrille .grid3")].map(r=>({max:Math.round(Number(r.querySelector(".lvMax").value.replace(",","."))*1000),p:c2(r.querySelector(".lvP").value),c:c2(r.querySelector(".lvC").value)}));
+ try{await api("/api/admin/livraison",{method:"POST",body:JSON.stringify({actif:$("#lvActif").checked,minimum:c2($("#lvMin").value),gratuit:c2($("#lvGrat").value),emballage:Number($("#lvEmb").value)||0,coutCarton:c2($("#lvCart").value),
+  grille:rows.map(r=>({max:r.max,p:r.p})),cout:rows.map(r=>({max:r.max,p:r.c}))})});$("#lvErr").textContent="Enregistré ✓";loadLivraison()}catch(err){$("#lvErr").textContent=err.message}});
 // --- prévenir le client que sa commande est prête (ouvre l’appli SMS ou e-mail du téléphone, message prêt à envoyer) ---
 let RINFOS="";
 const pret=o=>`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:" On vous contacte pour convenir de la livraison.")+(o.paye?"":` Montant à régler : ${eur(o.total)}.`)+" À bientôt, Two Bees Free";
@@ -313,6 +359,14 @@ function drawOrders(){
  const live=orders.filter(o=>!["annulee","abandonnee","erreur_paiement","en_attente_paiement"].includes(o.statut));
  $("#kPaid").textContent=eur(live.filter(o=>o.paye).reduce((s,o)=>s+o.total,0));
  $("#kDue").textContent=eur(live.filter(o=>!o.paye).reduce((s,o)=>s+o.total,0));
+ // Envois : le port payé par le client n'est pas un gain, il paie le transporteur ; un envoi offert sort de ta poche
+ const env=live.filter(o=>o.expedition);
+ $("#envoisCard").hidden=!env.length;
+ if(env.length){const ventes=live.reduce((s,o)=>s+o.total-(o.port||0),0),port=env.reduce((s,o)=>s+(o.port||0),0),cout=env.reduce((s,o)=>s+(o.expedition.cout||0),0);
+  const off=env.filter(o=>o.expedition.offert),poche=off.reduce((s,o)=>s+(o.expedition.cout||0),0);
+  $("#kVentes").textContent=eur(ventes);$("#kPort").textContent=eur(port);$("#kCout").textContent=eur(cout);
+  $("#kPoche").textContent=poche?"− "+eur(poche):eur(0);$("#kPocheN").textContent=off.length?` · ${off.length} colis offert${off.length>1?"s":""}`:"";
+  $("#kNet").textContent=eur(ventes+port-cout)}
  const tot={};for(const o of prep)for(const l of o.lignes){const k=l.nom+" · "+l.format;tot[k]=(tot[k]||0)+l.qty}
  $("#prep").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><b>${v}</b></div>`).join(""):'<p class="muted">Rien à préparer pour le moment.</p>';
  const f=$("#fStatut").value,q=$("#fQ").value.trim().toLowerCase();
@@ -323,9 +377,11 @@ function drawOrders(){
   <div><h3>${esc(o.nom)} · <a class="tel" href="tel:${esc(o.tel.replace(/[^+0-9]/g,""))}">${esc(o.tel)}</a></h3>
    <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}</span>
    <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
+   ${o.expedition?`<p class="envoi"><b>Colis point relais</b> · ${esc(o.expedition.cp)} ${esc(o.expedition.ville)}${o.expedition.relais?` · relais : ${esc(o.expedition.relais)}`:""} · ${(o.expedition.poids/1000).toFixed(1).replace(".",",")} kg<br>
+    ${o.expedition.offert?`<span style="color:var(--red)">Envoi offert : − ${eur(o.expedition.cout||0)} de ta poche</span>`:`Port payé ${eur(o.port||0)} · coût réel ${eur(o.expedition.cout||0)}`}</p>`:""}
    ${o.mot?`<p class="muted" style="margin:6px 0 0">« ${esc(o.mot)} »</p>`:""}${o.email?`<p class="muted" style="margin:2px 0 0">${esc(o.email)}</p>`:""}</div>
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
-   ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
+   ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
    ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
@@ -368,7 +424,7 @@ $("#fg").addEventListener("change",()=>{const t=products.find(y=>grpKey(y)===$("
  $("#fn").value=t.n;$("#fc").value=t.c;$("#fd").value=t.d||"";$("#fw").focus()});
 function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Modifier « "+p.n+" »":"Ajouter un produit";
  $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
- $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";grpOptions(p);$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
+ $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fpo").value=p?.poids||"";$("#fpo").placeholder=p?.poidsEstime?`estimé : ${p.poidsEstime} g`:"vide = estimé";grpOptions(p);$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
  $("#ff").value="";$("#fcam").value="";$("#fIA").checked=false;$("#fIAtxt").value="";$("#fIAtxt").hidden=true;const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
 $("#plist").addEventListener("click",e=>{const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
 $("#pNew").addEventListener("click",()=>fill(null));
@@ -387,7 +443,7 @@ function shrink(file){return new Promise(res=>{const img=new Image();img.onload=
 $("#pForm").addEventListener("submit",async e=>{e.preventDefault();$("#pErr").textContent="";
  const old=products.find(p=>p.id===editing);
  const g=$("#fg").value,freres=products.filter(y=>y.id!==editing&&g&&grpKey(y)===g);
- const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),g,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??(freres[0]?.ordre??products.length)};
+ const body={id:editing||"",n:$("#fn").value,c:$("#fc").value,w:$("#fw").value,p:$("#fp").value,stock:$("#fs").value.trim(),poids:$("#fpo").value.trim(),g,d:$("#fd").value,actif:$("#fa").checked,img:newImg||old?.img||null,ordre:old?.ordre??(freres[0]?.ordre??products.length)};
  if($("#fIA").checked&&!body.img){$("#pErr").textContent="Ajoutez d’abord une photo pour que l’IA l’améliore.";return}
  try{const j=await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});
   // le produit qui était seul rejoint la fiche (il prend la même clé de formats)

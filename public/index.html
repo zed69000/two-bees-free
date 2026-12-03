@@ -235,6 +235,16 @@ footer .admin:hover{background:#ffffff14}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .callus{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e3;font-size:15px;text-align:center}
 .callus a{font-weight:800;color:var(--ink);white-space:nowrap;text-decoration:none;border-bottom:2px solid var(--honey)}
+.shipstamp{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:12px 18px 12px 12px;width:max-content;max-width:100%;background:#fff;border:2.5px dashed var(--ink);border-radius:18px;transform:rotate(-1.2deg);box-shadow:5px 5px 0 var(--honey)}
+.shipstamp b{display:block;font-size:17px;line-height:1.25}.shipstamp span{display:block;font-size:14px;color:var(--soft)}
+.shipIcon{flex:none;width:52px;height:52px;animation:shipbob 3s ease-in-out infinite}@keyframes shipbob{50%{transform:translateY(-4px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){.shipIcon{animation:none}}
+.shipcalc{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff6e3;font-size:15px}
+.shipcalc .r{display:flex;justify-content:space-between;gap:10px}.shipcalc .r b{white-space:nowrap}
+.shipcalc .bar{height:8px;border-radius:9px;background:#f3e4cc;margin:8px 0 4px;overflow:hidden}.shipcalc .bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .4s}
+.shipcalc .msg{font-weight:700;margin-top:6px}.shipcalc .msg.ko{color:var(--red)}.shipcalc .msg.ok{color:var(--pine)}
+.pay label[hidden],#relaisBox[hidden]{display:none!important}
+.cpRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin:4px 0 6px;line-height:1.45}
 .privacy svg{flex:none;margin-top:2px}
 .optnote{font-size:13px;color:var(--soft);margin:6px 0 0}
@@ -307,6 +317,10 @@ footer .admin:hover{background:#ffffff14}
 <section class="band" id="boutique"><svg class="hive h-shop" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv"><h2 data-txt="boutique.titre" data-lbl="Boutique : titre">La boutique</h2>
  <p class="lead" data-txt="boutique.texte" data-lbl="Boutique : texte">Chaque pot, chaque bougie, chaque nougat passe entre nos mains avant d'arriver chez vous.</p></div>
+ <div class="shipstamp rv" id="shipStamp" hidden>
+  <svg class="shipIcon" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 22l24-12 24 12v24L32 58 8 46z" fill="#f0b92a" stroke="#1d1a17" stroke-width="3" stroke-linejoin="round"/><path d="M8 22l24 12 24-12M32 34v24" fill="none" stroke="#1d1a17" stroke-width="3" stroke-linejoin="round"/><path d="M20 16l24 12" stroke="#1d1a17" stroke-width="3"/><path d="M27 42l3 3 6-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b id="shipStampT">Livraison offerte en point relais dès 70 €</b><span id="shipStampS">Envoi partout en France dès 30 € d'achats · calculé au poids</span></div>
+ </div>
  <div class="chips" id="chips" role="group" aria-label="Filtrer par catégorie"></div>
  <div class="grid" id="grid"></div>
  <p class="note" id="demoNote">Prix d'exemple, à remplacer par les vôtres.</p>
@@ -363,6 +377,7 @@ footer .admin:hover{background:#ffffff14}
  <div class="dh"><h2>Votre panier</h2><button class="x" id="closeCart" aria-label="Fermer">×</button></div>
  <div class="db">
   <div id="lines"></div>
+  <div class="shipcalc" id="shipCalc" hidden></div>
   <div class="total" id="totalRow"><span>Total</span><span id="total">0,00 €</span></div>
   <form id="order" novalidate>
    <p class="privacy"><svg width="14" height="14" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Connexion chiffrée. Vos coordonnées servent uniquement à préparer votre commande et ne sont jamais revendues.</p>
@@ -373,10 +388,17 @@ footer .admin:hover{background:#ffffff14}
    <label class="optin"><input type="checkbox" id="oNoNews"> Je ne souhaite pas les recevoir</label>
    <label for="mode">Récupération</label><select id="mode"></select>
    <p class="where" id="rInfo" hidden></p>
+   <div id="relaisBox" hidden>
+    <p class="where" id="relaisInfo"></p>
+    <div class="cpRow"><div><label for="cp">Code postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}"></div>
+    <div><label for="ville">Ville</label><input id="ville" autocomplete="address-level2" maxlength="60"></div></div>
+    <label for="relais">Point relais préféré (facultatif)</label><input id="relais" maxlength="120" placeholder="Ex : tabac de la place, ou laissez vide : on choisit le plus proche">
+   </div>
    <label>Paiement</label>
    <div class="pay">
     <label id="lCarte"><input type="radio" name="pay" value="carte" checked><span><b>Carte bancaire, en ligne</b><small>Paiement sécurisé sur la page Stripe.</small></span></label>
-    <label><input type="radio" name="pay" value="retrait"><span><b>Au retrait</b><small>Espèces, chèque ou carte sur place.</small></span></label>
+    <label id="lRetrait"><input type="radio" name="pay" value="retrait"><span><b>Au retrait</b><small>Espèces, chèque ou carte sur place.</small></span></label>
+    <label id="lVir" hidden><input type="radio" name="pay" value="virement"><span><b>Virement ou paiement mobile</b><small>On vous envoie les infos par SMS ; le colis part dès réception du paiement.</small></span></label>
    </div>
    <label for="mot">Un mot ? (facultatif)</label><textarea id="mot" rows="2" maxlength="500" placeholder="Un message, un jour de retrait préféré…"></textarea>
    <input class="hp" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -396,6 +418,7 @@ footer .admin:hover{background:#ffffff14}
 const ICON={miel:"jar",epice:"loaf",bougie:"candle",bonbon:"candy",nougat:"nougat",coffret:"gift"};
 // Données de secours (aperçu sans serveur). En ligne, le catalogue vient de /api/catalog.
 const FALLBACK={categories:[["miel","Miels"],["epice","Pains d'épices"],["bougie","Bougies"],["bonbon","Bonbons"],["nougat","Nougats"],["coffret","Coffrets"]],
+ livraison:{actif:true,mode:"Envoi en point relais (Mondial Relay)",minimum:3000,gratuit:7000,emballage:300,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],delai:"Expédié sous 2 à 3 jours, puis 3 à 5 jours ouvrés de transport."},
  retrait:["Retrait (lieu et heure convenus ensemble)","Livraison (secteur proche, à convenir)"],carte:true,products:[
  {id:"m300",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"300 g",p:700},
  {id:"m500",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"500 g",p:1000},
@@ -511,11 +534,30 @@ function card(g,i,vu){
   <div class="row"><span class="price">${eur(x.p)} <small>${esc(x.w)}</small></span>
   <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"En rupture":"Ajouter"}</button></div></article>`;
 }
+// --- envoi en point relais : même calcul que le serveur (functions/_livraison.js), le serveur refait tout ---
+const CATP={miel:800,epice:450,bougie:300,bonbon:200,nougat:200,coffret:2500};
+function poidsOf(p){if(p.poids>0)return p.poids;const m=String(p.w||"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(kg|g|l|cl|ml)\b/i);
+ if(m){const v=+m[1],u=m[2].toLowerCase();let n=u==="kg"?v*1000:u==="g"?v:u==="l"?v*1000:u==="cl"?v*10:v;if(p.c==="miel"&&/l|cl|ml/.test(u))n*=1.4;
+  const b=p.c==="miel"?n+Math.min(450,Math.max(280,n*.3)):n*1.15+30;return Math.round(b/10)*10}return CATP[p.c]||400}
+const LV=()=>CAT.livraison||null;
+const enRelais=()=>!!LV()&&$("#mode").value===LV().mode;
+function envoi(){const L=LV(),ids=Object.keys(cart),st=ids.reduce((s,k)=>s+cart[k]*P(k).p,0);
+ const poids=ids.reduce((s,k)=>s+cart[k]*poidsOf(P(k)),0)+(ids.length?L.emballage:0),t=L.grille.find(x=>poids<=x.max);
+ const offert=st>=L.gratuit;return{st,poids,port:offert||!t?0:t.p,offert,trop:!t,manque:Math.max(0,L.minimum-st),reste:Math.max(0,L.gratuit-st)}}
+const kg=g=>(g/1000).toFixed(1).replace(".",",")+"\u00a0kg";
+function drawEnvoi(){const box=$("#shipCalc"),ids=Object.keys(cart),L=LV();
+ if(!L||!L.actif||!ids.length||!enRelais()){box.hidden=true;$("#send").disabled=false;return 0}
+ const c=envoi();box.hidden=false;let h=`<div class="r"><span>Sous-total</span><b>${eur(c.st)}</b></div>`;
+ if(c.manque){h+=`<div class="bar"><i style="width:${Math.min(100,c.st/L.minimum*100)}%"></i></div><p class="msg ko">L'envoi en point relais est possible dès ${eur(L.minimum)} d'achats : il manque ${eur(c.manque)}.</p>`}
+ else if(c.trop){h+=`<p class="msg ko">Colis trop lourd pour un point relais (${kg(c.poids)}) : appelez-nous, on trouvera une solution.</p>`}
+ else{h+=`<div class="r"><span>Envoi en point relais · ${kg(c.poids)}</span><b>${c.offert?"Offert":eur(c.port)}</b></div>`;
+  h+=c.offert?`<p class="msg ok">Livraison offerte !</p>`:`<div class="bar"><i style="width:${Math.min(100,c.st/L.gratuit*100)}%"></i></div><p class="msg">Plus que ${eur(c.reste)} pour la livraison offerte.</p>`}
+ box.innerHTML=h;$("#send").disabled=!!(c.manque||c.trop);return c.manque||c.trop?0:c.port}
 function render(){
  for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
  const ids=Object.keys(cart);
  $("#count").textContent=ids.reduce((s,k)=>s+cart[k],0);
- $("#total").textContent=eur(ids.reduce((s,k)=>s+cart[k]*P(k).p,0));
+ $("#total").textContent=eur(ids.reduce((s,k)=>s+cart[k]*P(k).p,0)+drawEnvoi());
  $("#lines").innerHTML=ids.length?ids.map(k=>{const x=P(k);return `<div class="line"><div><b>${esc(x.n)}</b><br><small>${esc(x.w)} · ${eur(x.p)}</small></div>
   <div class="qty"><button data-q="${esc(k)}" data-d="-1" aria-label="Retirer un">−</button><span>${cart[k]}</span><button data-q="${esc(k)}" data-d="1" aria-label="Ajouter un">+</button></div><b>${eur(x.p*cart[k])}</b></div>`}).join(""):`<p class="empty">Votre panier est vide.<br>Un petit pot de miel pour commencer ?</p>`;
  $("#order").style.display=ids.length?"block":"none";$("#totalRow").style.display=ids.length?"flex":"none";
@@ -552,9 +594,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
 $("#order").addEventListener("submit",async e=>{
  e.preventDefault();$("#err").textContent="";
  const data={items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
-  paiement:(document.querySelector('input[name=pay]:checked')||{}).value,newsletter:!$("#oNoNews").checked,site:$("#site").value};
+  paiement:(document.querySelector('input[name=pay]:checked')||{}).value,newsletter:!$("#oNoNews").checked,site:$("#site").value,
+  cp:$("#cp").value.trim(),ville:$("#ville").value.trim(),relais:$("#relais").value.trim()};
  if(data.nom.trim().length<2){$("#err").textContent="Merci d'indiquer votre nom.";return}
  if(!/^[+0-9 .()-]{8,20}$/.test(data.tel.trim())){$("#err").textContent="Merci d'indiquer un téléphone valide.";return}
+ if(enRelais()){const c=envoi();if(c.manque){$("#err").textContent=`L'envoi en point relais est possible dès ${eur(LV().minimum)} d'achats.`;return}
+  if(!/^\d{5}$/.test(data.cp)){$("#err").textContent="Indiquez votre code postal (5 chiffres).";return}if(data.ville.length<2){$("#err").textContent="Indiquez votre ville.";return}}
  if(!online){$("#out").innerHTML=`<div class="ok"><h3>Aperçu</h3><p>Ici, une fois le site en ligne, la commande est enregistrée${data.paiement==="carte"?" puis le client part payer sur la page sécurisée Stripe":""}.</p></div>`;return}
  const btn=$("#send");btn.disabled=true;btn.textContent="Un instant…";
  try{
@@ -563,7 +608,9 @@ $("#order").addEventListener("submit",async e=>{
   if(!r.ok)throw new Error(j.error||"Erreur");
   if(j.url){location.href=j.url;return}
   cart={};render();
-  $("#out").innerHTML=`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}, à régler au retrait.</p><p>On vous appelle dès qu'elle est prête.</p>${retrait(data.mode)?`<p class="where"><b>Où la récupérer :</b> ${esc(ouRetrait())}</p>`:""}</div>`;
+  $("#out").innerHTML=j.paiement==="virement"
+   ?`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}${j.port?` dont ${eur(j.port)} d'envoi`:" (envoi offert)"}.</p><p>On vous envoie par SMS les informations pour régler. Le colis part vers votre point relais dès réception du paiement.</p></div>`
+   :`<div class="ok"><h3>Merci, c'est noté !</h3><p>Commande <b>${esc(j.numero)}</b> · ${eur(j.total)}, à régler au retrait.</p><p>On vous appelle dès qu'elle est prête.</p>${retrait(data.mode)?`<p class="where"><b>Où la récupérer :</b> ${esc(ouRetrait())}</p>`:""}</div>`;
  }catch(err){$("#err").textContent=err.message}
  finally{btn.disabled=false;btn.textContent="Valider ma commande"}
 });
@@ -572,8 +619,15 @@ $("#order").addEventListener("submit",async e=>{
 const retrait=m=>/^retrait/i.test(m||"");
 const ouRetrait=()=>(CAT.textes||{})["retrait.infos"]||RETRAIT_INFOS;
 function boot(){
- $("#mode").innerHTML=CAT.retrait.map(m=>`<option>${esc(m)}</option>`).join("");
- const info=()=>{const r=$("#rInfo");r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`};
+ const L=LV();
+ $("#mode").innerHTML=[...CAT.retrait,...(L&&L.actif?[L.mode]:[])].map(m=>`<option>${esc(m)}</option>`).join("");
+ if(L&&L.actif){$("#shipStamp").hidden=false;$("#shipStampT").textContent=`Livraison offerte en point relais dès ${eur(L.gratuit).replace(",00","")}`;
+  $("#shipStampS").textContent=`Envoi partout en France dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`;
+  $("#relaisInfo").innerHTML=`<b>Envoi en point relais :</b> dès ${esc(eur(L.minimum))} d'achats, frais selon le poids, offert dès ${esc(eur(L.gratuit))}. ${esc(L.delai||"")}`}
+ const info=()=>{const r=$("#rInfo"),rel=enRelais();r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`;
+  $("#relaisBox").hidden=!rel;$("#lRetrait").hidden=rel;$("#lVir").hidden=!rel;
+  const cur=document.querySelector('input[name=pay]:checked');if(cur&&cur.closest("label").hidden||!cur){const pick=rel?(CAT.carte?"carte":"virement"):(CAT.carte?"carte":"retrait");document.querySelector(`input[value=${pick}]`).checked=true}
+  render()};
  $("#mode").addEventListener("change",info);info();
  if(!CAT.carte){const l=$("#lCarte");l.classList.add("off");l.querySelector("input").disabled=true;l.querySelector("small").textContent="Bientôt disponible.";document.querySelector('input[value=retrait]').checked=true}
  applyTextes();applyFete(new URLSearchParams(location.search).get("fete")||CAT.fete||"auto"); // ?fete=paques : aperçu d’une autre fête

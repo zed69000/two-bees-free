@@ -1,4 +1,5 @@
 import { json, isAdmin } from "../../_util.js";
+import { ensureLivraison } from "../../_livraison.js";
 
 const STATUTS = ["en_attente_paiement", "a_preparer", "prete", "recuperee", "annulee", "abandonnee", "erreur_paiement"];
 const OFF = ["annulee", "abandonnee", "erreur_paiement"];
@@ -6,10 +7,11 @@ const OFF = ["annulee", "abandonnee", "erreur_paiement"];
 // GET : toutes les commandes
 export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
+  await ensureLivraison(env);
   const { results } = await env.DB.prepare(
-    "SELECT numero, created_at, nom, tel, email, mode, mot, paiement, paye, statut, total, lignes FROM orders ORDER BY created_at DESC LIMIT 2000"
+    "SELECT numero, created_at, nom, tel, email, mode, mot, paiement, paye, statut, total, lignes, port, expedition FROM orders ORDER BY created_at DESC LIMIT 2000"
   ).all();
-  return json({ orders: results.map((o) => ({ ...o, lignes: JSON.parse(o.lignes) })) });
+  return json({ orders: results.map((o) => ({ ...o, lignes: JSON.parse(o.lignes), expedition: o.expedition ? JSON.parse(o.expedition) : null })) });
 }
 
 // PATCH { numero, statut?, paye? }

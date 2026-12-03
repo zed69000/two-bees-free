@@ -1,6 +1,7 @@
 import { RETRAIT } from "../_catalog.js";
 import { json, clean, ensureProducts } from "../_util.js";
 import { subscribe } from "../_newsletter.js";
+import { getLivraison, calculEnvoi, poidsEstime, ensureLivraison, MODE_RELAIS } from "../_livraison.js";
 
 // POST /api/order
 // Corps : { items:{id:qty}, nom, tel, email, mode, mot, paiement:"carte"|"retrait", site:"" (piège à robots) }
@@ -20,8 +21,10 @@ export async function onRequestPost({ request, env }) {
   const tel = clean(body.tel, 30);
   const email = clean(body.email, 120);
   const mot = clean(body.mot, 500);
-  const mode = RETRAIT.includes(body.mode) ? body.mode : RETRAIT[0];
-  const paiement = body.paiement === "carte" ? "carte" : "retrait";
+  const envoi = body.mode === MODE_RELAIS;
+  const mode = envoi ? MODE_RELAIS : RETRAIT.includes(body.mode) ? body.mode : RETRAIT[0];
+  // Envoi en colis : carte en ligne, ou virement / paiement mobile avant l'envoi (pas de paiement « au retrait »)
+  const paiement = body.paiement === "carte" ? "carte" : envoi ? "virement" : "retrait";
 
   if (nom.length < 2) return json({ error: "Merci d'indiquer votre nom." }, 400);
   if (!/^[+0-9 .()-]{8,20}$/.test(tel)) return json({ error: "Numéro de téléphone invalide." }, 400);
@@ -29,17 +32,32 @@ export async function onRequestPost({ request, env }) {
 
   // Recalcul côté serveur : on ignore tout prix venu du navigateur
   await ensureProducts(env);
-  const { results: PRODUCTS } = await env.DB.prepare("SELECT id,n,w,p,stock FROM products WHERE actif=1").all();
+  await ensureLivraison(env);
+  const { results: PRODUCTS } = await env.DB.prepare("SELECT id,c,n,w,p,stock,poids FROM products WHERE actif=1").all();
   const lignes = [];
   for (const [id, q] of Object.entries(body.items || {}).slice(0, 40)) {
     const p = PRODUCTS.find((x) => x.id === id);
     const qty = Math.floor(Number(q));
     if (!p || !(qty >= 1 && qty <= 50)) continue;
-    lignes.push({ id, nom: p.n, format: p.w, prix: p.p, qty });
+    lignes.push({ id, nom: p.n, format: p.w, prix: p.p, qty, poids: poidsEstime(p) });
   }
   if (!lignes.length) return json({ error: "Votre panier est vide." }, 400);
   if (lignes.length > 30) return json({ error: "Panier trop grand." }, 400);
-  const total = lignes.reduce((s, l) => s + l.prix * l.qty, 0);
+  // Envoi en point relais : minimum, poids, frais (recalculés ici, jamais repris du navigateur)
+  let port = 0, expedition = null;
+  if (envoi) {
+    const cfg = await getLivraison(env);
+    const c = calculEnvoi(cfg, lignes);
+    if (!cfg.actif) return json({ error: "L'envoi en point relais n'est pas disponible pour le moment." }, 400);
+    if (c.manque) return json({ error: `L'envoi en point relais est possible dès ${(cfg.minimum / 100).toFixed(2).replace(".", ",")} € d'achats (il manque ${(c.manque / 100).toFixed(2).replace(".", ",")} €).` }, 400);
+    if (c.tropLourd) return json({ error: "Ce colis est trop lourd pour un point relais : appelez-nous, on trouvera une solution." }, 400);
+    const cp = clean(body.cp, 10), ville = clean(body.ville, 60), relais = clean(body.relais, 120);
+    if (!/^\d{5}$/.test(cp)) return json({ error: "Indiquez votre code postal (5 chiffres)." }, 400);
+    if (ville.length < 2) return json({ error: "Indiquez votre ville." }, 400);
+    port = c.port;
+    expedition = JSON.stringify({ cp, ville, relais, poids: c.poids, offert: c.offert, cout: c.cout });
+  }
+  const total = lignes.reduce((s, l) => s + l.prix * l.qty, 0) + port;
 
   // Limite simple anti-abus : 5 commandes par heure et par adresse IP
   const ip = request.headers.get("cf-connecting-ip") || "?";
@@ -62,9 +80,9 @@ export async function onRequestPost({ request, env }) {
 
   const statut = paiement === "carte" ? "en_attente_paiement" : "a_preparer";
   await env.DB.prepare(
-    `INSERT INTO orders (numero, nom, tel, email, mode, mot, paiement, statut, total, lignes, ip)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip).run();
+    `INSERT INTO orders (numero, nom, tel, email, mode, mot, paiement, statut, total, lignes, ip, port, expedition)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip, port, expedition).run();
 
   // Minimisation des données (RGPD), à chaque nouvelle commande :
   // - l'adresse IP ne sert qu'à freiner les abus (5 commandes / heure) : effacée au bout de 2 jours ;
@@ -86,7 +104,7 @@ export async function onRequestPost({ request, env }) {
   for (const l of lignes)
     await env.DB.prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL").bind(l.qty, l.id).run();
 
-  if (paiement === "retrait") return json({ ok: true, numero, total });
+  if (paiement !== "carte") return json({ ok: true, numero, total, port, paiement });
 
   // Paiement carte : session Stripe Checkout (la carte est saisie chez Stripe, jamais sur notre site)
   const origin = env.SITE_URL || new URL(request.url).origin;
@@ -104,6 +122,13 @@ export async function onRequestPost({ request, env }) {
     f.set(`line_items[${i}][price_data][unit_amount]`, l.prix);
     f.set(`line_items[${i}][price_data][product_data][name]`, `${l.nom} (${l.format})`);
   });
+  if (port > 0) {
+    const i = lignes.length;
+    f.set(`line_items[${i}][quantity]`, 1);
+    f.set(`line_items[${i}][price_data][currency]`, "eur");
+    f.set(`line_items[${i}][price_data][unit_amount]`, port);
+    f.set(`line_items[${i}][price_data][product_data][name]`, "Envoi en point relais");
+  }
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "content-type": "application/x-www-form-urlencoded" },

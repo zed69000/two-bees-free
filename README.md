@@ -95,6 +95,28 @@ Client ──HTTPS (chiffré)──► Cloudflare ──► fonction /api/order 
 | **Limites anti-abus** (5 commandes / heure / IP, piège à robots) | Évite le remplissage de la base par des robots. |
 | **Minimisation** : IP effacée à 2 jours, coordonnées anonymisées 3 ans après la commande | Le RGPD demande de ne garder que le nécessaire, le temps nécessaire. Produits et montants restent pour la comptabilité. |
 
+## Envoi en point relais
+
+```
+panier ─► poids = Σ (poids du produit × quantité) + emballage (300 g)
+       ─► sous-total < minimum (30 €) ?  → envoi refusé, « il manque X € »
+       ─► sous-total ≥ seuil (70 €)  ?   → port offert (le coût réel sort de la poche du producteur)
+       ─► sinon : tranche de la grille → frais payés par le client
+serveur ─► refait tout le calcul (functions/_livraison.js) et note le coût réel du colis
+gestion ─► ventes, port payé, coût réel, « de ta poche », gain net
+```
+
+| Choix | Raison |
+|---|---|
+| **Point relais Mondial Relay** | Le moins cher en France pour un particulier (5,99 € ≤ 1 kg, 7,99 € ≤ 2 kg, 15,99 € ≤ 5 et 10 kg en 2026). |
+| **Poids par produit** (champ « Poids pour l'envoi », sinon estimé : pot en verre compris) | Le miel est lourd : 4 pots de 500 g font déjà 3,4 kg, dans la tranche à 16,90 €. Un forfait unique ferait perdre de l'argent. |
+| **Minimum 30 €** | En dessous, le port dépasserait le tiers du panier. |
+| **Offert dès 70 €** | Pousse à ajouter un pot ou un coffret ; le coût reste ≤ 25 % du panier. |
+| **Coût réel noté sur chaque commande** | Le port payé par le client n'est pas un gain : il paie le transporteur. Le gain net se calcule après les colis. |
+| **Paiement carte ou virement / paiement mobile** | Pas de « paiement au retrait » pour un colis ; le colis part une fois payé. |
+
+Tout se règle dans l'espace gérant, onglet Commandes, carte « Envoi en point relais ».
+
 ## Newsletter
 
 ```

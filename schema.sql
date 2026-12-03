@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS products (
   img TEXT,                         -- chemin de la photo
   actif INTEGER NOT NULL DEFAULT 1,
   stock INTEGER,                    -- NULL = illimité
-  ordre INTEGER NOT NULL DEFAULT 0
+  ordre INTEGER NOT NULL DEFAULT 0,
+  poids INTEGER                     -- g, poids d'envoi (pot et emballage du produit compris) ; NULL = estimé
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -29,7 +30,9 @@ CREATE TABLE IF NOT EXISTS orders (
   total INTEGER NOT NULL,           -- centimes
   lignes TEXT NOT NULL,             -- JSON
   stripe_session TEXT,
-  ip TEXT
+  ip TEXT,
+  port INTEGER NOT NULL DEFAULT 0,  -- frais d'envoi en centimes
+  expedition TEXT                   -- JSON : code postal, ville, point relais, poids
 );
 CREATE INDEX IF NOT EXISTS orders_created ON orders(created_at);
 CREATE INDEX IF NOT EXISTS orders_ip ON orders(ip, created_at);
