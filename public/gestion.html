@@ -150,6 +150,19 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    <textarea id="rInfos" rows="2" maxlength="400"></textarea>
    <div class="row" style="align-items:center;margin-top:8px"><button type="button" class="btn dark" id="rSave">Enregistrer</button><span class="muted" id="rMsg"></span></div>
   </div>
+  <div class="card">
+   <h2>RIB pour les virements</h2>
+   <p class="muted" style="margin-top:-4px">Privé : visible ici seulement. Sert au bouton « Envoyer le RIB » des commandes non payées. IBAN vérifié automatiquement.</p>
+   <div class="row" style="flex-wrap:wrap;gap:8px">
+    <input id="ribT" placeholder="Titulaire du compte" maxlength="80" autocomplete="off" style="flex:1 1 220px">
+    <input id="ribB" placeholder="Banque (facultatif)" maxlength="60" autocomplete="off" style="flex:1 1 160px">
+   </div>
+   <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+    <input id="ribI" placeholder="IBAN (FR76 …)" maxlength="42" autocomplete="off" spellcheck="false" style="flex:2 1 280px;font-variant-numeric:tabular-nums">
+    <input id="ribC" placeholder="BIC (facultatif)" maxlength="11" autocomplete="off" spellcheck="false" style="flex:1 1 120px">
+   </div>
+   <div class="row" style="align-items:center;margin-top:8px"><button type="button" class="btn dark" id="ribSave">Enregistrer</button><span class="muted" id="ribMsg"></span></div>
+  </div>
   <div class="card"><h2>À préparer, tout regroupé</h2><p class="muted" style="margin-top:-4px">Total des produits pour toutes les commandes « à préparer ».</p><div class="prep" id="prep"></div></div>
   <div class="card">
    <h2>Commandes</h2>
@@ -307,7 +320,7 @@ function demoApi(path,opt){
   if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
   return {products:demoData.products,categories:demoData.cats}}
  if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
- if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{}}}
+ if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.rib){const iban=String(b.rib.iban).replace(/\s+/g,"").toUpperCase();demoData.rib={...b.rib,iban,bic:String(b.rib.bic||"").toUpperCase()};return {ok:true,rib:demoData.rib}}if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{},rib:demoData.rib||null}}
  if(path.startsWith("/api/admin/newsletter")){demoData.nl=demoData.nl||{inscrits:[{email:"claire.m@exemple.fr",created_at:"2026-11-28 18:12:00",source:"commande"},{email:"julien.r@exemple.fr",created_at:"2026-11-20 09:40:00",source:"site"}],envois:[{id:1,created_at:"2026-12-03 10:00:00",sujet:"toto balke avblala",envoyes:1}],envoi:false};
   if(opt.method==="DELETE"){const q=new URLSearchParams(path.split("?")[1]);if(q.get("id"))demoData.nl.envois=demoData.nl.envois.filter(x=>String(x.id)!==q.get("id"));else demoData.nl.inscrits=demoData.nl.inscrits.filter(x=>x.email!==q.get("email"))}return demoData.nl}
  if(path.startsWith("/api/admin/livraison")){demoData.lv=demoData.lv||{actif:true,minimum:3000,gratuit:7000,emballage:300,coutCarton:50,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],cout:[{max:1000,p:599},{max:2000,p:799},{max:5000,p:1599},{max:10000,p:1599},{max:25000,p:2599}]};
@@ -356,7 +369,16 @@ const smsLien=o=>{const d=o.tel.replace(/[^+0-9]/g,""),t=d.length===10&&d[0]==="
 const telIntl=o=>{const d=o.tel.replace(/[^+0-9]/g,"");return d.length===10&&d[0]==="0"?"+33"+d.slice(1):d};
 const surMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const mailLien=o=>"mailto:"+o.email+"?subject="+encodeURIComponent("Votre commande "+o.numero+" est prête")+"&body="+encodeURIComponent(pret(o));
-async function loadRetrait(){RINFOS=((await api("/api/admin/settings")).textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS}
+async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
+ RIB=st.rib||null;$("#ribT").value=RIB?.titulaire||"";$("#ribB").value=RIB?.banque||"";$("#ribI").value=RIB?ibanJoli(RIB.iban):"";$("#ribC").value=RIB?.bic||"";drawOrders()}
+// --- RIB : message de virement prêt à envoyer (montant + référence = n° de commande, pour retrouver le paiement) ---
+let RIB=null;
+const ibanJoli=i=>String(i||"").replace(/(.{4})/g,"$1 ").trim();
+const ribMsg=o=>`Bonjour ${o.nom}, pour régler votre commande Two Bees Free ${o.numero} (${eur(o.total)}) par virement :\nTitulaire : ${RIB.titulaire}\nIBAN : ${ibanJoli(RIB.iban)}`+(RIB.bic?`\nBIC : ${RIB.bic}`:"")+(RIB.banque?`\nBanque : ${RIB.banque}`:"")+`\nMontant : ${eur(o.total)}\nRéférence à indiquer : ${o.numero}\nMerci et à bientôt, Two Bees Free`;
+const smsDe=(o,txt)=>"sms:"+telIntl(o)+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(txt);
+$("#ribSave").addEventListener("click",async()=>{$("#ribMsg").textContent="";
+ try{const r=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({rib:{titulaire:$("#ribT").value,banque:$("#ribB").value,iban:$("#ribI").value,bic:$("#ribC").value}})});
+  RIB=r.rib;$("#ribI").value=ibanJoli(RIB.iban);drawOrders();$("#ribMsg").textContent="Enregistré ✓"}catch(err){$("#ribMsg").textContent=err.message}});
 $("#rSave").addEventListener("click",async()=>{$("#rMsg").textContent="";
  try{const t=(await api("/api/admin/settings")).textes||{},v=$("#rInfos").value.trim();if(v&&v!==RETRAIT_INFOS)t["retrait.infos"]=v;else delete t["retrait.infos"];
   await api("/api/admin/settings",{method:"POST",body:JSON.stringify({textes:t})});RINFOS=t["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;drawOrders();$("#rMsg").textContent="C’est en ligne ✓"}catch(err){$("#rMsg").textContent=err.message}});
@@ -390,14 +412,16 @@ function drawOrders(){
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
+   ${!off&&!o.paye&&o.paiement!=="carte"?`<span class="warn">${RIB?`<a class="btn ghost" data-sms="${esc(o.numero)}" data-rib="1" href="${esc(smsDe(o,ribMsg(o)))}">Envoyer le RIB par SMS</a>${o.email?`<a class="btn ghost" href="${esc("mailto:"+o.email+"?subject="+encodeURIComponent("Règlement de votre commande "+o.numero)+"&body="+encodeURIComponent(ribMsg(o)))}">par e-mail</a>`:""}`:`<a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a>`}</span>`:""}
    ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
+$("#orders").addEventListener("click",e=>{const g=e.target.closest("[data-goRib]");if(!g)return;e.preventDefault();$("#ribT").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#ribT").focus(),400)});
 // Sur ordinateur, un lien sms: ne mène nulle part : on copie le message et on l'affiche, prêt à envoyer depuis le téléphone
 $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-sms]");if(!a||surMobile())return;e.preventDefault();
- const o=orders.find(x=>x.numero===a.dataset.sms),msg=pret(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
+ const o=orders.find(x=>x.numero===a.dataset.sms),msg=a.dataset.rib?ribMsg(o):pret(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
  let ok=false;try{await navigator.clipboard.writeText(msg);ok=true}catch(err){}
  const d=document.createElement("div");d.className="smsBox";
- d.innerHTML=`<p><b>SMS à envoyer au ${esc(telIntl(o))}</b> ${ok?'<span class="ok">· message copié ✓</span>':""}</p><textarea readonly rows="4">${esc(msg)}</textarea>
+ d.innerHTML=`<p><b>SMS à envoyer au ${esc(telIntl(o))}</b> ${ok?'<span class="ok">· message copié ✓</span>':""}</p><textarea readonly rows="${a.dataset.rib?8:4}">${esc(msg)}</textarea>
   <p class="muted">L'ordinateur ne peut pas envoyer de SMS : colle ce message depuis ton téléphone (ou ouvre cette page sur ton iPhone, le bouton ouvrira directement Messages).</p>
   <span class="warn"><button type="button" class="btn ghost" data-cp>Copier</button><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
  box.append(d);d.querySelector("textarea").select();
