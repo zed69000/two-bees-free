@@ -400,13 +400,13 @@ function message(o){const reste=o.paye?null:`Montant à régler : ${eur(o.total)
  return m}
 // E-mail mis en page (tableaux + styles en ligne : c'est ce que les messageries affichent correctement)
 const SITE=location.origin.startsWith("http")?location.origin:"https://two-bees-free.pages.dev";
-function mailHtml(m){const h=esc,P=t=>`<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b2f24">${h(t)}</p>`;
+function mailHtml(m,logo=SITE+"/mail-logo.png"){const h=esc,P=t=>`<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b2f24">${h(t)}</p>`;
  const bloc=m.bloc?`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px"><tr><td style="padding:14px 18px">
   <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a0691b;font-weight:bold;margin-bottom:8px">${h(m.bloc.titre)}</div>
   <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;color:#2b2119">${m.bloc.lignes.map(([k,v])=>`<tr>${k?`<td style="padding:3px 16px 3px 0;color:#8a7560;white-space:nowrap">${h(k)}</td>`:""}<td style="padding:3px 0;font-weight:bold;${k==="IBAN"?"font-family:Consolas,Menlo,monospace;letter-spacing:.03em;":""}">${h(v)}</td></tr>`).join("")}</table></td></tr></table>`:"";
  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdf8ef;font-family:Segoe UI,Helvetica,Arial,sans-serif"><tr><td align="center" style="padding:20px 10px">
  <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:16px;border:1px solid #efe3cf">
-  <tr><td align="center" style="padding:22px 24px 10px;border-bottom:3px solid #f2b134"><img src="${SITE}/mail-logo.png" width="72" height="83" alt="Two Bees Free" style="display:block;margin:0 auto 6px"><div style="font-size:20px;font-weight:bold;color:#2b2119">Two Bees Free</div><div style="font-size:12px;color:#8a7560">Miel &amp; douceurs de nos ruches · Ain</div></td></tr>
+  <tr><td align="center" style="padding:22px 24px 10px;border-bottom:3px solid #f2b134"><img src="${logo}" width="72" height="83" alt="Two Bees Free" style="display:block;margin:0 auto 6px"><div style="font-size:20px;font-weight:bold;color:#2b2119">Two Bees Free</div><div style="font-size:12px;color:#8a7560">Miel &amp; douceurs de nos ruches · Ain</div></td></tr>
   <tr><td style="padding:22px 26px 8px">${P(m.salut)}${m.paras.map(P).join("")}${bloc}${m.apres.map(P).join("")}
    <p style="margin:16px 0 0;font-size:15px;line-height:1.5;color:#3b2f24">À bientôt,<br><b>Two Bees Free</b> 🐝</p></td></tr>
   <tr><td align="center" style="padding:14px 24px 20px;font-size:12px;color:#a08c76"><a href="${SITE}" style="color:#a0691b">${h(SITE.replace(/^https?:\/\//,""))}</a></td></tr>
@@ -417,20 +417,36 @@ const surMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navi
 const mailLien=o=>{const m=message(o);return "mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet)+"&body="+encodeURIComponent(m.txt)};
 // « par e-mail » : on copie l'e-mail mis en page (logo, RIB encadré), puis on ouvre la messagerie avec le sujet ; il reste à coller.
 async function copieMail(m){try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([mailHtml(m)],{type:"text/html"}),"text/plain":new Blob([m.txt],{type:"text/plain"})})]);return true}catch(e){return false}}
+// « par e-mail » sur ordinateur : on crée un brouillon .eml (Outlook l'ouvre prêt à envoyer : destinataire, sujet,
+// logo intégré, RIB encadré). Sur téléphone, un .eml ne s'ouvre pas en brouillon : on copie la mise en page et on ouvre Mail.
+const b64=str=>btoa(unescape(encodeURIComponent(str))).replace(/.{76}/g,"$&\r\n");
+let LOGO64=null;
+async function logo64(){if(LOGO64)return LOGO64;const r=await fetch("mail-logo.png");const u=new Uint8Array(await r.arrayBuffer());let bin="";u.forEach(c=>bin+=String.fromCharCode(c));return LOGO64=btoa(bin).replace(/.{76}/g,"$&\r\n")}
+async function brouillon(o,m){const B="tbf-"+Date.now().toString(36),logo=await logo64().catch(()=>null);
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0">${mailHtml(m,logo?"cid:logo-tbf":undefined)}</body></html>`;
+ const eml=["To: "+o.email,"Subject: =?UTF-8?B?"+btoa(unescape(encodeURIComponent(m.sujet)))+"?=","X-Unsent: 1","MIME-Version: 1.0",
+  `Content-Type: multipart/related; boundary="${B}"; type="multipart/alternative"`,"",
+  "--"+B,`Content-Type: multipart/alternative; boundary="${B}a"`,"",
+  "--"+B+"a","Content-Type: text/plain; charset=utf-8","Content-Transfer-Encoding: base64","",b64(m.txt),
+  "--"+B+"a","Content-Type: text/html; charset=utf-8","Content-Transfer-Encoding: base64","",b64(html),"--"+B+"a--",
+  ...(logo?["--"+B,"Content-Type: image/png; name=\"logo.png\"","Content-Transfer-Encoding: base64","Content-ID: <logo-tbf>","Content-Disposition: inline; filename=\"logo.png\"","",logo]:[]),
+  "--"+B+"--",""].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([eml],{type:"message/rfc822"}));a.download=`Mail ${o.numero}.eml`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-mail]");if(!a)return;e.preventDefault();
  const o=orders.find(x=>x.numero===a.dataset.mail),m=message(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
- const ok=await copieMail(m);
+ const pc=!surMobile(),url="mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet);
+ const ok=await copieMail(m);if(pc)await brouillon(o,m);
  const d=document.createElement("div");d.className="smsBox";
- d.innerHTML=`<p><b>E-mail pour ${esc(o.email)}</b> ${ok?'<span class="ok">· mis en page et copié ✓</span>':""}</p>
-  <p class="muted">${ok?"Ta messagerie s'ouvre avec le sujet : clique dans le corps du message et fais <b>Coller</b> (Ctrl+V sur PC, appui long → Coller sur iPhone). Le logo et le cadre du RIB apparaissent.":"La copie mise en page n'a pas marché : ta messagerie s'ouvre avec le texte simple."}</p>
+ d.innerHTML=`<p><b>E-mail pour ${esc(o.email)}</b> <span class="ok">· ${pc?"brouillon téléchargé ✓":ok?"mis en page et copié ✓":""}</span></p>
+  <p class="muted">${pc?"Ouvre le fichier <b>.eml</b> qui vient d'être téléchargé (en bas du navigateur) : Outlook l'ouvre <b>prêt à envoyer</b>, avec le destinataire, le sujet, le logo et le RIB. Tu n'as plus qu'à cliquer sur Envoyer.":ok?"Mail s'ouvre avec le sujet : appui long dans le message → <b>Coller</b>. Le logo et le cadre du RIB apparaissent.":"Ta messagerie s'ouvre avec le texte simple."}</p>
   <div class="mailPrev">${mailHtml(m)}</div>
-  <span class="warn"><button type="button" class="btn ghost" data-cpm>Recopier</button><a class="btn ghost" data-open>Rouvrir la messagerie</a><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
+  <span class="warn">${pc?`<button type="button" class="btn ghost" data-eml>Retélécharger</button>`:""}<button type="button" class="btn ghost" data-cpm>${pc?"Copier (pour coller)":"Recopier"}</button><a class="btn ghost" data-open>Ouvrir la messagerie</a><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
  box.append(d);
- const url="mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet)+(ok?"":"&body="+encodeURIComponent(m.txt));
- d.querySelector("[data-open]").href=url;
+ d.querySelector("[data-open]").href=ok?url:url+"&body="+encodeURIComponent(m.txt);
+ d.querySelector("[data-eml]")?.addEventListener("click",()=>brouillon(o,m));
  d.querySelector("[data-cpm]").onclick=async()=>{d.querySelector("[data-cpm]").textContent=(await copieMail(m))?"Copié ✓":"Copie impossible"};
  d.querySelector("[data-x]").onclick=()=>d.remove();
- location.href=url});
+ if(!pc)location.href=ok?url:url+"&body="+encodeURIComponent(m.txt)});
 async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
  RIB=st.rib||null;$("#ribT").value=RIB?.titulaire||"";$("#ribB").value=RIB?.banque||"";$("#ribI").value=RIB?ibanJoli(RIB.iban):"";$("#ribC").value=RIB?.bic||"";drawOrders()}
 // --- RIB : message de virement prêt à envoyer (montant + référence = n° de commande, pour retrouver le paiement) ---
