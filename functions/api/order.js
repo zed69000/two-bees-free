@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env }) {
     if (!cfg.actif) return json({ error: "L'envoi en point relais n'est pas disponible pour le moment." }, 400);
     if (c.manque) return json({ error: `L'envoi en point relais est possible dès ${(cfg.minimum / 100).toFixed(2).replace(".", ",")} € d'achats (il manque ${(c.manque / 100).toFixed(2).replace(".", ",")} €).` }, 400);
     if (c.tropLourd) return json({ error: "Ce colis est trop lourd pour un point relais : appelez-nous, on trouvera une solution." }, 400);
-    const cp = clean(body.cp, 10), ville = clean(body.ville, 60), relais = clean(body.relais, 120);
+    const cp = clean(body.cp, 10), ville = clean(body.ville, 60), relais = clean(body.relais, 220);
     if (!/^\d{5}$/.test(cp)) return json({ error: "Indiquez votre code postal (5 chiffres)." }, 400);
     if (ville.length < 2) return json({ error: "Indiquez votre ville." }, 400);
     port = c.port;

@@ -35,6 +35,9 @@ export const LIVRAISON_DEFAUT = {
     { max: 25000, p: 2599 },
   ],
   coutCarton: 50,    // centimes : carton, papier bulle, scotch
+  // Code marque Mondial Relay (compte pro) pour la carte des points relais du panier.
+  // « BDTEST » = code de test public : la carte marche mais affiche un avertissement.
+  mrBrand: "BDTEST",
 };
 
 // Poids d'envoi estimé quand la gérante n'en a pas saisi (en grammes, emballage du produit compris).

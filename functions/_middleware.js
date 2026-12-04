@@ -4,12 +4,13 @@
 // (par exemple pour lire ce qu'un client tape dans le formulaire de commande) est bloqué par le navigateur.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://accounts.google.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
-  "font-src https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
-  "connect-src 'self' https://accounts.google.com",
-  "frame-src https://accounts.google.com",
+  // Mondial Relay : carte des points relais (widget officiel + jQuery + Leaflet) ; geo.api.gouv.fr : ville d'après le code postal
+  "script-src 'self' 'unsafe-inline' https://accounts.google.com https://widget.mondialrelay.com https://code.jquery.com https://unpkg.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://unpkg.com https://widget.mondialrelay.com",
+  "font-src https://fonts.gstatic.com https://widget.mondialrelay.com data:",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://accounts.google.com https://geo.api.gouv.fr https://widget.mondialrelay.com https://*.mondialrelay.com https://*.mondialrelay.fr",
+  "frame-src https://accounts.google.com https://widget.mondialrelay.com",
   "form-action 'self'",
   "base-uri 'self'",
   "object-src 'none'",

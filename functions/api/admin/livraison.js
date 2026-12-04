@@ -26,6 +26,7 @@ export async function onRequestPost({ request, env }) {
     delai: String(b.delai || LIVRAISON_DEFAUT.delai).slice(0, 160),
     cout,
     coutCarton: n(b.coutCarton ?? LIVRAISON_DEFAUT.coutCarton, 0, 1000),
+    mrBrand: /^[A-Za-z0-9 ]{2,10}$/.test(String(b.mrBrand || "").trim()) ? String(b.mrBrand).trim().toUpperCase() : "BDTEST",
   };
   await env.DB.prepare("INSERT INTO settings (k,v) VALUES ('livraison',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(cfg)).run();
   return json({ ok: true, livraison: cfg });

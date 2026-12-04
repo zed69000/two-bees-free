@@ -244,6 +244,9 @@ footer .admin:hover{background:#ffffff14}
 .shipcalc .bar{height:8px;border-radius:9px;background:#f3e4cc;margin:8px 0 4px;overflow:hidden}.shipcalc .bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .4s}
 .shipcalc .msg{font-weight:700;margin-top:6px}.shipcalc .msg.ko{color:var(--red)}.shipcalc .msg.ok{color:var(--pine)}
 .pay label[hidden],#relaisBox[hidden]{display:none!important}
+.btn-mr{width:100%;margin:12px 0 2px;min-height:46px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:15px;cursor:pointer}
+.mrZone{margin:10px 0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;min-height:120px}
+.mrZone .mrWait{padding:14px;color:var(--soft);font-size:14px}
 .cpRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin:4px 0 6px;line-height:1.45}
 .privacy svg{flex:none;margin-top:2px}
@@ -348,7 +351,6 @@ footer .admin:hover{background:#ffffff14}
   <b data-txt="contact.titre" data-lbl="Contact : titre">Nous joindre</b>
   <p style="margin:8px 0;color:var(--soft)" data-txt="contact.adresse" data-lbl="Contact : adresse">Sainte-Euphémie (01600), Ain · Auvergne-Rhône-Alpes</p>
   <p style="margin:4px 0"><a href="tel:+33769537685" data-txt="contact.tel1" data-lbl="Contact : 1er téléphone">07 69 53 76 85</a></p>
-  <p style="margin:4px 0"><a href="tel:+33630126535" data-txt="contact.tel2" data-lbl="Contact : 2e téléphone">06 30 12 65 35</a></p>
  </div>
  </div>
 </div></section>
@@ -391,8 +393,10 @@ footer .admin:hover{background:#ffffff14}
    <div id="relaisBox" hidden>
     <p class="where" id="relaisInfo"></p>
     <div class="cpRow"><div><label for="cp">Code postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}"></div>
-    <div><label for="ville">Ville</label><input id="ville" autocomplete="address-level2" maxlength="60"></div></div>
-    <label for="relais">Point relais préféré (facultatif)</label><input id="relais" maxlength="120" placeholder="Ex : tabac de la place, ou laissez vide : on choisit le plus proche">
+    <div><label for="ville">Ville</label><input id="ville" autocomplete="address-level2" maxlength="60" list="villes"><datalist id="villes"></datalist></div></div>
+    <button type="button" class="btn-mr" id="mrBtn">Choisir mon point relais sur la carte</button>
+    <div id="mrZone" class="mrZone" hidden></div>
+    <label for="relais">Point relais choisi</label><input id="relais" maxlength="220" placeholder="Choisissez sur la carte, ou laissez vide : on prend le plus proche">
    </div>
    <label>Paiement</label>
    <div class="pay">
@@ -553,6 +557,27 @@ function drawEnvoi(){const box=$("#shipCalc"),ids=Object.keys(cart),L=LV();
  else{h+=`<div class="r"><span>Envoi en point relais · ${kg(c.poids)}</span><b>${c.offert?"Offert":eur(c.port)}</b></div>`;
   h+=c.offert?`<p class="msg ok">Livraison offerte !</p>`:`<div class="bar"><i style="width:${Math.min(100,c.st/L.gratuit*100)}%"></i></div><p class="msg">Plus que ${eur(c.reste)} pour la livraison offerte.</p>`}
  box.innerHTML=h;$("#send").disabled=!!(c.manque||c.trop);return c.manque||c.trop?0:c.port}
+// --- ville d'après le code postal (API officielle geo.api.gouv.fr) ---
+async function villeDuCP(){const cp=$("#cp").value.trim();if(!/^\d{5}$/.test(cp))return;
+ try{const r=await fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp}&fields=nom&format=json`);const l=await r.json();
+  $("#villes").innerHTML=l.map(c=>`<option value="${esc(c.nom)}">`).join("");
+  if(l.length&&!l.some(c=>c.nom===$("#ville").value))$("#ville").value=l[0].nom}catch(e){}}
+// --- carte des points relais Mondial Relay (widget officiel, chargé seulement quand on en a besoin) ---
+const charge=src=>new Promise((ok,ko)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ko;document.head.append(t)});
+let mrPret=null;
+async function mrCarte(){const z=$("#mrZone"),cp=$("#cp").value.trim();
+ if(!/^\d{5}$/.test(cp)){$("#err").textContent="Indiquez d'abord votre code postal.";$("#cp").focus();return}
+ $("#err").textContent="";z.hidden=false;z.innerHTML='<p class="mrWait">Chargement de la carte des points relais…</p>';
+ try{
+  mrPret=mrPret||(async()=>{if(!document.querySelector("#leafletCss")){const l=document.createElement("link");l.id="leafletCss";l.rel="stylesheet";l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.append(l)}
+   if(!window.jQuery)await charge("https://code.jquery.com/jquery-3.7.1.min.js");
+   if(!window.L)await charge("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+   await charge("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js")})();
+  await Promise.race([mrPret,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),12000))]);
+  z.innerHTML='<div id="mrWidget"></div><input type="hidden" id="mrId">';
+  window.jQuery("#mrWidget").MR_ParcelShopPicker({Target:"#mrId",Brand:(LV().mrBrand||"BDTEST").padEnd(8," "),Country:"FR",PostCode:cp,ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
+   OnParcelShopSelected:d=>{$("#relais").value=`${d.Nom} — ${d.Adresse1}, ${d.CP} ${d.Ville} (n° ${d.ID})`.replace(/\s+/g," ").trim()}});
+ }catch(e){mrPret=null;z.innerHTML='<p class="mrWait">La carte ne s’affiche pas pour le moment. Écrivez le point relais souhaité ci-dessous, ou laissez vide : on prendra le plus proche de chez vous.</p>'}}
 function render(){
  for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
  const ids=Object.keys(cart);
@@ -624,6 +649,8 @@ function boot(){
  if(L&&L.actif){$("#shipStamp").hidden=false;$("#shipStampT").textContent=`Livraison offerte en point relais dès ${eur(L.gratuit).replace(",00","")}`;
   $("#shipStampS").textContent=`Envoi partout en France dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`;
   $("#relaisInfo").innerHTML=`<b>Envoi en point relais :</b> dès ${esc(eur(L.minimum))} d'achats, frais selon le poids, offert dès ${esc(eur(L.gratuit))}. ${esc(L.delai||"")}`}
+ $("#cp").addEventListener("input",()=>{if(/^\d{5}$/.test($("#cp").value.trim())){villeDuCP();if(!$("#mrZone").hidden)mrCarte()}});
+ $("#mrBtn").addEventListener("click",mrCarte);
  const info=()=>{const r=$("#rInfo"),rel=enRelais();r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`;
   $("#relaisBox").hidden=!rel;$("#lRetrait").hidden=rel;$("#lVir").hidden=!rel;
   const cur=document.querySelector('input[name=pay]:checked');if(cur&&cur.closest("label").hidden||!cur){const pick=rel?(CAT.carte?"carte":"virement"):(CAT.carte?"carte":"retrait");document.querySelector(`input[value=${pick}]`).checked=true}
