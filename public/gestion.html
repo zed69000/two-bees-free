@@ -75,6 +75,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .delAll[hidden]{display:none}.delAll{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbeeee}
 .delAll .btn{min-height:38px;padding:0 12px;font-size:14px;color:#b3261e;border-color:#e8b9b5}
 .pill.del{border:1px solid #e8b9b5;background:#fff;color:#b3261e;cursor:pointer}
+.mailPrev{margin:8px 0;border-radius:14px;overflow:hidden;max-height:420px;overflow-y:auto}
 .order .warn select{min-height:38px;width:auto;padding:0 8px;font-size:14px}
 .order .warn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.order .warn .btn{min-height:38px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
@@ -374,29 +375,67 @@ let RINFOS="";
 //   prête → colis envoyé ce jour (point relais) ou commande à récupérer ; annulée → excuses + motif choisi
 const MOTIF={};
 const jour=()=>new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-function message(o){const fin="\nÀ bientôt, Two Bees Free",reste=o.paye?"":`\nMontant à régler : ${eur(o.total)}.`;
+// Chaque message = salutation + paragraphes + (bloc encadré : RIB, colis…) + signature.
+// On en tire un texte propre (SMS, aperçu) et un e-mail mis en page (logo, RIB à part).
+function message(o){const reste=o.paye?null:`Montant à régler : ${eur(o.total)}.`;let m=null;
  if(o.statut==="a_preparer"){
-  if(!o.paye&&o.paiement!=="carte")return RIB?{t:"Envoyer le RIB",sujet:"Règlement de votre commande "+o.numero,txt:ribMsg(o)}:{rib:true};
-  if(o.paye)return{t:"Paiement reçu",sujet:"Paiement reçu · commande "+o.numero,txt:`Bonjour ${o.nom}, nous avons bien reçu votre paiement de ${eur(o.total)} pour la commande ${o.numero}. Nous la préparons avec soin et vous prévenons dès qu'elle part.`+fin}
-  return null}
- if(o.statut==="prete"){
-  if(o.expedition)return{t:"Prévenir de l'envoi",sujet:"Votre colis "+o.numero+" est parti",txt:`Bonjour ${o.nom}, votre colis Two Bees Free ${o.numero} a été envoyé ce ${jour()} vers votre point relais Mondial Relay`+(o.expedition.relais?` (${o.expedition.relais.replace(/\s*\(n°.*\)$/,"")})`:"")+`. Mondial Relay vous préviendra dès son arrivée.`+reste+fin};
-  return{t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",txt:`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête ! On vous contacte pour convenir ensemble `+(/^retrait/i.test(o.mode)?"du retrait.":"de la livraison.")+reste+fin}}
- if(o.statut==="annulee"){const m=MOTIF[o.numero]||(o.paye?"stock":"paiement");
-  return{t:"Prévenir de l'annulation",motif:m,sujet:"Annulation de votre commande "+o.numero,txt:`Bonjour ${o.nom}, nous sommes désolés : votre commande Two Bees Free ${o.numero} a été annulée `+
-   (m==="stock"?"car un ou plusieurs produits sont en rupture de stock.":"faute de paiement reçu.")+(o.paye?` Votre paiement de ${eur(o.total)} vous sera remboursé.`:"")+
-   (m==="stock"?" N'hésitez pas à repasser commande dès leur retour.":" Si c'est une erreur, répondez-nous, on arrange ça.")+fin}}
- return null}
+  if(!o.paye&&o.paiement!=="carte"){if(!RIB)return{rib:true};
+   m={t:"Envoyer le RIB",sujet:"Règlement de votre commande "+o.numero,
+    paras:[`Merci pour votre commande ${o.numero} !`,`Pour que nous puissions la préparer${o.expedition?" et vous l'envoyer":""}, il vous suffit de faire un virement de ${eur(o.total)} avec les coordonnées ci-dessous.`],
+    bloc:{titre:"Coordonnées bancaires",lignes:[["Titulaire",RIB.titulaire],["IBAN",ibanJoli(RIB.iban)],...(RIB.bic?[["BIC",RIB.bic]]:[]),...(RIB.banque?[["Banque",RIB.banque]]:[]),["Montant",eur(o.total)],["Référence",o.numero]]},
+    apres:["Pensez à indiquer la référence : elle nous permet de retrouver votre virement."]}}
+  else if(o.paye)m={t:"Paiement reçu",sujet:"Paiement reçu · commande "+o.numero,paras:[`Nous avons bien reçu votre paiement de ${eur(o.total)} pour la commande ${o.numero}.`,"Nous la préparons avec soin et vous prévenons dès qu'elle part."]}}
+ else if(o.statut==="prete"){
+  if(o.expedition)m={t:"Prévenir de l'envoi",sujet:"Votre colis "+o.numero+" est parti",paras:[`Bonne nouvelle : votre colis ${o.numero} a été envoyé ce ${jour()}.`,"Mondial Relay vous préviendra dès son arrivée en point relais."],
+   bloc:o.expedition.relais?{titre:"Votre point relais",lignes:[["",o.expedition.relais.replace(/\s*\(n°.*\)$/,"")]]}:null,apres:reste?[reste]:[]};
+  else m={t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",paras:[`Votre commande ${o.numero} est prête !`,`On vous contacte pour convenir ensemble ${/^retrait/i.test(o.mode)?"du retrait":"de la livraison"}.`],apres:reste?[reste]:[]}}
+ else if(o.statut==="annulee"){const mo=MOTIF[o.numero]||(o.paye?"stock":"paiement");
+  m={t:"Prévenir de l'annulation",motif:mo,sujet:"Annulation de votre commande "+o.numero,
+   paras:[`Nous sommes désolés : votre commande ${o.numero} a été annulée ${mo==="stock"?"car un ou plusieurs produits sont en rupture de stock":"faute de paiement reçu"}.`,
+    ...(o.paye?[`Votre paiement de ${eur(o.total)} vous sera remboursé.`]:[]),mo==="stock"?"N'hésitez pas à repasser commande dès leur retour.":"Si c'est une erreur, répondez-nous, on arrange ça."]}}
+ if(!m)return null;
+ m.salut=`Bonjour ${o.nom},`;m.apres=m.apres||[];
+ const bloc=m.bloc?["— "+m.bloc.titre+" —",...m.bloc.lignes.map(([k,v])=>k?`${k} : ${v}`:v)].join("\n"):"";
+ m.txt=[m.salut,m.paras.join("\n"),bloc,m.apres.join("\n"),"À bientôt,\nTwo Bees Free 🐝".replace(" 🐝","")].filter(Boolean).join("\n\n");
+ return m}
+// E-mail mis en page (tableaux + styles en ligne : c'est ce que les messageries affichent correctement)
+const SITE=location.origin.startsWith("http")?location.origin:"https://two-bees-free.pages.dev";
+function mailHtml(m){const h=esc,P=t=>`<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b2f24">${h(t)}</p>`;
+ const bloc=m.bloc?`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px"><tr><td style="padding:14px 18px">
+  <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a0691b;font-weight:bold;margin-bottom:8px">${h(m.bloc.titre)}</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;color:#2b2119">${m.bloc.lignes.map(([k,v])=>`<tr>${k?`<td style="padding:3px 16px 3px 0;color:#8a7560;white-space:nowrap">${h(k)}</td>`:""}<td style="padding:3px 0;font-weight:bold;${k==="IBAN"?"font-family:Consolas,Menlo,monospace;letter-spacing:.03em;":""}">${h(v)}</td></tr>`).join("")}</table></td></tr></table>`:"";
+ return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdf8ef;font-family:Segoe UI,Helvetica,Arial,sans-serif"><tr><td align="center" style="padding:20px 10px">
+ <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:16px;border:1px solid #efe3cf">
+  <tr><td align="center" style="padding:22px 24px 10px;border-bottom:3px solid #f2b134"><img src="${SITE}/mail-logo.png" width="72" height="83" alt="Two Bees Free" style="display:block;margin:0 auto 6px"><div style="font-size:20px;font-weight:bold;color:#2b2119">Two Bees Free</div><div style="font-size:12px;color:#8a7560">Miel &amp; douceurs de nos ruches · Ain</div></td></tr>
+  <tr><td style="padding:22px 26px 8px">${P(m.salut)}${m.paras.map(P).join("")}${bloc}${m.apres.map(P).join("")}
+   <p style="margin:16px 0 0;font-size:15px;line-height:1.5;color:#3b2f24">À bientôt,<br><b>Two Bees Free</b> 🐝</p></td></tr>
+  <tr><td align="center" style="padding:14px 24px 20px;font-size:12px;color:#a08c76"><a href="${SITE}" style="color:#a0691b">${h(SITE.replace(/^https?:\/\//,""))}</a></td></tr>
+ </table></td></tr></table>`}
 const smsLien=o=>smsDe(o,message(o).txt);
 const telIntl=o=>{const d=o.tel.replace(/[^+0-9]/g,"");return d.length===10&&d[0]==="0"?"+33"+d.slice(1):d};
 const surMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const mailLien=o=>{const m=message(o);return "mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet)+"&body="+encodeURIComponent(m.txt)};
+// « par e-mail » : on copie l'e-mail mis en page (logo, RIB encadré), puis on ouvre la messagerie avec le sujet ; il reste à coller.
+async function copieMail(m){try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([mailHtml(m)],{type:"text/html"}),"text/plain":new Blob([m.txt],{type:"text/plain"})})]);return true}catch(e){return false}}
+$("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-mail]");if(!a)return;e.preventDefault();
+ const o=orders.find(x=>x.numero===a.dataset.mail),m=message(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
+ const ok=await copieMail(m);
+ const d=document.createElement("div");d.className="smsBox";
+ d.innerHTML=`<p><b>E-mail pour ${esc(o.email)}</b> ${ok?'<span class="ok">· mis en page et copié ✓</span>':""}</p>
+  <p class="muted">${ok?"Ta messagerie s'ouvre avec le sujet : clique dans le corps du message et fais <b>Coller</b> (Ctrl+V sur PC, appui long → Coller sur iPhone). Le logo et le cadre du RIB apparaissent.":"La copie mise en page n'a pas marché : ta messagerie s'ouvre avec le texte simple."}</p>
+  <div class="mailPrev">${mailHtml(m)}</div>
+  <span class="warn"><button type="button" class="btn ghost" data-cpm>Recopier</button><a class="btn ghost" data-open>Rouvrir la messagerie</a><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
+ box.append(d);
+ const url="mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet)+(ok?"":"&body="+encodeURIComponent(m.txt));
+ d.querySelector("[data-open]").href=url;
+ d.querySelector("[data-cpm]").onclick=async()=>{d.querySelector("[data-cpm]").textContent=(await copieMail(m))?"Copié ✓":"Copie impossible"};
+ d.querySelector("[data-x]").onclick=()=>d.remove();
+ location.href=url});
 async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
  RIB=st.rib||null;$("#ribT").value=RIB?.titulaire||"";$("#ribB").value=RIB?.banque||"";$("#ribI").value=RIB?ibanJoli(RIB.iban):"";$("#ribC").value=RIB?.bic||"";drawOrders()}
 // --- RIB : message de virement prêt à envoyer (montant + référence = n° de commande, pour retrouver le paiement) ---
 let RIB=null;
 const ibanJoli=i=>String(i||"").replace(/(.{4})/g,"$1 ").trim();
-const ribMsg=o=>`Bonjour ${o.nom}, merci pour votre commande Two Bees Free ${o.numero} ! Nous attendons votre virement de ${eur(o.total)} pour la préparer`+(o.expedition?" et l'envoyer":"")+` :\nTitulaire : ${RIB.titulaire}\nIBAN : ${ibanJoli(RIB.iban)}`+(RIB.bic?`\nBIC : ${RIB.bic}`:"")+(RIB.banque?`\nBanque : ${RIB.banque}`:"")+`\nMontant : ${eur(o.total)}\nRéférence à indiquer : ${o.numero}\nMerci et à bientôt, Two Bees Free`;
 const smsDe=(o,txt)=>"sms:"+telIntl(o)+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(txt);
 $("#ribSave").addEventListener("click",async()=>{$("#ribMsg").textContent="";
  try{const r=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({rib:{titulaire:$("#ribT").value,banque:$("#ribB").value,iban:$("#ribI").value,bic:$("#ribC").value}})});
@@ -437,7 +476,7 @@ function drawOrders(){
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span> <button type="button" class="pill del" data-delo="${esc(o.numero)}">Supprimer</button>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
-   ${(m=>!m?"":m.rib?`<span class="warn"><a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a></span>`:`<span class="warn">${m.motif?`<select data-motif="${esc(o.numero)}" aria-label="Motif"><option value="paiement" ${m.motif==="paiement"?"selected":""}>Faute de paiement</option><option value="stock" ${m.motif==="stock"?"selected":""}>Rupture de stock</option></select>`:""}<a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">${esc(m.t)} par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`)(message(o))}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
+   ${(m=>!m?"":m.rib?`<span class="warn"><a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a></span>`:`<span class="warn">${m.motif?`<select data-motif="${esc(o.numero)}" aria-label="Motif"><option value="paiement" ${m.motif==="paiement"?"selected":""}>Faute de paiement</option><option value="stock" ${m.motif==="stock"?"selected":""}>Rupture de stock</option></select>`:""}<a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">${esc(m.t)} par SMS</a>${o.email?`<a class="btn ghost" data-mail="${esc(o.numero)}" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`)(message(o))}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
 $("#orders").addEventListener("click",e=>{const g=e.target.closest("[data-goRib]");if(!g)return;e.preventDefault();$("#ribT").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#ribT").focus(),400)});
 // Sur ordinateur, un lien sms: ne mène nulle part : on copie le message et on l'affiche, prêt à envoyer depuis le téléphone
