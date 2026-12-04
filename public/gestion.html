@@ -381,7 +381,7 @@ function message(o){const fin="\nÀ bientôt, Two Bees Free",reste=o.paye?"":`\n
   return null}
  if(o.statut==="prete"){
   if(o.expedition)return{t:"Prévenir de l'envoi",sujet:"Votre colis "+o.numero+" est parti",txt:`Bonjour ${o.nom}, votre colis Two Bees Free ${o.numero} a été envoyé ce ${jour()} vers votre point relais Mondial Relay`+(o.expedition.relais?` (${o.expedition.relais.replace(/\s*\(n°.*\)$/,"")})`:"")+`. Mondial Relay vous préviendra dès son arrivée.`+reste+fin};
-  return{t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",txt:`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:" On vous contacte pour convenir de la livraison.")+reste+fin}}
+  return{t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",txt:`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête ! On vous contacte pour convenir ensemble `+(/^retrait/i.test(o.mode)?"du retrait.":"de la livraison.")+reste+fin}}
  if(o.statut==="annulee"){const m=MOTIF[o.numero]||(o.paye?"stock":"paiement");
   return{t:"Prévenir de l'annulation",motif:m,sujet:"Annulation de votre commande "+o.numero,txt:`Bonjour ${o.nom}, nous sommes désolés : votre commande Two Bees Free ${o.numero} a été annulée `+
    (m==="stock"?"car un ou plusieurs produits sont en rupture de stock.":"faute de paiement reçu.")+(o.paye?` Votre paiement de ${eur(o.total)} vous sera remboursé.`:"")+
