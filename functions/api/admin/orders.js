@@ -37,3 +37,23 @@ export async function onRequestPatch({ request, env }) {
     await env.DB.prepare("UPDATE orders SET paye=? WHERE numero=?").bind(b.paye, b.numero).run();
   return json({ ok: true });
 }
+
+// DELETE ?numero=…  : supprimer une commande annulée
+// DELETE ?annulees=1 : supprimer toutes les commandes annulées
+// Seulement les commandes annulées/abandonnées et non payées (une commande payée doit d'abord être remboursée).
+// Le stock a déjà été rendu au moment de l'annulation : rien à recalculer.
+export async function onRequestDelete({ request, env }) {
+  if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
+  const u = new URL(request.url), off = OFF.map(() => "?").join(",");
+  if (u.searchParams.get("annulees") === "1") {
+    const r = await env.DB.prepare(`DELETE FROM orders WHERE statut IN (${off}) AND paye=0`).bind(...OFF).run();
+    return json({ ok: true, supprimees: r.meta?.changes ?? 0 });
+  }
+  const numero = String(u.searchParams.get("numero") || "");
+  const o = await env.DB.prepare("SELECT statut, paye FROM orders WHERE numero=?").bind(numero).first();
+  if (!o) return json({ error: "Commande introuvable." }, 404);
+  if (!OFF.includes(o.statut)) return json({ error: "Seules les commandes annulées peuvent être supprimées." }, 400);
+  if (o.paye) return json({ error: "Cette commande est payée : rembourse-la puis passe-la en « Non payée » avant de la supprimer." }, 400);
+  await env.DB.prepare("DELETE FROM orders WHERE numero=?").bind(numero).run();
+  return json({ ok: true, supprimees: 1 });
+}
