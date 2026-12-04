@@ -72,6 +72,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
 .smsBox{grid-column:1/-1;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff7e6;border:1px solid #f0dcb0}.smsBox p{margin:0 0 6px}.smsBox .ok{color:#2e7d32}.smsBox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #e5d6b8;resize:vertical}
+.order .warn select{min-height:38px;width:auto;padding:0 8px;font-size:14px}
 .order .warn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.order .warn .btn{min-height:38px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
@@ -364,17 +365,34 @@ $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();$("#lvErr").
   grille:rows.map(r=>({max:r.max,p:r.p})),cout:rows.map(r=>({max:r.max,p:r.c}))})});$("#lvErr").textContent="Enregistré ✓";loadLivraison()}catch(err){$("#lvErr").textContent=err.message}});
 // --- prévenir le client que sa commande est prête (ouvre l’appli SMS ou e-mail du téléphone, message prêt à envoyer) ---
 let RINFOS="";
-const pret=o=>`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:o.expedition?" Votre colis part vers votre point relais Mondial Relay, vous serez prévenu(e) de son arrivée.":" On vous contacte pour convenir de la livraison.")+(o.paye?"":` Montant à régler : ${eur(o.total)}.`)+" À bientôt, Two Bees Free";
-const smsLien=o=>{const d=o.tel.replace(/[^+0-9]/g,""),t=d.length===10&&d[0]==="0"?"+33"+d.slice(1):d;return "sms:"+t+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(pret(o))};
+// Messages au client selon le statut de la commande :
+//   à préparer + non payée → RIB (on attend le virement) ; à préparer + payée → paiement reçu
+//   prête → colis envoyé ce jour (point relais) ou commande à récupérer ; annulée → excuses + motif choisi
+const MOTIF={};
+const jour=()=>new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+function message(o){const fin="\nÀ bientôt, Two Bees Free",reste=o.paye?"":`\nMontant à régler : ${eur(o.total)}.`;
+ if(o.statut==="a_preparer"){
+  if(!o.paye&&o.paiement!=="carte")return RIB?{t:"Envoyer le RIB",sujet:"Règlement de votre commande "+o.numero,txt:ribMsg(o)}:{rib:true};
+  if(o.paye)return{t:"Paiement reçu",sujet:"Paiement reçu · commande "+o.numero,txt:`Bonjour ${o.nom}, nous avons bien reçu votre paiement de ${eur(o.total)} pour la commande ${o.numero}. Nous la préparons avec soin et vous prévenons dès qu'elle part.`+fin}
+  return null}
+ if(o.statut==="prete"){
+  if(o.expedition)return{t:"Prévenir de l'envoi",sujet:"Votre colis "+o.numero+" est parti",txt:`Bonjour ${o.nom}, votre colis Two Bees Free ${o.numero} a été envoyé ce ${jour()} vers votre point relais Mondial Relay`+(o.expedition.relais?` (${o.expedition.relais.replace(/\s*\(n°.*\)$/,"")})`:"")+`. Mondial Relay vous préviendra dès son arrivée.`+reste+fin};
+  return{t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",txt:`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:" On vous contacte pour convenir de la livraison.")+reste+fin}}
+ if(o.statut==="annulee"){const m=MOTIF[o.numero]||(o.paye?"stock":"paiement");
+  return{t:"Prévenir de l'annulation",motif:m,sujet:"Annulation de votre commande "+o.numero,txt:`Bonjour ${o.nom}, nous sommes désolés : votre commande Two Bees Free ${o.numero} a été annulée `+
+   (m==="stock"?"car un ou plusieurs produits sont en rupture de stock.":"faute de paiement reçu.")+(o.paye?` Votre paiement de ${eur(o.total)} vous sera remboursé.`:"")+
+   (m==="stock"?" N'hésitez pas à repasser commande dès leur retour.":" Si c'est une erreur, répondez-nous, on arrange ça.")+fin}}
+ return null}
+const smsLien=o=>smsDe(o,message(o).txt);
 const telIntl=o=>{const d=o.tel.replace(/[^+0-9]/g,"");return d.length===10&&d[0]==="0"?"+33"+d.slice(1):d};
 const surMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
-const mailLien=o=>"mailto:"+o.email+"?subject="+encodeURIComponent("Votre commande "+o.numero+" est prête")+"&body="+encodeURIComponent(pret(o));
+const mailLien=o=>{const m=message(o);return "mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet)+"&body="+encodeURIComponent(m.txt)};
 async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
  RIB=st.rib||null;$("#ribT").value=RIB?.titulaire||"";$("#ribB").value=RIB?.banque||"";$("#ribI").value=RIB?ibanJoli(RIB.iban):"";$("#ribC").value=RIB?.bic||"";drawOrders()}
 // --- RIB : message de virement prêt à envoyer (montant + référence = n° de commande, pour retrouver le paiement) ---
 let RIB=null;
 const ibanJoli=i=>String(i||"").replace(/(.{4})/g,"$1 ").trim();
-const ribMsg=o=>`Bonjour ${o.nom}, pour régler votre commande Two Bees Free ${o.numero} (${eur(o.total)}) par virement :\nTitulaire : ${RIB.titulaire}\nIBAN : ${ibanJoli(RIB.iban)}`+(RIB.bic?`\nBIC : ${RIB.bic}`:"")+(RIB.banque?`\nBanque : ${RIB.banque}`:"")+`\nMontant : ${eur(o.total)}\nRéférence à indiquer : ${o.numero}\nMerci et à bientôt, Two Bees Free`;
+const ribMsg=o=>`Bonjour ${o.nom}, merci pour votre commande Two Bees Free ${o.numero} ! Nous attendons votre virement de ${eur(o.total)} pour la préparer`+(o.expedition?" et l'envoyer":"")+` :\nTitulaire : ${RIB.titulaire}\nIBAN : ${ibanJoli(RIB.iban)}`+(RIB.bic?`\nBIC : ${RIB.bic}`:"")+(RIB.banque?`\nBanque : ${RIB.banque}`:"")+`\nMontant : ${eur(o.total)}\nRéférence à indiquer : ${o.numero}\nMerci et à bientôt, Two Bees Free`;
 const smsDe=(o,txt)=>"sms:"+telIntl(o)+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(txt);
 $("#ribSave").addEventListener("click",async()=>{$("#ribMsg").textContent="";
  try{const r=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({rib:{titulaire:$("#ribT").value,banque:$("#ribB").value,iban:$("#ribI").value,bic:$("#ribC").value}})});
@@ -412,16 +430,15 @@ function drawOrders(){
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
-   ${!off&&!o.paye&&o.paiement!=="carte"?`<span class="warn">${RIB?`<a class="btn ghost" data-sms="${esc(o.numero)}" data-rib="1" href="${esc(smsDe(o,ribMsg(o)))}">Envoyer le RIB par SMS</a>${o.email?`<a class="btn ghost" href="${esc("mailto:"+o.email+"?subject="+encodeURIComponent("Règlement de votre commande "+o.numero)+"&body="+encodeURIComponent(ribMsg(o)))}">par e-mail</a>`:""}`:`<a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a>`}</span>`:""}
-   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
+   ${(m=>!m?"":m.rib?`<span class="warn"><a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a></span>`:`<span class="warn">${m.motif?`<select data-motif="${esc(o.numero)}" aria-label="Motif"><option value="paiement" ${m.motif==="paiement"?"selected":""}>Faute de paiement</option><option value="stock" ${m.motif==="stock"?"selected":""}>Rupture de stock</option></select>`:""}<a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">${esc(m.t)} par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`)(message(o))}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
 $("#orders").addEventListener("click",e=>{const g=e.target.closest("[data-goRib]");if(!g)return;e.preventDefault();$("#ribT").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#ribT").focus(),400)});
 // Sur ordinateur, un lien sms: ne mène nulle part : on copie le message et on l'affiche, prêt à envoyer depuis le téléphone
 $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-sms]");if(!a||surMobile())return;e.preventDefault();
- const o=orders.find(x=>x.numero===a.dataset.sms),msg=a.dataset.rib?ribMsg(o):pret(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
+ const o=orders.find(x=>x.numero===a.dataset.sms),msg=message(o).txt,box=a.closest(".order");box.querySelector(".smsBox")?.remove();
  let ok=false;try{await navigator.clipboard.writeText(msg);ok=true}catch(err){}
  const d=document.createElement("div");d.className="smsBox";
- d.innerHTML=`<p><b>SMS à envoyer au ${esc(telIntl(o))}</b> ${ok?'<span class="ok">· message copié ✓</span>':""}</p><textarea readonly rows="${a.dataset.rib?8:4}">${esc(msg)}</textarea>
+ d.innerHTML=`<p><b>SMS à envoyer au ${esc(telIntl(o))}</b> ${ok?'<span class="ok">· message copié ✓</span>':""}</p><textarea readonly rows="${msg.split("\n").length+2}">${esc(msg)}</textarea>
   <p class="muted">L'ordinateur ne peut pas envoyer de SMS : colle ce message depuis ton téléphone (ou ouvre cette page sur ton iPhone, le bouton ouvrira directement Messages).</p>
   <span class="warn"><button type="button" class="btn ghost" data-cp>Copier</button><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
  box.append(d);d.querySelector("textarea").select();
@@ -429,7 +446,8 @@ $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-
  d.querySelector("[data-x]").onclick=()=>d.remove()});
 $("#fStatut").addEventListener("change",drawOrders);
 {const go=()=>{$("#fStatut").value="aencaisser";drawOrders();$("#orders").scrollIntoView({behavior:"smooth"})};$("#kDueBox").addEventListener("click",go);$("#kDueBox").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}$("#fQ").addEventListener("input",drawOrders);
-$("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;
+$("#orders").addEventListener("change",async e=>{const mo=e.target.closest("[data-motif]");if(mo){MOTIF[mo.dataset.motif]=mo.value;drawOrders();return}
+ const s=e.target.closest("[data-st]");if(!s)return;
  try{await api("/api/admin/orders",{method:"PATCH",body:JSON.stringify({numero:s.dataset.st,statut:s.value})});await loadOrders()}catch(err){alertBox(err.message)}});
 $("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-pay]");if(!b)return;const o=orders.find(x=>x.numero===b.dataset.pay);
  try{await api("/api/admin/orders",{method:"PATCH",body:JSON.stringify({numero:o.numero,paye:o.paye?0:1})});await loadOrders()}catch(err){alertBox(err.message)}});
