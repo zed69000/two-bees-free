@@ -136,6 +136,8 @@ Gérante ── onglet Newsletter : sujet + message ─► Brevo ─► e-mails 
 
 Activer l'envoi : créer un compte Brevo, valider l'adresse d'expédition, puis ajouter les secrets GitHub `BREVO_API_KEY` et `NEWSLETTER_FROM`, et relancer le déploiement.
 
+Les mêmes secrets activent aussi l'**envoi direct des e-mails clients** depuis la page Commandes (`/api/admin/mail`) : RIB, paiement reçu, colis envoyé, annulation partent de l'adresse pro, sans ouvrir Outlook. Pourquoi : l'expéditeur est toujours le bon, et le destinataire est lu dans la commande (la gestion ne peut écrire qu'à ses clients).
+
 ## Animations des fêtes (`public/fetes-fx.js`)
 Une idée par fête, toujours interactive : Père Noël et son traîneau tiré par deux abeilles avec neige et congère (Noël), cœurs au toucher et abeille au ballon (Saint-Valentin), chasse aux 3 œufs (Pâques), fleurs qui poussent (fête des mères, saison), avion-banderole (fête des pères), gouttes de miel (récolte).
 Pourquoi : un site de petit producteur qui « vit » avec le calendrier donne envie de revenir, et chaque fête a son coffret à mettre en avant.

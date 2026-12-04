@@ -320,6 +320,7 @@ async function api(path,opt={}){
 }
 function demoApi(path,opt){
  const b=opt.body&&typeof opt.body==="string"?JSON.parse(opt.body):{};
+ if(path==="/api/admin/mail")return {actif:false};
  if(path.startsWith("/api/admin/orders")){if(opt.method==="DELETE"){const q=new URLSearchParams(path.split("?")[1]),OFFD=["annulee","abandonnee","erreur_paiement"];demoData.orders=demoData.orders.filter(o=>!(OFFD.includes(o.statut)&&!o.paye&&(q.get("annulees")==="1"||o.numero===q.get("numero"))));return {ok:true}}if(opt.method==="PATCH"){const o=demoData.orders.find(x=>x.numero===b.numero);if(b.statut){o.statut=b.statut;if(b.statut==="recuperee"&&b.paye===undefined)o.paye=1}if(b.paye!==undefined)o.paye=b.paye}return {orders:demoData.orders}}
  if(path.startsWith("/api/admin/products")){
   if(opt.method==="POST"){const p=Math.round(Number(String(b.p).replace(",","."))*100);const o={...b,id:b.id||"p"+Date.now().toString(36),p,actif:b.actif?1:0,stock:b.stock===""?null:Number(b.stock)};const i=demoData.products.findIndex(x=>x.id===o.id);i<0?demoData.products.push(o):demoData.products[i]=o;return {ok:true}}
@@ -337,7 +338,7 @@ function demoApi(path,opt){
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait(),loadMail()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -434,6 +435,15 @@ async function brouillon(o,m){const B="tbf-"+Date.now().toString(36),logo=await 
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([eml],{type:"message/rfc822"}));a.download=`Mail ${o.numero}.eml`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-mail]");if(!a)return;e.preventDefault();
  const o=orders.find(x=>x.numero===a.dataset.mail),m=message(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
+ if(MAILAUTO){const d=document.createElement("div");d.className="smsBox";
+  d.innerHTML=`<p><b>E-mail pour ${esc(o.email)}</b> · envoyé depuis <b>${esc(MAILAUTO.from)}</b></p><div class="mailPrev">${mailHtml(m)}</div>
+   <span class="warn"><button type="button" class="btn dark" data-go>Envoyer maintenant</button><button type="button" class="btn ghost" data-x>Annuler</button></span>`;
+  box.append(d);d.querySelector("[data-x]").onclick=()=>d.remove();
+  d.querySelector("[data-go]").onclick=async ev=>{const g=ev.currentTarget;g.disabled=true;g.textContent="Envoi…";
+   try{await api("/api/admin/mail",{method:"POST",body:JSON.stringify({numero:o.numero,sujet:m.sujet,texte:m.txt,html:mailHtml(m)})});
+    d.innerHTML=`<p><b>E-mail envoyé à ${esc(o.email)} ✓</b> <span class="muted">depuis ${esc(MAILAUTO.from)}</span></p>`;setTimeout(()=>d.remove(),6000)}
+   catch(err){g.disabled=false;g.textContent="Réessayer";alertBox(err.message)}};
+  return}
  const pc=!surMobile(),url="mailto:"+o.email+"?subject="+encodeURIComponent(m.sujet);
  const ok=await copieMail(m);if(pc)await brouillon(o,m);
  const d=document.createElement("div");d.className="smsBox";
@@ -447,6 +457,8 @@ $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-
  d.querySelector("[data-cpm]").onclick=async()=>{d.querySelector("[data-cpm]").textContent=(await copieMail(m))?"Copié ✓":"Copie impossible"};
  d.querySelector("[data-x]").onclick=()=>d.remove();
  if(!pc)location.href=ok?url:url+"&body="+encodeURIComponent(m.txt)});
+let MAILAUTO=null;
+async function loadMail(){try{MAILAUTO=await api("/api/admin/mail");if(!MAILAUTO.actif)MAILAUTO=null}catch(e){MAILAUTO=null}drawOrders()}
 async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
  RIB=st.rib||null;$("#ribT").value=RIB?.titulaire||"";$("#ribB").value=RIB?.banque||"";$("#ribI").value=RIB?ibanJoli(RIB.iban):"";$("#ribC").value=RIB?.bic||"";drawOrders()}
 // --- RIB : message de virement prêt à envoyer (montant + référence = n° de commande, pour retrouver le paiement) ---
@@ -492,7 +504,7 @@ function drawOrders(){
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span> <button type="button" class="pill del" data-delo="${esc(o.numero)}">Supprimer</button>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
-   ${(m=>!m?"":m.rib?`<span class="warn"><a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a></span>`:`<span class="warn">${m.motif?`<select data-motif="${esc(o.numero)}" aria-label="Motif"><option value="paiement" ${m.motif==="paiement"?"selected":""}>Faute de paiement</option><option value="stock" ${m.motif==="stock"?"selected":""}>Rupture de stock</option></select>`:""}<a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">${esc(m.t)} par SMS</a>${o.email?`<a class="btn ghost" data-mail="${esc(o.numero)}" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`)(message(o))}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
+   ${(m=>!m?"":m.rib?`<span class="warn"><a class="btn ghost" href="#ribT" data-goRib>Ajouter ton RIB pour l’envoyer</a></span>`:`<span class="warn">${m.motif?`<select data-motif="${esc(o.numero)}" aria-label="Motif"><option value="paiement" ${m.motif==="paiement"?"selected":""}>Faute de paiement</option><option value="stock" ${m.motif==="stock"?"selected":""}>Rupture de stock</option></select>`:""}<a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">${esc(m.t)} par SMS</a>${o.email?`<a class="btn ghost" data-mail="${esc(o.numero)}" href="${esc(mailLien(o))}">${MAILAUTO?"par e-mail (direct)":"par e-mail"}</a>`:""}</span>`)(message(o))}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
 $("#orders").addEventListener("click",e=>{const g=e.target.closest("[data-goRib]");if(!g)return;e.preventDefault();$("#ribT").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#ribT").focus(),400)});
 // Sur ordinateur, un lien sms: ne mène nulle part : on copie le message et on l'affiche, prêt à envoyer depuis le téléphone
