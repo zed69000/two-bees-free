@@ -245,8 +245,21 @@ footer .admin:hover{background:#ffffff14}
 .shipcalc .msg{font-weight:700;margin-top:6px}.shipcalc .msg.ko{color:var(--red)}.shipcalc .msg.ok{color:var(--pine)}
 .pay label[hidden],#relaisBox[hidden]{display:none!important}
 .btn-mr{width:100%;margin:12px 0 2px;min-height:46px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:15px;cursor:pointer}
-.mrZone{margin:10px 0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;min-height:120px}
-.mrZone .mrWait{padding:14px;color:var(--soft);font-size:14px}
+/* carte Mondial Relay : feuille plein écran sur téléphone, grande fenêtre sur ordinateur */
+.mrSheet{position:fixed;inset:0;z-index:60;background:#1d1a1766;display:flex;align-items:flex-end;justify-content:center}
+.mrSheet[hidden]{display:none}
+.mrBox{background:#fff;width:100%;max-width:980px;height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px #0003;animation:mrUp .25s ease-out}
+@keyframes mrUp{from{transform:translateY(40px);opacity:0}}
+@media(min-width:760px){.mrSheet{align-items:center}.mrBox{height:86vh;border-radius:22px}}
+.mrHead{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--line);background:var(--blush,#fdeee9)}
+.mrHead div{flex:1;min-width:0}.mrHead b{display:block;font-size:18px}.mrHead span{display:block;font-size:13px;color:var(--soft)}
+.mrBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.mrBody .mrWait{padding:18px;color:var(--soft)}
+/* point relais choisi, dans le panier */
+.relaisCard{display:flex;gap:10px;align-items:center;margin:10px 0 0;padding:12px;border:2px solid var(--pine,#2e5e4a);border-radius:14px;background:#eef5ee}
+.relaisCard[hidden]{display:none}.relaisCard svg{flex:none;width:28px;height:28px}
+.relaisCard div{flex:1;min-width:0}.relaisCard b{display:block;font-size:15px}.relaisCard span{display:block;font-size:13px;color:var(--soft)}
+.relaisCard button{flex:none;border:0;background:none;text-decoration:underline;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;min-height:44px}
 .cpRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);margin:4px 0 6px;line-height:1.45}
 .privacy svg{flex:none;margin-top:2px}
@@ -375,6 +388,12 @@ footer .admin:hover{background:#ffffff14}
 <footer><div class="wrap"><span><b>Two Bees Free</b> · <span data-txt="pied" data-lbl="Bas de page">Apiculteurs récoltants · Sainte-Euphémie (01), Auvergne-Rhône-Alpes</span></span><span><a href="mentions.html">Mentions légales et CGV</a> · <a href="#nous">Contact</a> · <a class="admin" href="gestion.html"><svg width="13" height="13" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="14" width="24" height="16" rx="3" fill="currentColor"/><path d="M11 14v-3a6 6 0 0 1 12 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>Espace gérant</a></span></div></footer>
 
 <div class="veil" id="veil"></div>
+<div class="mrSheet" id="mrSheet" role="dialog" aria-modal="true" aria-labelledby="mrTitre" hidden>
+ <div class="mrBox">
+  <div class="mrHead"><div><b id="mrTitre">Choisir mon point relais</b><span id="mrSous">Touchez un point relais dans la liste ou sur la carte</span></div><button type="button" class="x" id="mrClose" aria-label="Fermer">×</button></div>
+  <div class="mrBody" id="mrZone"></div>
+ </div>
+</div>
 <aside id="drawer" aria-label="Panier">
  <div class="dh"><h2>Votre panier</h2><button class="x" id="closeCart" aria-label="Fermer">×</button></div>
  <div class="db">
@@ -395,8 +414,9 @@ footer .admin:hover{background:#ffffff14}
     <div class="cpRow"><div><label for="cp">Code postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}"></div>
     <div><label for="ville">Ville</label><input id="ville" autocomplete="address-level2" maxlength="60" list="villes"><datalist id="villes"></datalist></div></div>
     <button type="button" class="btn-mr" id="mrBtn">Choisir mon point relais sur la carte</button>
-    <div id="mrZone" class="mrZone" hidden></div>
-    <label for="relais">Point relais choisi</label><input id="relais" maxlength="220" placeholder="Choisissez sur la carte, ou laissez vide : on prend le plus proche">
+    <div class="relaisCard" id="relaisCard" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f0b92a" stroke="#1d1a17" stroke-width="1.6"/><circle cx="12" cy="9" r="2.6" fill="#fff" stroke="#1d1a17" stroke-width="1.2"/></svg>
+     <div><b id="rcNom"></b><span id="rcAdr"></span></div><button type="button" id="rcChange">Changer</button></div>
+    <div id="relaisLibre"><label for="relais">Point relais (facultatif)</label><input id="relais" maxlength="220" placeholder="Choisissez sur la carte, ou laissez vide : on prend le plus proche"></div>
    </div>
    <label>Paiement</label>
    <div class="pay">
@@ -565,9 +585,14 @@ async function villeDuCP(){const cp=$("#cp").value.trim();if(!/^\d{5}$/.test(cp)
 // --- carte des points relais Mondial Relay (widget officiel, chargé seulement quand on en a besoin) ---
 const charge=src=>new Promise((ok,ko)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ko;document.head.append(t)});
 let mrPret=null;
-async function mrCarte(){const z=$("#mrZone"),cp=$("#cp").value.trim();
+function mrFerme(){$("#mrSheet").hidden=true;document.body.style.overflow=""}
+function relaisAffiche(nom,adr){const c=$("#relaisCard");if(!nom){c.hidden=true;$("#relaisLibre").hidden=false;return}
+ $("#rcNom").textContent=nom;$("#rcAdr").textContent=adr;c.hidden=false;$("#relaisLibre").hidden=true}
+async function mrCarte(){const cp=$("#cp").value.trim(),z=$("#mrZone");
  if(!/^\d{5}$/.test(cp)){$("#err").textContent="Indiquez d'abord votre code postal.";$("#cp").focus();return}
- $("#err").textContent="";z.hidden=false;z.innerHTML='<p class="mrWait">Chargement de la carte des points relais…</p>';
+ $("#err").textContent="";$("#mrSheet").hidden=false;document.body.style.overflow="hidden";
+ $("#mrSous").textContent=`Autour de ${cp}${$("#ville").value?" · "+$("#ville").value:""} : touchez un point relais dans la liste ou sur la carte`;
+ z.innerHTML='<p class="mrWait">Chargement des points relais…</p>';
  try{
   mrPret=mrPret||(async()=>{if(!document.querySelector("#leafletCss")){const l=document.createElement("link");l.id="leafletCss";l.rel="stylesheet";l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.append(l)}
    if(!window.jQuery)await charge("https://code.jquery.com/jquery-3.7.1.min.js");
@@ -575,11 +600,18 @@ async function mrCarte(){const z=$("#mrZone"),cp=$("#cp").value.trim();
    await charge("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js")})();
   await Promise.race([mrPret,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),12000))]);
   z.innerHTML='<div id="mrWidget"></div><input type="hidden" id="mrId">';
-  window.jQuery("#mrWidget").MR_ParcelShopPicker({Target:"#mrId",Brand:(LV().mrBrand||"BDTEST").padEnd(8," "),Country:"FR",PostCode:cp,ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
-   OnParcelShopSelected:d=>{$("#relais").value=`${d.Nom} — ${d.Adresse1}, ${d.CP} ${d.Ville} (n° ${d.ID})`.replace(/\s+/g," ").trim()}});
- }catch(e){mrPret=null;z.innerHTML='<p class="mrWait">La carte ne s’affiche pas pour le moment. Écrivez le point relais souhaité ci-dessous, ou laissez vide : on prendra le plus proche de chez vous.</p>'}}
+  window.jQuery("#mrWidget").MR_ParcelShopPicker({Target:"#mrId",Brand:(LV().mrBrand||"BDTEST").padEnd(8," "),Country:"FR",PostCode:cp,City:$("#ville").value||"",ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
+   OnParcelShopSelected:d=>{const nom=String(d.Nom||"").trim(),adr=`${String(d.Adresse1||"").trim()}, ${d.CP} ${String(d.Ville||"").trim()}`;
+    $("#relais").value=`${nom} — ${adr} (n° ${d.ID})`.replace(/\s+/g," ").trim();relaisAffiche(nom,adr);setTimeout(mrFerme,350)}});
+ }catch(e){mrPret=null;z.innerHTML='<p class="mrWait">La carte ne s’affiche pas pour le moment. Fermez cette fenêtre et écrivez le point relais souhaité, ou laissez vide : on prendra le plus proche de chez vous.</p>'}}
+// L'envoi en point relais n'est proposé que s'il est possible (montant minimum atteint, colis pas trop lourd)
+function relaisPossible(){const L=LV();if(!L||!L.actif||!Object.keys(cart).length)return false;const c=envoi();return !c.manque&&!c.trop}
+function majModes(){const L=LV();if(!L||!L.actif)return;const sel=$("#mode"),opt=[...sel.options].find(o=>o.value===L.mode),ok=relaisPossible();
+ if(ok&&!opt)sel.insertAdjacentHTML("beforeend",`<option>${esc(L.mode)}</option>`);
+ if(!ok&&opt){const etait=sel.value===L.mode;opt.remove();if(etait)sel.dispatchEvent(new Event("change"))}}
 function render(){
  for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
+ majModes();
  const ids=Object.keys(cart);
  $("#count").textContent=ids.reduce((s,k)=>s+cart[k],0);
  $("#total").textContent=eur(ids.reduce((s,k)=>s+cart[k]*P(k).p,0)+drawEnvoi());
@@ -649,8 +681,12 @@ function boot(){
  if(L&&L.actif){$("#shipStamp").hidden=false;$("#shipStampT").textContent=`Livraison offerte en point relais dès ${eur(L.gratuit).replace(",00","")}`;
   $("#shipStampS").textContent=`Envoi partout en France dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`;
   $("#relaisInfo").innerHTML=`<b>Envoi en point relais :</b> dès ${esc(eur(L.minimum))} d'achats, frais selon le poids, offert dès ${esc(eur(L.gratuit))}. ${esc(L.delai||"")}`}
- $("#cp").addEventListener("input",()=>{if(/^\d{5}$/.test($("#cp").value.trim())){villeDuCP();if(!$("#mrZone").hidden)mrCarte()}});
+ $("#cp").addEventListener("input",()=>{if(/^\d{5}$/.test($("#cp").value.trim())){villeDuCP();$("#relais").value="";relaisAffiche("")}});
  $("#mrBtn").addEventListener("click",mrCarte);
+ $("#rcChange").addEventListener("click",mrCarte);
+ $("#mrClose").addEventListener("click",mrFerme);
+ $("#mrSheet").addEventListener("click",e=>{if(e.target.id==="mrSheet")mrFerme()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mrSheet").hidden)mrFerme()});
  const info=()=>{const r=$("#rInfo"),rel=enRelais();r.hidden=!retrait($("#mode").value);r.innerHTML=`<b>Où la récupérer :</b> ${esc(ouRetrait())}`;
   $("#relaisBox").hidden=!rel;$("#lRetrait").hidden=rel;$("#lVir").hidden=!rel;
   const cur=document.querySelector('input[name=pay]:checked');if(cur&&cur.closest("label").hidden||!cur){const pick=rel?(CAT.carte?"carte":"virement"):(CAT.carte?"carte":"retrait");document.querySelector(`input[value=${pick}]`).checked=true}

@@ -71,6 +71,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
+.smsBox{grid-column:1/-1;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff7e6;border:1px solid #f0dcb0}.smsBox p{margin:0 0 6px}.smsBox .ok{color:#2e7d32}.smsBox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #e5d6b8;resize:vertical}
 .order .warn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.order .warn .btn{min-height:38px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rupt{color:var(--red)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
@@ -350,8 +351,10 @@ $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();$("#lvErr").
   grille:rows.map(r=>({max:r.max,p:r.p})),cout:rows.map(r=>({max:r.max,p:r.c}))})});$("#lvErr").textContent="Enregistré ✓";loadLivraison()}catch(err){$("#lvErr").textContent=err.message}});
 // --- prévenir le client que sa commande est prête (ouvre l’appli SMS ou e-mail du téléphone, message prêt à envoyer) ---
 let RINFOS="";
-const pret=o=>`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:" On vous contacte pour convenir de la livraison.")+(o.paye?"":` Montant à régler : ${eur(o.total)}.`)+" À bientôt, Two Bees Free";
-const smsLien=o=>{const d=o.tel.replace(/[^+0-9]/g,""),t=d.length===10&&d[0]==="0"?"+33"+d.slice(1):d;return "sms:"+t+"?body="+encodeURIComponent(pret(o))};
+const pret=o=>`Bonjour ${o.nom}, votre commande Two Bees Free ${o.numero} est prête !`+(/^retrait/i.test(o.mode)?` À récupérer : ${RINFOS||RETRAIT_INFOS}`:o.expedition?" Votre colis part vers votre point relais Mondial Relay, vous serez prévenu(e) de son arrivée.":" On vous contacte pour convenir de la livraison.")+(o.paye?"":` Montant à régler : ${eur(o.total)}.`)+" À bientôt, Two Bees Free";
+const smsLien=o=>{const d=o.tel.replace(/[^+0-9]/g,""),t=d.length===10&&d[0]==="0"?"+33"+d.slice(1):d;return "sms:"+t+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(pret(o))};
+const telIntl=o=>{const d=o.tel.replace(/[^+0-9]/g,"");return d.length===10&&d[0]==="0"?"+33"+d.slice(1):d};
+const surMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
 const mailLien=o=>"mailto:"+o.email+"?subject="+encodeURIComponent("Votre commande "+o.numero+" est prête")+"&body="+encodeURIComponent(pret(o));
 async function loadRetrait(){RINFOS=((await api("/api/admin/settings")).textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS}
 $("#rSave").addEventListener("click",async()=>{$("#rMsg").textContent="";
@@ -387,8 +390,19 @@ function drawOrders(){
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
    <select data-st="${esc(o.numero)}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===o.statut?"selected":""}>${v}</option>`).join("")}</select>
-   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
+   ${["a_preparer","prete"].includes(o.statut)?`<span class="warn"><a class="btn ghost" data-sms="${esc(o.numero)}" href="${esc(smsLien(o))}">Prévenir par SMS</a>${o.email?`<a class="btn ghost" href="${esc(mailLien(o))}">par e-mail</a>`:""}</span>`:""}</div></div>`}).join(""):'<p class="muted">Aucune commande ici.</p>';
 }
+// Sur ordinateur, un lien sms: ne mène nulle part : on copie le message et on l'affiche, prêt à envoyer depuis le téléphone
+$("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-sms]");if(!a||surMobile())return;e.preventDefault();
+ const o=orders.find(x=>x.numero===a.dataset.sms),msg=pret(o),box=a.closest(".order");box.querySelector(".smsBox")?.remove();
+ let ok=false;try{await navigator.clipboard.writeText(msg);ok=true}catch(err){}
+ const d=document.createElement("div");d.className="smsBox";
+ d.innerHTML=`<p><b>SMS à envoyer au ${esc(telIntl(o))}</b> ${ok?'<span class="ok">· message copié ✓</span>':""}</p><textarea readonly rows="4">${esc(msg)}</textarea>
+  <p class="muted">L'ordinateur ne peut pas envoyer de SMS : colle ce message depuis ton téléphone (ou ouvre cette page sur ton iPhone, le bouton ouvrira directement Messages).</p>
+  <span class="warn"><button type="button" class="btn ghost" data-cp>Copier</button><button type="button" class="btn ghost" data-x>Fermer</button></span>`;
+ box.append(d);d.querySelector("textarea").select();
+ d.querySelector("[data-cp]").onclick=async()=>{try{await navigator.clipboard.writeText(msg)}catch(err){d.querySelector("textarea").select();document.execCommand("copy")}d.querySelector("[data-cp]").textContent="Copié ✓"};
+ d.querySelector("[data-x]").onclick=()=>d.remove()});
 $("#fStatut").addEventListener("change",drawOrders);
 {const go=()=>{$("#fStatut").value="aencaisser";drawOrders();$("#orders").scrollIntoView({behavior:"smooth"})};$("#kDueBox").addEventListener("click",go);$("#kDueBox").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}$("#fQ").addEventListener("input",drawOrders);
 $("#orders").addEventListener("change",async e=>{const s=e.target.closest("[data-st]");if(!s)return;
