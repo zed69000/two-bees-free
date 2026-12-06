@@ -72,6 +72,9 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
 .smsBox{grid-column:1/-1;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff7e6;border:1px solid #f0dcb0}.smsBox p{margin:0 0 6px}.smsBox .ok{color:#2e7d32}.smsBox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #e5d6b8;resize:vertical}
+.paysChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.paysChips .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #e5d6b8;border-radius:999px;background:#fff;font-size:14px;cursor:pointer}.paysChips input{width:auto;min-height:0;margin:0}
+.zone{margin-top:10px;padding:10px;border-radius:12px;background:#fffaf0;border:1px solid #f0e2c6}.zone b{display:block;margin-bottom:4px}
+.envoi+.warn.etq,.warn.etq{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}.etqRel{width:150px!important;min-height:38px}
 .langTag{display:inline-block;padding:0 6px;border-radius:6px;background:#e7f0fb;color:#24508a;font-size:12px}
 .delAll[hidden]{display:none}.delAll{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbeeee}
 .delAll .btn{min-height:38px;padding:0 12px;font-size:14px;color:#b3261e;border-color:#e8b9b5}
@@ -156,6 +159,20 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
    <textarea id="rInfos" rows="2" maxlength="400"></textarea>
    <div class="row" style="align-items:center;margin-top:8px"><button type="button" class="btn dark" id="rSave">Enregistrer</button><span class="muted" id="rMsg"></span></div>
   </div>
+  <div class="card" id="etqCard">
+   <h2>Étiquettes Mondial Relay</h2>
+   <p class="muted" style="margin-top:-4px" id="etqEtat">…</p>
+   <div class="grid2">
+    <div><label for="exNom">Expéditeur (nom affiché)</label><input id="exNom" maxlength="30" placeholder="Two Bees Free"></div>
+    <div><label for="exTel">Téléphone</label><input id="exTel" inputmode="tel" maxlength="20"></div>
+    <div><label for="exRue">Rue</label><input id="exRue" maxlength="40"></div>
+    <div><label for="exCp">Code postal</label><input id="exCp" inputmode="numeric" maxlength="5"></div>
+    <div><label for="exVille">Ville</label><input id="exVille" maxlength="30"></div>
+    <div><label for="exMail">E-mail</label><input id="exMail" type="email" maxlength="70"></div>
+    <div><label for="exFmt">Format d'impression</label><select id="exFmt"><option value="A4">Feuille A4</option><option value="A5">A5</option><option value="10x15">Étiquette 10×15 (imprimante thermique)</option></select></div>
+   </div>
+   <div class="row" style="align-items:center;margin-top:8px"><button type="button" class="btn dark" id="exSave">Enregistrer</button><span class="muted" id="exMsg"></span></div>
+  </div>
   <div class="card">
    <h2>RIB pour les virements</h2>
    <p class="muted" style="margin-top:-4px">Privé : visible ici seulement. Sert au bouton « Envoyer le RIB » des commandes non payées. IBAN vérifié automatiquement.</p>
@@ -188,8 +205,14 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
      <div><label for="lvCart">Coût du carton et du calage (€)</label><input id="lvCart" inputmode="decimal"></div>
      <div><label for="lvMr">Code marque Mondial Relay (carte des points relais)</label><input id="lvMr" maxlength="10" placeholder="BDTEST = mode test"></div>
     </div>
-    <label>Grille : poids du colis, prix payé par le client, coût réel pour toi (Mondial Relay)</label>
+    <label>Grille France : poids du colis, prix payé par le client, coût réel pour toi (Mondial Relay)</label>
     <div id="lvGrille"></div>
+    <button type="button" class="btn ghost" id="lvDefaut" style="margin-top:6px">Remettre les tarifs Mondial Relay 2026</button>
+    <h3 style="margin:18px 0 4px">Envoi en Europe</h3>
+    <p class="muted" style="margin:0 0 8px">Pays où le client peut choisir un point relais. Tarifs indicatifs 2026 par zone : vérifie-les sur ton compte Mondial Relay.</p>
+    <div class="paysChips" id="lvPays"></div>
+    <div class="grid2"><div><label for="lvGratEu">Livraison offerte en Europe dès (€, 0 = jamais)</label><input id="lvGratEu" inputmode="decimal"></div></div>
+    <div id="lvZones"></div>
     <p class="err" id="lvErr" role="alert"></p>
     <div class="row"><button class="btn dark">Enregistrer</button></div>
    </form>
@@ -321,6 +344,7 @@ async function api(path,opt={}){
 }
 function demoApi(path,opt){
  const b=opt.body&&typeof opt.body==="string"?JSON.parse(opt.body):{};
+ if(path==="/api/admin/etiquette"){if(opt.method==="POST"){if(b.expediteur){demoData.exp=b.expediteur;return {ok:true,expediteur:b.expediteur}}const o=demoData.orders.find(x=>x.numero===b.numero);o.expedition={...o.expedition,etiquette:{num:"12345678",pdf:"https://exemple.invalid/etiquette.pdf",relais:b.relaisId||"020809"}};return {ok:true}}return {actif:true,test:true,expediteur:demoData.exp||null}}
  if(path==="/api/admin/mail")return {actif:false};
  if(path.startsWith("/api/admin/orders")){if(opt.method==="DELETE"){const q=new URLSearchParams(path.split("?")[1]),OFFD=["annulee","abandonnee","erreur_paiement"];demoData.orders=demoData.orders.filter(o=>!(OFFD.includes(o.statut)&&!o.paye&&(q.get("annulees")==="1"||o.numero===q.get("numero"))));return {ok:true}}if(opt.method==="PATCH"){const o=demoData.orders.find(x=>x.numero===b.numero);if(b.statut){o.statut=b.statut;if(b.statut==="recuperee"&&b.paye===undefined)o.paye=1}if(b.paye!==undefined)o.paye=b.paye}return {orders:demoData.orders}}
  if(path.startsWith("/api/admin/products")){
@@ -331,7 +355,7 @@ function demoApi(path,opt){
  if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.rib){const iban=String(b.rib.iban).replace(/\s+/g,"").toUpperCase();demoData.rib={...b.rib,iban,bic:String(b.rib.bic||"").toUpperCase()};return {ok:true,rib:demoData.rib}}if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{},rib:demoData.rib||null}}
  if(path.startsWith("/api/admin/newsletter")){demoData.nl=demoData.nl||{inscrits:[{email:"claire.m@exemple.fr",created_at:"2026-11-28 18:12:00",source:"commande"},{email:"julien.r@exemple.fr",created_at:"2026-11-20 09:40:00",source:"site"}],envois:[{id:1,created_at:"2026-12-03 10:00:00",sujet:"toto balke avblala",envoyes:1}],envoi:false};
   if(opt.method==="DELETE"){const q=new URLSearchParams(path.split("?")[1]);if(q.get("id"))demoData.nl.envois=demoData.nl.envois.filter(x=>String(x.id)!==q.get("id"));else demoData.nl.inscrits=demoData.nl.inscrits.filter(x=>x.email!==q.get("email"))}return demoData.nl}
- if(path.startsWith("/api/admin/livraison")){demoData.lv=demoData.lv||{actif:true,minimum:3000,gratuit:7000,emballage:300,coutCarton:50,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],cout:[{max:1000,p:599},{max:2000,p:799},{max:5000,p:1599},{max:10000,p:1599},{max:25000,p:2599}]};
+ if(path.startsWith("/api/admin/livraison")){demoData.lv=demoData.lv||{actif:true,minimum:3000,gratuit:7000,emballage:300,coutCarton:50,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],cout:[{max:1000,p:599},{max:2000,p:799},{max:5000,p:1599},{max:10000,p:1599},{max:25000,p:2599}],paysActifs:["BE","LU","NL","ES","IT","PT","DE","AT"],gratuitEurope:0,zones:{benelux:{nom:"Belgique, Luxembourg, Pays-Bas",pays:["BE","LU","NL"],grille:[{max:2000,p:750},{max:8000,p:1150},{max:25000,p:1690}],cout:[{max:2000,p:699},{max:8000,p:1079},{max:25000,p:1649}]},sud:{nom:"Espagne, Italie, Allemagne, Autriche",pays:["ES","IT","DE","AT"],grille:[{max:2000,p:890},{max:8000,p:1190},{max:25000,p:1750}],cout:[{max:2000,p:839},{max:8000,p:1139},{max:25000,p:1699}]},portugal:{nom:"Portugal",pays:["PT"],grille:[{max:2000,p:990},{max:8000,p:1250},{max:25000,p:1790}],cout:[{max:2000,p:930},{max:8000,p:1163},{max:25000,p:1749}]}}};
   if(opt.method==="POST")Object.assign(demoData.lv,b);return {livraison:demoData.lv}}
  if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
@@ -339,7 +363,7 @@ function demoApi(path,opt){
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait(),loadMail()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait(),loadMail(),loadEtiquette()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -363,13 +387,23 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 async function loadOrders(){orders=(await api("/api/admin/orders")).orders;drawOrders()}
 // --- réglages d'envoi en point relais ---
 const e2=v=>(v/100).toFixed(2).replace(".",","),c2=v=>Math.round(Number(String(v).replace(",","."))*100)||0;
-async function loadLivraison(){const L=(await api("/api/admin/livraison")).livraison;
+const PAYS_NOMS={BE:"Belgique",LU:"Luxembourg",NL:"Pays-Bas",ES:"Espagne",IT:"Italie",PT:"Portugal",DE:"Allemagne",AT:"Autriche"};
+const ligneGrille=(t,c,cls="")=>`<div class="grid3 ${cls}"><div><span class="muted">jusqu'à</span><input class="lvMax" inputmode="numeric" value="${t.max/1000}" aria-label="Poids maximum en kg"> kg</div><div><span class="muted">client</span><input class="lvP" inputmode="decimal" value="${e2(t.p)}" aria-label="Prix client"> €</div><div><span class="muted">coût réel</span><input class="lvC" inputmode="decimal" value="${e2(c.p)}" aria-label="Coût réel"> €</div></div>`;
+const lireGrille=el=>[...el.querySelectorAll(".grid3")].map(r=>({max:Math.round(Number(r.querySelector(".lvMax").value.replace(",","."))*1000),p:c2(r.querySelector(".lvP").value),c:c2(r.querySelector(".lvC").value)}));
+let LVDEF=null;
+async function loadLivraison(){const rep=await api("/api/admin/livraison"),L=rep.livraison;LVDEF=rep.defaut||null;
+ const actifs=L.paysActifs||[];$("#lvGratEu").value=e2(L.gratuitEurope||0);
+ $("#lvPays").innerHTML=Object.entries(PAYS_NOMS).map(([k,v])=>`<label class="chip"><input type="checkbox" value="${k}" ${actifs.includes(k)?"checked":""}> ${v}</label>`).join("");
+ $("#lvZones").innerHTML=Object.entries(L.zones||{}).map(([k,z])=>`<div class="zone" data-z="${esc(k)}"><b>${esc(z.nom)}</b>${z.grille.map((t,i)=>ligneGrille(t,(z.cout||[])[i]||{p:t.p})).join("")}</div>`).join("");
  $("#lvActif").checked=!!L.actif;$("#lvMin").value=e2(L.minimum);$("#lvGrat").value=e2(L.gratuit);$("#lvEmb").value=L.emballage;$("#lvCart").value=e2(L.coutCarton??50);$("#lvMr").value=L.mrBrand||"BDTEST";
  $("#lvGrille").innerHTML=L.grille.map((t,i)=>{const c=(L.cout||[])[i]||{p:t.p};return `<div class="grid3" data-i="${i}"><div><span class="muted">jusqu'à</span><input class="lvMax" inputmode="numeric" value="${t.max/1000}" aria-label="Poids maximum en kg"> kg</div><div><span class="muted">client</span><input class="lvP" inputmode="decimal" value="${e2(t.p)}" aria-label="Prix client"> €</div><div><span class="muted">coût réel</span><input class="lvC" inputmode="decimal" value="${e2(c.p)}" aria-label="Coût réel"> €</div></div>`}).join("")}
 $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();$("#lvErr").textContent="";
  const rows=[...document.querySelectorAll("#lvGrille .grid3")].map(r=>({max:Math.round(Number(r.querySelector(".lvMax").value.replace(",","."))*1000),p:c2(r.querySelector(".lvP").value),c:c2(r.querySelector(".lvC").value)}));
  try{await api("/api/admin/livraison",{method:"POST",body:JSON.stringify({actif:$("#lvActif").checked,minimum:c2($("#lvMin").value),gratuit:c2($("#lvGrat").value),emballage:Number($("#lvEmb").value)||0,coutCarton:c2($("#lvCart").value),mrBrand:$("#lvMr").value.trim(),
-  grille:rows.map(r=>({max:r.max,p:r.p})),cout:rows.map(r=>({max:r.max,p:r.c}))})});$("#lvErr").textContent="Enregistré ✓";loadLivraison()}catch(err){$("#lvErr").textContent=err.message}});
+  grille:rows.map(r=>({max:r.max,p:r.p})),cout:rows.map(r=>({max:r.max,p:r.c})),
+  paysActifs:[...document.querySelectorAll("#lvPays input:checked")].map(i=>i.value),gratuitEurope:c2($("#lvGratEu").value),
+  zones:Object.fromEntries([...document.querySelectorAll("#lvZones .zone")].map(z=>{const r=lireGrille(z);return [z.dataset.z,{grille:r.map(x=>({max:x.max,p:x.p})),cout:r.map(x=>({max:x.max,p:x.c}))}]}))})});$("#lvErr").textContent="Enregistré ✓";loadLivraison()}catch(err){$("#lvErr").textContent=err.message}});
+$("#lvDefaut").addEventListener("click",()=>{if(!LVDEF)return;$("#lvGrille").innerHTML=LVDEF.grille.map((t,i)=>ligneGrille(t,LVDEF.cout[i]||{p:t.p})).join("");$("#lvErr").textContent="Tarifs 2026 remis : pense à Enregistrer."});
 // --- prévenir le client que sa commande est prête (ouvre l’appli SMS ou e-mail du téléphone, message prêt à envoyer) ---
 let RINFOS="";
 // Messages au client selon le statut de la commande :
@@ -389,7 +423,7 @@ function message(o){const reste=o.paye?null:`Montant à régler : ${eur(o.total)
   else if(o.paye)m={t:"Paiement reçu",sujet:"Paiement reçu · commande "+o.numero,paras:[`Nous avons bien reçu votre paiement de ${eur(o.total)} pour la commande ${o.numero}.`,"Nous la préparons avec soin et vous prévenons dès qu'elle part."]}}
  else if(o.statut==="prete"){
   if(o.expedition)m={t:"Prévenir de l'envoi",sujet:"Votre colis "+o.numero+" est parti",paras:[`Bonne nouvelle : votre colis ${o.numero} a été envoyé ce ${jour()}.`,"Mondial Relay vous préviendra dès son arrivée en point relais."],
-   bloc:o.expedition.relais?{titre:"Votre point relais",lignes:[["",o.expedition.relais.replace(/\s*\(n°.*\)$/,"")]]}:null,apres:reste?[reste]:[]};
+   bloc:o.expedition.relais||o.expedition.etiquette?{titre:"Votre colis",lignes:[...(o.expedition.relais?[["Point relais",o.expedition.relais.replace(/\s*\(n°.*\)$/,"")]]:[]),...(o.expedition.etiquette?[["N° de suivi",o.expedition.etiquette.num],["Suivre",suiviUrl(o.expedition)]]:[])]}:null,apres:reste?[reste]:[]};
   else m={t:"Prévenir : prête",sujet:"Votre commande "+o.numero+" est prête",paras:[`Votre commande ${o.numero} est prête !`,`On vous contacte pour convenir ensemble ${/^retrait/i.test(o.mode)?"du retrait":"de la livraison"}.`],apres:reste?[reste]:[]}}
  else if(o.statut==="annulee"){const mo=MOTIF[o.numero]||(o.paye?"stock":"paiement");
   m={t:"Prévenir de l'annulation",motif:mo,sujet:"Annulation de votre commande "+o.numero,
@@ -405,7 +439,7 @@ const SITE=location.origin.startsWith("http")?location.origin:"https://two-bees-
 function mailHtml(m,logo=SITE+"/mail-logo.png"){const h=esc,P=t=>`<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#3b2f24">${h(t)}</p>`;
  const bloc=m.bloc?`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px"><tr><td style="padding:14px 18px">
   <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a0691b;font-weight:bold;margin-bottom:8px">${h(m.bloc.titre)}</div>
-  <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;color:#2b2119">${m.bloc.lignes.map(([k,v])=>`<tr>${k?`<td style="padding:3px 16px 3px 0;color:#8a7560;white-space:nowrap">${h(k)}</td>`:""}<td style="padding:3px 0;font-weight:bold;${k==="IBAN"?"font-family:Consolas,Menlo,monospace;letter-spacing:.03em;":""}">${h(v)}</td></tr>`).join("")}</table></td></tr></table>`:"";
+  <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;color:#2b2119">${m.bloc.lignes.map(([k,v])=>`<tr>${k?`<td style="padding:3px 16px 3px 0;color:#8a7560;white-space:nowrap">${h(k)}</td>`:""}<td style="padding:3px 0;font-weight:bold;${k==="IBAN"?"font-family:Consolas,Menlo,monospace;letter-spacing:.03em;":""}">${/^https:\/\//.test(v)?`<a href="${h(v)}" style="color:#a0691b">Suivre mon colis</a>`:h(v)}</td></tr>`).join("")}</table></td></tr></table>`:"";
  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdf8ef;font-family:Segoe UI,Helvetica,Arial,sans-serif"><tr><td align="center" style="padding:20px 10px">
  <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:16px;border:1px solid #efe3cf">
   <tr><td align="center" style="padding:22px 24px 10px;border-bottom:3px solid #f2b134"><img src="${logo}" width="72" height="83" alt="Two Bees Free" style="display:block;margin:0 auto 6px"><div style="font-size:20px;font-weight:bold;color:#2b2119">Two Bees Free</div><div style="font-size:12px;color:#8a7560">Miel &amp; douceurs de nos ruches · Ain</div></td></tr>
@@ -458,6 +492,15 @@ $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-
  d.querySelector("[data-cpm]").onclick=async()=>{d.querySelector("[data-cpm]").textContent=(await copieMail(m))?"Copié ✓":"Copie impossible"};
  d.querySelector("[data-x]").onclick=()=>d.remove();
  if(!pc)location.href=ok?url:url+"&body="+encodeURIComponent(m.txt)});
+let ETQ={actif:false};
+async function loadEtiquette(){try{ETQ=await api("/api/admin/etiquette")}catch(e){ETQ={actif:false}}const x=ETQ.expediteur||{};
+ $("#exNom").value=x.nom||"Two Bees Free";$("#exTel").value=x.tel||"";$("#exRue").value=x.rue||"";$("#exCp").value=x.cp||"";$("#exVille").value=x.ville||"";$("#exMail").value=x.email||"";$("#exFmt").value=x.format||"A4";
+ $("#etqEtat").innerHTML=ETQ.actif?(ETQ.test?"Mode <b>test</b> (étiquettes d'essai, non valables) : remplace par tes identifiants Mondial Relay.":"<b>Activé ✓</b> : bouton « Créer l'étiquette » sur chaque envoi en point relais.")+(ETQ.expediteur?"":" Renseigne l'adresse de départ ci-dessous.")
+  :"À activer : ouvre ton compte pro Mondial Relay, puis ajoute ses identifiants API V2 (voir la notice). En attendant, renseigne déjà l'adresse de départ.";drawOrders()}
+$("#exSave").addEventListener("click",async()=>{$("#exMsg").textContent="";
+ try{const r=await api("/api/admin/etiquette",{method:"POST",body:JSON.stringify({expediteur:{nom:$("#exNom").value,tel:$("#exTel").value,rue:$("#exRue").value,cp:$("#exCp").value,ville:$("#exVille").value,email:$("#exMail").value,format:$("#exFmt").value}})});
+  ETQ.expediteur=r.expediteur;$("#exMsg").textContent="Enregistré ✓";loadEtiquette()}catch(err){$("#exMsg").textContent=err.message}});
+const suiviUrl=x=>x.etiquette?`https://www.mondialrelay.fr/suivi-de-colis/?numeroExpedition=${encodeURIComponent(x.etiquette.num)}&codePostal=${encodeURIComponent((x.pr&&x.pr.cp)||x.cp||"")}`:"";
 let MAILAUTO=null;
 async function loadMail(){try{MAILAUTO=await api("/api/admin/mail");if(!MAILAUTO.actif)MAILAUTO=null}catch(e){MAILAUTO=null}drawOrders()}
 async function loadRetrait(){const st=await api("/api/admin/settings");RINFOS=(st.textes||{})["retrait.infos"]||"";$("#rInfos").value=RINFOS||RETRAIT_INFOS;
@@ -500,7 +543,9 @@ function drawOrders(){
    <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}${o.lang&&o.lang!=="fr"?` · <b class="langTag" title="Client qui a commandé sur le site en ${esc({en:"anglais",de:"allemand",it:"italien",es:"espagnol"}[o.lang]||o.lang)}">${esc(o.lang.toUpperCase())}</b>`:""}</span>
    <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
    ${o.expedition?`<p class="envoi"><b>Colis point relais</b> · ${esc(o.expedition.cp)} ${esc(o.expedition.ville)}${o.expedition.relais?` · relais : ${esc(o.expedition.relais)}`:""} · ${(o.expedition.poids/1000).toFixed(1).replace(".",",")} kg<br>
-    ${o.expedition.offert?`<span style="color:var(--red)">Envoi offert : − ${eur(o.expedition.cout||0)} de ta poche</span>`:`Port payé ${eur(o.port||0)} · coût réel ${eur(o.expedition.cout||0)}`}</p>`:""}
+    ${o.expedition.offert?`<span style="color:var(--red)">Envoi offert : − ${eur(o.expedition.cout||0)} de ta poche</span>`:`Port payé ${eur(o.port||0)} · coût réel ${eur(o.expedition.cout||0)}`}</p>
+    ${off?"":o.expedition.etiquette?`<span class="warn etq"><a class="btn dark" href="${esc(o.expedition.etiquette.pdf)}" target="_blank" rel="noopener">Imprimer l'étiquette</a><a class="btn ghost" href="${esc(suiviUrl(o.expedition))}" target="_blank" rel="noopener">Suivi n° ${esc(o.expedition.etiquette.num)}</a></span>`
+     :`<span class="warn etq">${(o.expedition.pr&&o.expedition.pr.id)||/n°\s*\d{5,6}/.test(o.expedition.relais||"")?"":`<input class="etqRel" data-rel="${esc(o.numero)}" inputmode="numeric" maxlength="6" placeholder="n° du point relais">`}<button type="button" class="btn dark" data-etq="${esc(o.numero)}" ${ETQ.actif?"":"disabled title=\"Étiquettes à activer (carte Étiquettes Mondial Relay)\""}>Créer l'étiquette</button></span>`}`:""}
    ${o.mot?`<p class="muted" style="margin:6px 0 0">« ${esc(o.mot)} »</p>`:""}${o.email?`<p class="muted" style="margin:2px 0 0">${esc(o.email)}</p>`:""}</div>
   <div class="side">${off?`<span class="tot"><s class="muted">${eur(o.total)}</s> 0,00\u00a0€</span>`:`<span class="tot">${eur(o.total)}</span>`}
    ${off?(o.paye?`<span class="pill unpaid">Payée : à rembourser</span>`:`<span class="pill">Rien à encaisser</span> <button type="button" class="pill del" data-delo="${esc(o.numero)}">Supprimer</button>`):`<span><span class="pill p-${o.paiement==="carte"?"carte":"retrait"}">${o.paiement==="carte"?"Paiement carte":o.paiement==="virement"?"Virement / mobile":"Paiement au retrait"}</span> <button class="pill ${o.paye?"paid":"unpaid"}" data-pay="${esc(o.numero)}" style="border:0">${o.paye?"Payée":"Non payée"}</button></span>`}
@@ -520,6 +565,11 @@ $("#orders").addEventListener("click",async e=>{const a=e.target.closest("[data-
  d.querySelector("[data-cp]").onclick=async()=>{try{await navigator.clipboard.writeText(msg)}catch(err){d.querySelector("textarea").select();document.execCommand("copy")}d.querySelector("[data-cp]").textContent="Copié ✓"};
  d.querySelector("[data-x]").onclick=()=>d.remove()});
 $("#fStatut").addEventListener("change",drawOrders);
+// Créer l'étiquette Mondial Relay d'une commande
+$("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-etq]");if(!b)return;const n=b.dataset.etq,rel=document.querySelector(`.etqRel[data-rel="${n}"]`);
+ b.disabled=true;b.textContent="Création…";
+ try{await api("/api/admin/etiquette",{method:"POST",body:JSON.stringify({numero:n,relaisId:rel?rel.value.trim():undefined})});await loadOrders()}
+ catch(err){b.disabled=false;b.textContent="Créer l'étiquette";alertBox(err.message)}});
 // Supprimer les commandes annulées (une par une ou toutes) : définitif, donc confirmation
 $("#orders").addEventListener("click",async e=>{const b=e.target.closest("[data-delo]");if(!b)return;
  if(!confirm(`Supprimer définitivement la commande ${b.dataset.delo} ?`))return;

@@ -416,7 +416,8 @@ footer .admin:hover{background:#ffffff14}
    <p class="where" id="rInfo" hidden></p>
    <div id="relaisBox" hidden>
     <p class="where" id="relaisInfo"></p>
-    <div class="cpRow"><div><label for="cp">Code postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}"></div>
+    <div id="paysRow" hidden><label for="pays">Pays</label><select id="pays" autocomplete="country"><option value="FR">France</option></select></div>
+    <div class="cpRow"><div><label for="cp">Code postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="8"></div>
     <div><label for="ville">Ville</label><input id="ville" autocomplete="address-level2" maxlength="60" list="villes"><datalist id="villes"></datalist></div></div>
     <button type="button" class="btn-mr" id="mrBtn">Choisir mon point relais sur la carte</button>
     <div class="relaisCard" id="relaisCard" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#f0b92a" stroke="#1d1a17" stroke-width="1.6"/><circle cx="12" cy="9" r="2.6" fill="#fff" stroke="#1d1a17" stroke-width="1.2"/></svg>
@@ -447,7 +448,8 @@ footer .admin:hover{background:#ffffff14}
 const ICON={miel:"jar",epice:"loaf",bougie:"candle",bonbon:"candy",nougat:"nougat",coffret:"gift"};
 // Données de secours (aperçu sans serveur). En ligne, le catalogue vient de /api/catalog.
 const FALLBACK={categories:[["miel","Miels"],["epice","Pains d'épices"],["bougie","Bougies"],["bonbon","Bonbons"],["nougat","Nougats"],["coffret","Coffrets"]],
- livraison:{actif:true,mode:"Envoi en point relais (Mondial Relay)",minimum:3000,gratuit:7000,emballage:300,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],delai:"Expédié sous 2 à 3 jours, puis 3 à 5 jours ouvrés de transport."},
+ livraison:{actif:true,mode:"Envoi en point relais (Mondial Relay)",minimum:3000,gratuit:7000,emballage:300,grille:[{max:500,p:490},{max:1000,p:650},{max:3000,p:850},{max:4000,p:1050},{max:10000,p:1690},{max:25000,p:2690}],delai:"Expédié sous 2 à 3 jours, puis 3 à 5 jours ouvrés de transport.",
+  paysActifs:["BE","LU","NL","ES","IT","PT","DE","AT"],gratuitEurope:0,zones:{benelux:{pays:["BE","LU","NL"],grille:[{max:2000,p:750},{max:8000,p:1150},{max:25000,p:1690}]},sud:{pays:["ES","IT","DE","AT"],grille:[{max:2000,p:890},{max:8000,p:1190},{max:25000,p:1750}]},portugal:{pays:["PT"],grille:[{max:2000,p:990},{max:8000,p:1250},{max:25000,p:1790}]}}},
  retrait:["Retrait (lieu et heure convenus ensemble)","Livraison (secteur proche, à convenir)"],carte:true,products:[
  {id:"m300",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"300 g",p:700},
  {id:"m500",g:"miel",c:"miel",n:"Miel de nos ruches",d:"Récolté et mis en pot par nos soins à Sainte-Euphémie.",w:"500 g",p:1000},
@@ -570,9 +572,17 @@ function poidsOf(p){if(p.poids>0)return p.poids;const m=String(p.w||"").replace(
   const b=p.c==="miel"?n+Math.min(450,Math.max(280,n*.3)):n*1.15+30;return Math.round(b/10)*10}return CATP[p.c]||400}
 const LV=()=>CAT.livraison||null;
 const enRelais=()=>!!LV()&&$("#mode").value===LV().mode;
-function envoi(){const L=LV(),ids=Object.keys(cart),st=ids.reduce((s,k)=>s+cart[k]*P(k).p,0);
- const poids=ids.reduce((s,k)=>s+cart[k]*poidsOf(P(k)),0)+(ids.length?L.emballage:0),t=L.grille.find(x=>poids<=x.max);
- const offert=st>=L.gratuit;return{st,poids,port:offert||!t?0:t.p,offert,trop:!t,manque:Math.max(0,L.minimum-st),reste:Math.max(0,L.gratuit-st)}}
+// pays de livraison : France + pays d'Europe ouverts dans la gestion (même calcul que functions/_livraison.js)
+const PAYS_CP={FR:/^\d{5}$/,BE:/^\d{4}$/,LU:/^(L-?)?\d{4}$/i,NL:/^\d{4} ?[A-Z]{2}$/i,ES:/^\d{5}$/,IT:/^\d{5}$/,PT:/^\d{4}-?\d{3}$/,DE:/^\d{5}$/,AT:/^\d{4}$/};
+const PAYS_NOM={FR:"France",BE:"Belgique",LU:"Luxembourg",NL:"Pays-Bas",ES:"Espagne",IT:"Italie",PT:"Portugal",DE:"Allemagne",AT:"Autriche"};
+const paysChoisi=()=>$("#pays").value||"FR";
+const cpOk=()=>(PAYS_CP[paysChoisi()]||PAYS_CP.FR).test($("#cp").value.trim());
+function zoneEnvoi(){const L=LV(),p=paysChoisi();if(p==="FR")return{g:L.grille,grat:L.gratuit};
+ if(!(L.paysActifs||[]).includes(p))return null;const z=Object.values(L.zones||{}).find(z=>z.pays.includes(p));
+ return z?{g:z.grille,grat:L.gratuitEurope>0?L.gratuitEurope:Infinity}:null}
+function envoi(){const L=LV(),ids=Object.keys(cart),st=ids.reduce((s,k)=>s+cart[k]*P(k).p,0),z=zoneEnvoi();
+ const poids=ids.reduce((s,k)=>s+cart[k]*poidsOf(P(k)),0)+(ids.length?L.emballage:0),t=z&&z.g.find(x=>poids<=x.max);
+ const offert=!!z&&st>=z.grat;return{st,poids,port:offert||!t?0:t.p,offert,trop:!!z&&!t,manque:Math.max(0,L.minimum-st),reste:z&&isFinite(z.grat)?Math.max(0,z.grat-st):null}}
 const kg=g=>(g/1000).toFixed(1).replace(".",",")+"\u00a0kg";
 function drawEnvoi(){const box=$("#shipCalc"),ids=Object.keys(cart),L=LV();
  if(!L||!L.actif||!ids.length||!enRelais()){box.hidden=true;$("#send").disabled=false;return 0}
@@ -580,10 +590,10 @@ function drawEnvoi(){const box=$("#shipCalc"),ids=Object.keys(cart),L=LV();
  if(c.manque){h+=`<div class="bar"><i style="width:${Math.min(100,c.st/L.minimum*100)}%"></i></div><p class="msg ko">L'envoi en point relais est possible dès ${eur(L.minimum)} d'achats : il manque ${eur(c.manque)}.</p>`}
  else if(c.trop){h+=`<p class="msg ko">Colis trop lourd pour un point relais (${kg(c.poids)}) : appelez-nous, on trouvera une solution.</p>`}
  else{h+=`<div class="r"><span>Envoi en point relais · ${kg(c.poids)}</span><b>${c.offert?"Offert":eur(c.port)}</b></div>`;
-  h+=c.offert?`<p class="msg ok">Livraison offerte !</p>`:`<div class="bar"><i style="width:${Math.min(100,c.st/L.gratuit*100)}%"></i></div><p class="msg">Plus que ${eur(c.reste)} pour la livraison offerte.</p>`}
+  h+=c.offert?`<p class="msg ok">Livraison offerte !</p>`:c.reste!=null?`<div class="bar"><i style="width:${Math.min(100,c.st/(c.st+c.reste)*100)}%"></i></div><p class="msg">Plus que ${eur(c.reste)} pour la livraison offerte.</p>`:""}
  box.innerHTML=h;$("#send").disabled=!!(c.manque||c.trop);return c.manque||c.trop?0:c.port}
 // --- ville d'après le code postal (API officielle geo.api.gouv.fr) ---
-async function villeDuCP(){const cp=$("#cp").value.trim();if(!/^\d{5}$/.test(cp))return;
+async function villeDuCP(){const cp=$("#cp").value.trim();if(paysChoisi()!=="FR"||!/^\d{5}$/.test(cp))return;
  try{const r=await fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp}&fields=nom&format=json`);const l=await r.json();
   $("#villes").innerHTML=l.map(c=>`<option value="${esc(c.nom)}">`).join("");
   if(l.length&&!l.some(c=>c.nom===$("#ville").value))$("#ville").value=l[0].nom}catch(e){}}
@@ -591,10 +601,11 @@ async function villeDuCP(){const cp=$("#cp").value.trim();if(!/^\d{5}$/.test(cp)
 const charge=src=>new Promise((ok,ko)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ko;document.head.append(t)});
 let mrPret=null;
 function mrFerme(){$("#mrSheet").hidden=true;document.body.style.overflow=""}
-function relaisAffiche(nom,adr){const c=$("#relaisCard");if(!nom){c.hidden=true;$("#relaisLibre").hidden=false;return}
+let RELAIS=null; // point relais choisi sur la carte (n°, adresse) : sert à créer l'étiquette Mondial Relay
+function relaisAffiche(nom,adr){const c=$("#relaisCard");if(!nom){RELAIS=null;c.hidden=true;$("#relaisLibre").hidden=false;return}
  $("#rcNom").textContent=nom;$("#rcAdr").textContent=adr;c.hidden=false;$("#relaisLibre").hidden=true}
-async function mrCarte(){const cp=$("#cp").value.trim(),z=$("#mrZone");
- if(!/^\d{5}$/.test(cp)){$("#err").textContent="Indiquez d'abord votre code postal.";$("#cp").focus();return}
+async function mrCarte(){const cp=$("#cp").value.trim(),z=$("#mrZone"),pays=paysChoisi();
+ if(!cpOk()){$("#err").textContent="Indiquez d'abord votre code postal.";$("#cp").focus();return}
  $("#err").textContent="";$("#mrSheet").hidden=false;document.body.style.overflow="hidden";
  $("#mrSous").textContent=`Autour de ${cp}${$("#ville").value?" · "+$("#ville").value:""} : touchez un point relais dans la liste ou sur la carte`;
  z.innerHTML='<p class="mrWait">Chargement des points relais…</p>';
@@ -605,9 +616,10 @@ async function mrCarte(){const cp=$("#cp").value.trim(),z=$("#mrZone");
    await charge("https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js")})();
   await Promise.race([mrPret,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),12000))]);
   z.innerHTML='<div id="mrWidget"></div><input type="hidden" id="mrId">';
-  window.jQuery("#mrWidget").MR_ParcelShopPicker({Target:"#mrId",Brand:(LV().mrBrand||"BDTEST").padEnd(8," "),Country:"FR",PostCode:cp,City:$("#ville").value||"",ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
+  window.jQuery("#mrWidget").MR_ParcelShopPicker({Target:"#mrId",Brand:(LV().mrBrand||"BDTEST").padEnd(8," "),Country:pays,PostCode:cp.replace(/^L-?/i,""),City:$("#ville").value||"",ColLivMod:"24R",NbResults:"7",Responsive:true,ShowResultsOnMap:true,
    OnParcelShopSelected:d=>{const nom=String(d.Nom||"").trim(),adr=`${String(d.Adresse1||"").trim()}, ${d.CP} ${String(d.Ville||"").trim()}`;
-    $("#relais").value=`${nom} — ${adr} (n° ${d.ID})`.replace(/\s+/g," ").trim();relaisAffiche(nom,adr);setTimeout(mrFerme,350)}});
+    $("#relais").value=`${nom} — ${adr} (n° ${d.ID})`.replace(/\s+/g," ").trim();relaisAffiche(nom,adr);
+    RELAIS={id:String(d.ID||""),nom,adresse:String(d.Adresse1||"").trim(),cp:String(d.CP||"").trim(),ville:String(d.Ville||"").trim(),pays:String(d.Pays||pays).trim()};setTimeout(mrFerme,350)}});
  }catch(e){mrPret=null;z.innerHTML='<p class="mrWait">La carte ne s’affiche pas pour le moment. Fermez cette fenêtre et écrivez le point relais souhaité, ou laissez vide : on prendra le plus proche de chez vous.</p>'}}
 // L'envoi en point relais n'est proposé que s'il est possible (montant minimum atteint, colis pas trop lourd)
 function relaisPossible(){const L=LV();if(!L||!L.actif||!Object.keys(cart).length)return false;const c=envoi();return !c.manque&&!c.trop}
@@ -657,11 +669,11 @@ $("#order").addEventListener("submit",async e=>{
  e.preventDefault();$("#err").textContent="";
  const data={lang:I18N.lang,items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
   paiement:(document.querySelector('input[name=pay]:checked')||{}).value,newsletter:!$("#oNoNews").checked,site:$("#site").value,
-  cp:$("#cp").value.trim(),ville:$("#ville").value.trim(),relais:$("#relais").value.trim()};
+  pays:paysChoisi(),cp:$("#cp").value.trim(),ville:$("#ville").value.trim(),relais:$("#relais").value.trim(),relaisInfo:RELAIS};
  if(data.nom.trim().length<2){$("#err").textContent="Merci d'indiquer votre nom.";return}
  if(!/^[+0-9 .()-]{8,20}$/.test(data.tel.trim())){$("#err").textContent="Merci d'indiquer un téléphone valide.";return}
  if(enRelais()){const c=envoi();if(c.manque){$("#err").textContent=`L'envoi en point relais est possible dès ${eur(LV().minimum)} d'achats.`;return}
-  if(!/^\d{5}$/.test(data.cp)){$("#err").textContent="Indiquez votre code postal (5 chiffres).";return}if(data.ville.length<2){$("#err").textContent="Indiquez votre ville.";return}}
+  if(!cpOk()){$("#err").textContent=data.pays==="FR"?"Indiquez votre code postal (5 chiffres).":"Indiquez votre code postal.";return}if(data.ville.length<2){$("#err").textContent="Indiquez votre ville.";return}}
  if(!online){$("#out").innerHTML=`<div class="ok"><h3>Aperçu</h3><p>Ici, une fois le site en ligne, la commande est enregistrée${data.paiement==="carte"?" puis le client part payer sur la page sécurisée Stripe":""}.</p></div>`;return}
  const btn=$("#send");btn.disabled=true;btn.textContent="Un instant…";
  try{
@@ -684,9 +696,13 @@ function boot(){
  const L=LV();
  $("#mode").innerHTML=[...CAT.retrait,...(L&&L.actif?[L.mode]:[])].map(m=>`<option>${esc(m)}</option>`).join("");
  if(L&&L.actif){$("#shipStamp").hidden=false;$("#shipStampT").textContent=`Livraison offerte en point relais dès ${eur(L.gratuit).replace(",00","")}`;
-  $("#shipStampS").textContent=`Envoi partout en France dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`;
-  $("#relaisInfo").innerHTML=`<b>Envoi en point relais :</b> dès ${esc(eur(L.minimum))} d'achats, frais selon le poids, offert dès ${esc(eur(L.gratuit))}. ${esc(L.delai||"")}`}
- $("#cp").addEventListener("input",()=>{if(/^\d{5}$/.test($("#cp").value.trim())){villeDuCP();$("#relais").value="";relaisAffiche("")}});
+  $("#shipStampS").textContent=(L.paysActifs||[]).length?`Envoi en France et en Europe dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`:`Envoi partout en France dès ${eur(L.minimum).replace(",00","")} d'achats · frais calculés au poids`;
+  $("#relaisInfo").innerHTML=`<b>Envoi en point relais :</b> dès ${esc(eur(L.minimum))} d'achats, frais selon le poids, offert dès ${esc(eur(L.gratuit))}${(L.paysActifs||[]).length?" en France":""}. ${esc(L.delai||"")}`}
+ $("#cp").addEventListener("input",()=>{if(cpOk()){villeDuCP();$("#relais").value="";relaisAffiche("")}});
+ // pays : France + pays d'Europe ouverts dans la gestion
+ {const act=(L&&L.actif&&L.paysActifs)||[];$("#pays").innerHTML=["FR",...act.filter(p=>PAYS_NOM[p])].map(p=>`<option value="${p}">${PAYS_NOM[p]}</option>`).join("");$("#paysRow").hidden=!act.length;
+  $("#pays").addEventListener("change",()=>{const p=paysChoisi();$("#cp").value="";$("#ville").value="";$("#villes").innerHTML="";$("#relais").value="";relaisAffiche("");
+   $("#cp").inputMode=p==="NL"||p==="LU"?"text":"numeric";render()})}
  $("#mrBtn").addEventListener("click",mrCarte);
  $("#rcChange").addEventListener("click",mrCarte);
  $("#mrClose").addEventListener("click",mrFerme);

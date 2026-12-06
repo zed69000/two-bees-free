@@ -1,7 +1,7 @@
 import { RETRAIT } from "../_catalog.js";
 import { json, clean, ensureProducts } from "../_util.js";
 import { subscribe } from "../_newsletter.js";
-import { getLivraison, calculEnvoi, poidsEstime, ensureLivraison, MODE_RELAIS } from "../_livraison.js";
+import { getLivraison, calculEnvoi, poidsEstime, ensureLivraison, MODE_RELAIS, PAYS } from "../_livraison.js";
 
 // POST /api/order
 // Corps : { items:{id:qty}, nom, tel, email, mode, mot, paiement:"carte"|"retrait", site:"" (piège à robots) }
@@ -47,15 +47,19 @@ export async function onRequestPost({ request, env }) {
   let port = 0, expedition = null;
   if (envoi) {
     const cfg = await getLivraison(env);
-    const c = calculEnvoi(cfg, lignes);
-    if (!cfg.actif) return json({ error: "L'envoi en point relais n'est pas disponible pour le moment." }, 400);
+    const pays = PAYS[body.pays] ? body.pays : "FR";
+    const c = calculEnvoi(cfg, lignes, pays);
+    if (!cfg.actif || c.horsZone) return json({ error: "L'envoi en point relais n'est pas disponible pour le moment." }, 400);
     if (c.manque) return json({ error: `L'envoi en point relais est possible dès ${(cfg.minimum / 100).toFixed(2).replace(".", ",")} € d'achats (il manque ${(c.manque / 100).toFixed(2).replace(".", ",")} €).` }, 400);
     if (c.tropLourd) return json({ error: "Ce colis est trop lourd pour un point relais : appelez-nous, on trouvera une solution." }, 400);
     const cp = clean(body.cp, 10), ville = clean(body.ville, 60), relais = clean(body.relais, 220);
-    if (!/^\d{5}$/.test(cp)) return json({ error: "Indiquez votre code postal (5 chiffres)." }, 400);
+    if (!PAYS[pays].cp.test(cp)) return json({ error: pays === "FR" ? "Indiquez votre code postal (5 chiffres)." : "Indiquez votre code postal." }, 400);
     if (ville.length < 2) return json({ error: "Indiquez votre ville." }, 400);
     port = c.port;
-    expedition = JSON.stringify({ cp, ville, relais, poids: c.poids, offert: c.offert, cout: c.cout });
+    // point relais choisi sur la carte : gardé en détail pour créer l'étiquette Mondial Relay depuis la gestion
+    const ri = body.relaisInfo && typeof body.relaisInfo === "object" ? body.relaisInfo : null;
+    const pr = ri && /^\d{5,6}$/.test(String(ri.id)) ? { id: String(ri.id), nom: clean(ri.nom, 60), adresse: clean(ri.adresse, 60), cp: clean(ri.cp, 10), ville: clean(ri.ville, 40), pays: PAYS[ri.pays] ? ri.pays : pays } : null;
+    expedition = JSON.stringify({ pays, cp, ville, relais, ...(pr ? { pr } : {}), poids: c.poids, offert: c.offert, cout: c.cout });
   }
   const total = lignes.reduce((s, l) => s + l.prix * l.qty, 0) + port;
 

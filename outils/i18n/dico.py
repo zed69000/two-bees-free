@@ -309,4 +309,18 @@ D = [
 ("1 pain d'épices","1 gingerbread","1 Lebkuchen","1 pan di zenzero","1 pan de especias"),
 ("1 nougat","1 nougat","1 Nougat","1 torrone","1 turrón"),
 ("1 bougie.","1 candle.","1 Kerze.","1 candela.","1 vela."),
+# --- envoi en Europe ---
+("Pays","Country","Land","Paese","País"),
+("France","France","Frankreich","Francia","Francia"),
+("Belgique","Belgium","Belgien","Belgio","Bélgica"),
+("Luxembourg","Luxembourg","Luxemburg","Lussemburgo","Luxemburgo"),
+("Pays-Bas","Netherlands","Niederlande","Paesi Bassi","Países Bajos"),
+("Espagne","Spain","Spanien","Spagna","España"),
+("Italie","Italy","Italien","Italia","Italia"),
+("Portugal","Portugal","Portugal","Portogallo","Portugal"),
+("Allemagne","Germany","Deutschland","Germania","Alemania"),
+("Autriche","Austria","Österreich","Austria","Austria"),
+("Indiquez votre code postal.","Please enter your postcode.","Bitte geben Sie Ihre Postleitzahl ein.","Indicate il vostro CAP.","Indica tu código postal."),
+("Envoi en France et en Europe dès 30 € d'achats · frais calculés au poids","Shipping to France and Europe from €30 · cost based on weight","Versand nach Frankreich und Europa ab 30 € Einkaufswert · Kosten nach Gewicht","Spedizione in Francia e in Europa da 30 € di acquisti · costi in base al peso","Envíos a Francia y Europa desde 30 € de compra · gastos según el peso"),
+("dès 30,00 € d'achats, frais selon le poids, offert dès 70,00 € en France. Expédié sous 2 à 3 jours, puis 3 à 5 jours ouvrés de transport.","from €30.00, cost based on weight, free from €70.00 within France. Shipped within 2 to 3 days, then 3 to 5 working days in transit.","ab 30,00 € Einkaufswert, Kosten nach Gewicht, innerhalb Frankreichs gratis ab 70,00 €. Versand innerhalb von 2 bis 3 Tagen, dann 3 bis 5 Werktage Transport.","da 30,00 € di acquisti, costi in base al peso, gratis in Francia da 70,00 €. Spedito entro 2-3 giorni, poi 3-5 giorni lavorativi di trasporto.","desde 30,00 € de compra, gastos según el peso, gratis en Francia desde 70,00 €. Enviado en 2 a 3 días, luego 3 a 5 días laborables de transporte."),
 ]

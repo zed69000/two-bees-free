@@ -180,3 +180,30 @@ Pourquoi ainsi :
 - **le serveur reçoit toujours les valeurs françaises** (mode de livraison, etc.) : les commandes restent identiques dans la gestion, avec juste une étiquette EN/DE/IT/ES pour savoir dans quelle langue répondre.
 
 Modifier une traduction : `outils/i18n/dico.py`, puis `python3 outils/i18n/construire.py`.
+
+## Envois : point relais en France et en Europe, étiquettes Mondial Relay
+
+```
+ Client : panier ≥ minimum ─► choisit son pays + son point relais sur la carte
+            │  (frais selon le poids et la zone : France / Benelux / Espagne-Italie-Allemagne-Autriche / Portugal)
+            ▼
+ Commande enregistrée avec le n° du point relais, l'adresse du relais et le poids
+            ▼
+ Gestion : « Créer l'étiquette » ─► API Mondial Relay V2 ─► PDF + n° de suivi gardés dans la commande
+            ▼
+ Imprimer, coller sur le carton, déposer dans n'importe quel point relais
+            ▼
+ Statut « Prête » ─► « Prévenir de l'envoi » : le message contient le lien de suivi
+```
+
+Pourquoi :
+- **frais par zone** : 3 grilles européennes au lieu de 8 pays, les prix Mondial Relay étant presque identiques dans une zone ; le port n'est offert qu'en France (réglable) parce que l'envoi à l'étranger coûte plus cher ;
+- **étiquette depuis la gestion** : nom, téléphone, point relais et poids sont déjà connus, rien à recopier sur le site de Mondial Relay, donc pas d'erreur, et le suivi part tout seul chez le client ;
+- **API V2** : c'est la seule que Mondial Relay ouvre aux comptes créés depuis fin 2024.
+
+Activer les étiquettes (une fois) :
+1. Ouvrir un compte pro Mondial Relay (« Offre Start », gratuit, avec le SIRET de l'activité).
+2. Dans l'espace Connect : Administration → Gestion des utilisateurs → ajouter « Configuration des API », se reconnecter, ouvrir « Configuration des API », choisir **API V2** et générer les identifiants.
+3. Ajouter 3 secrets GitHub : `MR_API_LOGIN`, `MR_API_PASSWORD`, `MR_API_CUSTOMER` (code client), puis relancer le déploiement.
+4. Dans la gestion, carte « Étiquettes Mondial Relay » : adresse de départ et format d'impression.
+5. Mettre aussi le code client dans « Code marque Mondial Relay » (Envois) pour enlever la mention test de la carte.

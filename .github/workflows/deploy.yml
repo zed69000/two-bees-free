@@ -62,8 +62,11 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           NEWSLETTER_FROM: ${{ secrets.NEWSLETTER_FROM }}
+          MR_API_LOGIN: ${{ secrets.MR_API_LOGIN }}
+          MR_API_PASSWORD: ${{ secrets.MR_API_PASSWORD }}
+          MR_API_CUSTOMER: ${{ secrets.MR_API_CUSTOMER }}
         run: |
-          for S in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET BREVO_API_KEY NEWSLETTER_FROM; do
+          for S in STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET BREVO_API_KEY NEWSLETTER_FROM MR_API_LOGIN MR_API_PASSWORD MR_API_CUSTOMER; do
             V="${!S}"
             if [ -n "$V" ]; then printf '%s' "$V" | wrangler pages secret put "$S" --project-name="$PROJECT"; echo "$S : ok"; else echo "$S : non fourni"; fi
           done
