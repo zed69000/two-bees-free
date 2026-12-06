@@ -87,6 +87,7 @@ export async function ensureLivraison(env) {
     "ALTER TABLE products ADD COLUMN poids INTEGER",
     "ALTER TABLE orders ADD COLUMN port INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE orders ADD COLUMN expedition TEXT",
+    "ALTER TABLE orders ADD COLUMN lang TEXT",
   ]) await env.DB.prepare(sql).run().catch(() => {});
   pret = true;
 }

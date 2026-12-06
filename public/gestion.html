@@ -72,6 +72,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
 .smsBox{grid-column:1/-1;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff7e6;border:1px solid #f0dcb0}.smsBox p{margin:0 0 6px}.smsBox .ok{color:#2e7d32}.smsBox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #e5d6b8;resize:vertical}
+.langTag{display:inline-block;padding:0 6px;border-radius:6px;background:#e7f0fb;color:#24508a;font-size:12px}
 .delAll[hidden]{display:none}.delAll{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#fbeeee}
 .delAll .btn{min-height:38px;padding:0 12px;font-size:14px;color:#b3261e;border-color:#e8b9b5}
 .pill.del{border:1px solid #e8b9b5;background:#fff;color:#b3261e;cursor:pointer}
@@ -496,7 +497,7 @@ function drawOrders(){
  $("#delAllTxt").textContent=`${nDel} commande${nDel>1?"s":""} annulée${nDel>1?"s":""} non payée${nDel>1?"s":""}`+(nPaye?` · ${nPaye} payée${nPaye>1?"s":""} à rembourser d'abord`:"");
  $("#orders").innerHTML=list.length?list.map(o=>{const off=OFF.includes(o.statut);return `<div class="order${off?" off":""}">
   <div><h3>${esc(o.nom)} · <a class="tel" href="tel:${esc(o.tel.replace(/[^+0-9]/g,""))}">${esc(o.tel)}</a></h3>
-   <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}</span>
+   <span class="muted">${esc(o.numero)} · ${esc(new Date(o.created_at.replace(" ","T")+"Z").toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))} · ${esc(o.mode)}${o.lang&&o.lang!=="fr"?` · <b class="langTag" title="Client qui a commandé sur le site en ${esc({en:"anglais",de:"allemand",it:"italien",es:"espagnol"}[o.lang]||o.lang)}">${esc(o.lang.toUpperCase())}</b>`:""}</span>
    <ul>${o.lignes.map(l=>`<li>${l.qty} × ${esc(l.nom)} (${esc(l.format)})</li>`).join("")}</ul>
    ${o.expedition?`<p class="envoi"><b>Colis point relais</b> · ${esc(o.expedition.cp)} ${esc(o.expedition.ville)}${o.expedition.relais?` · relais : ${esc(o.expedition.relais)}`:""} · ${(o.expedition.poids/1000).toFixed(1).replace(".",",")} kg<br>
     ${o.expedition.offert?`<span style="color:var(--red)">Envoi offert : − ${eur(o.expedition.cout||0)} de ta poche</span>`:`Port payé ${eur(o.port||0)} · coût réel ${eur(o.expedition.cout||0)}`}</p>`:""}

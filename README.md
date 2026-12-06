@@ -153,3 +153,30 @@ Aperçu d'une fête : `/?fete=paques` (noel, valentin, paques, meres, peres, rec
 - Vrais prix et produits (depuis l'espace gérant).
 - `public/mentions.html` : nom, adresse, SIRET, TVA.
 - Photos des produits.
+
+## Site en plusieurs langues (partie client)
+
+Français, anglais, allemand, italien, espagnol. Sélecteur en haut de la boutique ; la langue du navigateur est proposée d'office et le choix est retenu.
+
+```
+ page écrite en français
+        │
+        ▼
+ i18n.js ── langue = fr ? ──oui──► rien à faire
+        │ non
+        ▼
+ charge i18n/<langue>.js (dictionnaire fait main, ~300 phrases)
+        │
+        ├─► remplace chaque texte affiché (et ce que la boutique ajoute ensuite : panier, messages)
+        │
+        └─► /api/catalog?lang=xx ──► produits et textes saisis dans la gestion
+                                      traduits par Workers AI, gardés en cache (table traductions)
+```
+
+Pourquoi ainsi :
+- **une seule page à maintenir** : pas de copie du site par langue, aucune modification ne peut être oubliée dans une version ;
+- **la gérante écrit seulement en français** : un nouveau produit est traduit tout seul à la première visite étrangère, une fois pour toutes ;
+- **les textes importants sont traduits à la main** (paiement, livraison, mentions légales), l'IA ne sert qu'aux noms et descriptions de produits ;
+- **le serveur reçoit toujours les valeurs françaises** (mode de livraison, etc.) : les commandes restent identiques dans la gestion, avec juste une étiquette EN/DE/IT/ES pour savoir dans quelle langue répondre.
+
+Modifier une traduction : `outils/i18n/dico.py`, puis `python3 outils/i18n/construire.py`.

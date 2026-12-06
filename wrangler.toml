@@ -12,6 +12,10 @@ database_id = "0557ce6e-fcae-492e-9839-b97523e352eb"
 binding = "PHOTOS"
 id = "9dda0d99b7f44ed3a48804e07cd126a7"
 
+# Workers AI : traduction automatique des produits saisis dans la gestion (sites en anglais, allemand, italien, espagnol)
+[ai]
+binding = "AI"
+
 # Secrets (jamais dans ce fichier) :
 #   Connexion gérant : GOOGLE_CLIENT_ID et ADMIN_EMAILS (Google uniquement, pas de mot de passe)
 #   npx wrangler pages secret put STRIPE_SECRET_KEY     (sk_live_... ou sk_test_... pour essayer)

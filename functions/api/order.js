@@ -79,10 +79,12 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Le paiement par carte n'est pas encore activé. Choisissez le paiement au retrait." }, 400);
 
   const statut = paiement === "carte" ? "en_attente_paiement" : "a_preparer";
+  // langue du client (site traduit) : montrée dans la gestion, et utilisée pour la page de paiement Stripe
+  const lang = ["en", "de", "it", "es"].includes(body.lang) ? body.lang : "fr";
   await env.DB.prepare(
-    `INSERT INTO orders (numero, nom, tel, email, mode, mot, paiement, statut, total, lignes, ip, port, expedition)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip, port, expedition).run();
+    `INSERT INTO orders (numero, nom, tel, email, mode, mot, paiement, statut, total, lignes, ip, port, expedition, lang)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(numero, nom, tel, email, mode, mot, paiement, statut, total, JSON.stringify(lignes), ip, port, expedition, lang).run();
 
   // Minimisation des données (RGPD), à chaque nouvelle commande :
   // - l'adresse IP ne sert qu'à freiner les abus (5 commandes / heure) : effacée au bout de 2 jours ;
@@ -110,11 +112,11 @@ export async function onRequestPost({ request, env }) {
   const origin = env.SITE_URL || new URL(request.url).origin;
   const f = new URLSearchParams();
   f.set("mode", "payment");
-  f.set("success_url", `${origin}/merci.html?n=${numero}`);
+  f.set("success_url", `${origin}/merci.html?n=${numero}${lang !== "fr" ? "&lang=" + lang : ""}`);
   f.set("cancel_url", `${origin}/?annule=${numero}`);
   f.set("client_reference_id", numero);
   f.set("metadata[numero]", numero);
-  f.set("locale", "fr");
+  f.set("locale", lang);
   if (email) f.set("customer_email", email);
   lignes.forEach((l, i) => {
     f.set(`line_items[${i}][quantity]`, l.qty);

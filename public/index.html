@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script src="i18n.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Bees Free – Miel et douceurs de Noël</title>
@@ -9,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
 <style>
+.i18n-wait body{visibility:hidden}
+header .langSel{width:auto;flex:0 0 auto;min-height:38px;padding:4px 8px;font-size:14px;font-weight:700;border-width:1px;border-radius:999px;background:#fff;cursor:pointer}
+@media(max-width:600px){header nav{width:auto!important;flex:1 1 calc(100% - 84px);min-width:0;gap:0}header nav a{padding-left:7px!important;padding-right:7px!important}header .langSel{order:4;min-height:34px;font-size:13px;padding:2px 4px}}
 /* VOICE: doux, tendre et pro (DA tirée de l’étiquette du pot : blanc, trait noir, miel, alvéoles pointillées) — une maison familiale qui prépare Noël avec amour
    IDEA: l'étiquette du pot et l'alvéole, sous la neige — chaque produit est une cellule de la ruche
    PICTURE: colline enneigée de Rhône-Alpes, sapins, ruche coiffée de neige, pot de miel au ruban rouge, guirlande
@@ -287,6 +291,7 @@ footer .admin:hover{background:#ffffff14}
 <header><div class="wrap">
  <a class="brand" href="#top"><span class="brandMark"><svg class="brandHex" viewBox="0 0 40 54" aria-hidden="true"><g fill="none" stroke="#1d1a17" stroke-width="1.5" stroke-linejoin="round"><polygon points="29.0,1.5 34.6,4.7 34.6,11.2 29.0,14.5 23.4,11.3 23.4,4.7"/><polygon points="33.5,6.5 37.8,9.0 37.8,14.0 33.5,16.5 29.2,14.0 29.2,9.0"/><polygon points="14.0,9.5 19.6,12.8 19.6,19.2 14.0,22.5 8.4,19.3 8.4,12.8"/><polygon points="21.0,24.0 26.2,27.0 26.2,33.0 21.0,36.0 15.8,33.0 15.8,27.0"/><polygon points="6.0,26.8 9.6,28.9 9.6,33.1 6.0,35.2 2.4,33.1 2.4,28.9"/><polygon points="17.0,40.0 22.2,43.0 22.2,49.0 17.0,52.0 11.8,49.0 11.8,43.0"/></g><g fill="#1d1a17"><circle cx="11" cy="14" r="1.3"/><circle cx="14.2" cy="14.6" r=".9"/><circle cx="12" cy="17" r="1"/><circle cx="14.5" cy="44" r="1.3"/><circle cx="17.7" cy="44.6" r=".9"/><circle cx="15.5" cy="47" r="1"/></g></svg><img class="brandLogo" src="logo-abeille-icone.svg" width="38" height="44" alt=""></span><span>Two Bees Free</span></a>
  <nav><a href="#fete" id="navFete">Noël</a><a href="#boutique">Boutique</a><a href="#comment" class="hide">Commander</a><a href="#nous">Qui sommes-nous</a></nav>
+ <select class="langSel" data-lang aria-label="Langue / Language" data-notr></select>
  <button class="cartbtn" id="openCart" aria-label="Ouvrir le panier">Panier <b id="count">0</b></button>
 </div></header>
 
@@ -650,7 +655,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
 
 $("#order").addEventListener("submit",async e=>{
  e.preventDefault();$("#err").textContent="";
- const data={items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
+ const data={lang:I18N.lang,items:cart,nom:$("#nom").value,tel:$("#tel").value,email:$("#email").value,mode:$("#mode").value,mot:$("#mot").value,
   paiement:(document.querySelector('input[name=pay]:checked')||{}).value,newsletter:!$("#oNoNews").checked,site:$("#site").value,
   cp:$("#cp").value.trim(),ville:$("#ville").value.trim(),relais:$("#relais").value.trim()};
  if(data.nom.trim().length<2){$("#err").textContent="Merci d'indiquer votre nom.";return}
@@ -713,7 +718,7 @@ $("#newsForm").addEventListener("submit",async e=>{e.preventDefault();const m=$(
   m.classList.add("ok");m.textContent="Merci ! Vous serez prévenu de nos nouveautés.";$("#nEmail").value="";$("#nAccord").checked=false;
   window.FeteExtras&&FeteExtras.cheer&&FeteExtras.cheer($("#newsForm"));
  }catch(err){m.classList.add("ko");m.textContent=err.message}});
-fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAT=j;online=true;$("#demoNote").remove()}).catch(()=>{}).finally(boot);
+fetch("/api/catalog"+(I18N.lang!=="fr"?"?lang="+I18N.lang:"")).then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAT=j;online=true;I18N.add(j.i18n);$("#demoNote").remove()}).catch(()=>{}).finally(boot);
 }
 </script>
 </body>

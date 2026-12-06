@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
   await ensureLivraison(env);
   const { results } = await env.DB.prepare(
-    "SELECT numero, created_at, nom, tel, email, mode, mot, paiement, paye, statut, total, lignes, port, expedition FROM orders ORDER BY created_at DESC LIMIT 2000"
+    "SELECT numero, created_at, nom, tel, email, mode, mot, paiement, paye, statut, total, lignes, port, expedition, lang FROM orders ORDER BY created_at DESC LIMIT 2000"
   ).all();
   return json({ orders: results.map((o) => ({ ...o, lignes: JSON.parse(o.lignes), expedition: o.expedition ? JSON.parse(o.expedition) : null })) });
 }
