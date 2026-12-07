@@ -71,6 +71,16 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
 .thumb{width:64px;height:64px;border-radius:10px;background:var(--blush) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
 .prow.off{opacity:.55}
+/* une carte par produit, ses contenances dessous, et « + » pour en ajouter une (sans dupliquer la fiche) */
+.pcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.pcard .phead{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.fmts{margin:8px 0 0 76px;display:grid;gap:6px}
+.fmt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0 0;border-top:1px dashed var(--line)}
+.fmt.off{opacity:.55}.fmt .pbtns .btn{min-height:38px;padding:0 14px;font-size:14px}
+.addfmt{justify-self:start;background:none;border:2px dashed var(--amber);color:var(--deep);border-radius:999px;min-height:38px;padding:0 14px;font-weight:800;font-size:14px;margin-top:4px;cursor:pointer}
+.fmtForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;padding:10px;border-radius:12px;background:#fffaf0;border:1px solid #f0e2c6}
+.fmtForm label{font-size:13px;margin:0 0 2px}.fmtForm input{min-height:40px;padding:6px 8px}
+.fmtForm .row{grid-column:1/-1;margin:0}.fmtForm .err{grid-column:1/-1;margin:0}
 .smsBox{grid-column:1/-1;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff7e6;border:1px solid #f0dcb0}.smsBox p{margin:0 0 6px}.smsBox .ok{color:#2e7d32}.smsBox textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #e5d6b8;resize:vertical}
 .paysChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.paysChips .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #e5d6b8;border-radius:999px;background:#fff;font-size:14px;cursor:pointer}.paysChips input{width:auto;min-height:0;margin:0}
 .zone{margin-top:10px;padding:10px;border-radius:12px;background:#fffaf0;border:1px solid #f0e2c6}.zone b{display:block;margin-bottom:4px}
@@ -109,7 +119,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .note.fait p{color:var(--soft);text-decoration:line-through}
 .t{background:var(--blush);color:var(--deep)}
 .demo{background:#fff1d6;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:16px}
-@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.order,.note{grid-template-columns:minmax(0,1fr)}.order .side{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .pbtns{grid-column:1/-1;justify-content:flex-start}.thumb{width:52px;height:52px}}
+@media(max-width:640px){.fmts{margin-left:0}.fmtForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fmt{grid-template-columns:minmax(0,1fr)}.fmt .pbtns{justify-content:flex-start}.grid2{grid-template-columns:minmax(0,1fr)}.order,.note{grid-template-columns:minmax(0,1fr)}.order .side{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow{grid-template-columns:52px minmax(0,1fr)}.prow .pbtns{grid-column:1/-1;justify-content:flex-start}.thumb{width:52px;height:52px}}
 </style>
 </head>
 <body>
@@ -588,12 +598,37 @@ function alertBox(m){const d=$("#demo");d.hidden=false;d.textContent=m}
 async function loadProducts(){const j=await api("/api/admin/products");products=j.products;cats=j.categories;
  $("#fc").innerHTML=cats.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join("");drawProducts();if(!editing)grpOptions(null)}
 const imgUrl=p=>p&&(p.startsWith("blob:")?p:"/"+p);
+// Une carte par fiche (les contenances d'un même produit ensemble), avec « + Ajouter une contenance ».
+// Pourquoi : créer un 250 g à côté du 100 g sans refaire la fiche (nom, catégorie, description, photo repris).
+let addingTo=null;
+function fiches(){const out=[],seen={};for(const p of products){const k=grpKey(p);if(seen[k]){seen[k].push(p);continue}seen[k]=[p];out.push(seen[k])}return out}
+const etat=p=>p.stock===null||p.stock===undefined?"en vente":p.stock<=0?'<b class="rupt">en rupture</b>':"stock : "+p.stock;
 function drawProducts(){
- $("#plist").innerHTML=products.map(p=>`<div class="prow ${p.actif?"":"off"}">
-  <div class="thumb" ${p.img?`style="background-image:url('${esc(imgUrl(p.img))}')"`:""}>${p.img?"":"photo"}</div>
-  <div><b>${esc(p.n)}</b> <span class="muted">${esc(p.w)}</span><br><span class="muted">${eur(p.p)} · ${p.stock===null||p.stock===undefined?"en vente":p.stock<=0?'<b class="rupt">en rupture</b>':"stock : "+p.stock}${p.actif?"":" · masqué"}</span></div>
-  <div class="pbtns"><button class="btn ${p.stock===0?"dark":"ghost"}" data-rupt="${esc(p.id)}">${p.stock===0?"Remettre en vente":"En rupture"}</button><button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div></div>`).join("");
+ $("#plist").innerHTML=fiches().map(v=>{const p=v[0],k=grpKey(p),cat=(cats.find(c=>c[0]===p.c)||[0,""])[1];
+  return `<div class="pcard" data-k="${esc(k)}">
+  <div class="phead"><div class="thumb" ${p.img?`style="background-image:url('${esc(imgUrl(p.img))}')"`:""}>${p.img?"":"photo"}</div>
+   <div><b>${esc(p.n)}</b><br><span class="muted">${esc(cat)}${v.length>1?" · "+v.length+" contenances":""}</span></div></div>
+  <div class="fmts">${v.map(x=>`<div class="fmt ${x.actif?"":"off"}"><div><b>${esc(x.w||"sans contenance")}</b> <span class="muted">· ${eur(x.p)} · ${etat(x)}${x.actif?"":" · masqué"}</span></div>
+   <div class="pbtns"><button class="btn ${x.stock===0?"dark":"ghost"}" data-rupt="${esc(x.id)}">${x.stock===0?"Remettre en vente":"En rupture"}</button><button class="btn ghost" data-edit="${esc(x.id)}">Modifier</button></div></div>`).join("")}
+   ${addingTo===k?`<form class="fmtForm" data-add="${esc(k)}">
+    <div><label for="af-w">Contenance</label><input id="af-w" name="w" required maxlength="30" placeholder="ex : 250 g"></div>
+    <div><label for="af-p">Prix (€)</label><input id="af-p" name="p" required inputmode="decimal" placeholder="7,00"></div>
+    <div><label for="af-s">Stock</label><input id="af-s" name="stock" inputmode="numeric" placeholder="vide = illimité"></div>
+    <div><label for="af-po">Poids envoi (g)</label><input id="af-po" name="poids" inputmode="numeric" placeholder="vide = estimé"></div>
+    <p class="err" role="alert"></p>
+    <div class="row"><button class="btn dark">Ajouter</button><button type="button" class="btn ghost" data-cancel>Annuler</button></div></form>`
+   :`<button type="button" class="addfmt" data-plus="${esc(k)}">+ Ajouter une contenance</button>`}</div></div>`}).join("");
+ if(addingTo){const f=$(`.fmtForm`);if(f)f.querySelector("input").focus()}
 }
+async function addFormat(k,f){const v=products.filter(y=>grpKey(y)===k),ref=v[v.length-1],err=f.querySelector(".err");
+ const fd=new FormData(f),w=String(fd.get("w")).trim();
+ if(v.some(y=>(y.w||"").trim().toLowerCase()===w.toLowerCase())){err.textContent=`La contenance « ${w} » existe déjà pour ce produit.`;return}
+ err.textContent="Ajout…";
+ try{await api("/api/admin/products",{method:"POST",body:JSON.stringify({id:"",n:ref.n,c:ref.c,d:ref.d||"",img:ref.img||null,actif:!!ref.actif,
+   w,p:fd.get("p"),stock:String(fd.get("stock")).trim(),poids:String(fd.get("poids")).trim(),g:k,ordre:ref.ordre})});
+  // le produit qui était seul rejoint la fiche : il prend la même clé de contenances
+  for(const y of v.filter(y=>!y.g))await api("/api/admin/products",{method:"POST",body:JSON.stringify({...y,p:y.p/100,stock:y.stock??"",actif:!!y.actif,g:k})});
+  addingTo=null;await loadProducts()}catch(e){err.textContent=e.message}}
 // Rupture de stock en un clic : stock 0 (« Épuisé » sur le site) ; remettre en vente = stock illimité
 async function toggleRupture(p){
  const body={...p,p:p.p/100,stock:p.stock===0?"":0,actif:!!p.actif};
@@ -617,7 +652,9 @@ function fill(p){editing=p?p.id:null;newImg=null;$("#edTitle").textContent=p?"Mo
  $("#fn").value=p?.n||"";$("#fc").value=p?.c||cats[0][0];$("#fw").value=p?.w||"";$("#fp").value=p?(p.p/100).toFixed(2).replace(".",","):"";
  $("#fs").value=p&&p.stock!==null&&p.stock!==undefined?p.stock:"";$("#fpo").value=p?.poids||"";$("#fpo").placeholder=p?.poidsEstime?`estimé : ${p.poidsEstime} g`:"vide = estimé";grpOptions(p);$("#fd").value=p?.d||"";$("#fa").checked=p?!!p.actif:true;
  $("#ff").value="";$("#fcam").value="";$("#fIA").checked=false;$("#fIAtxt").value="";$("#fIAtxt").hidden=true;const im=$("#fImg");im.hidden=!p?.img;if(p?.img)im.src=imgUrl(p.img);$("#pDel").hidden=!p;$("#pErr").textContent=""}
-$("#plist").addEventListener("click",e=>{const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
+$("#plist").addEventListener("submit",e=>{const f=e.target.closest("[data-add]");if(!f)return;e.preventDefault();addFormat(f.dataset.add,f)});
+$("#plist").addEventListener("click",e=>{const pl=e.target.closest("[data-plus]");if(pl){addingTo=pl.dataset.plus;return drawProducts()}
+ if(e.target.closest("[data-cancel]")){addingTo=null;return drawProducts()}const r=e.target.closest("[data-rupt]");if(r)return toggleRupture(products.find(p=>p.id===r.dataset.rupt));const b=e.target.closest("[data-edit]");if(!b)return;fill(products.find(p=>p.id===b.dataset.edit));$("#editor").scrollIntoView({behavior:"smooth"})});
 $("#pNew").addEventListener("click",()=>fill(null));
 // Photo : glissée dans l'encart, choisie dans la bibliothèque du téléphone ou prise avec l'appareil photo
 async function sendPhoto(f){if(!f)return;if(!/^image\//.test(f.type)){$("#pErr").textContent="Ce fichier n’est pas une photo.";return}$("#pErr").textContent="Envoi de la photo…";
@@ -639,6 +676,12 @@ $("#pForm").addEventListener("submit",async e=>{e.preventDefault();$("#pErr").te
  try{const j=await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});
   // le produit qui était seul rejoint la fiche (il prend la même clé de formats)
   for(const f of freres.filter(y=>!y.g))await api("/api/admin/products",{method:"POST",body:JSON.stringify({...f,p:f.p/100,stock:f.stock??"",actif:!!f.actif,g})});
+  // une seule fiche : le nom, la catégorie et la description changés sur une contenance passent sur toutes ;
+  // la photo aussi, sauf pour une contenance qui avait déjà sa propre photo (ex. un pot plus grand)
+  if(old&&g)for(const f of products.filter(y=>y.id!==editing&&grpKey(y)===g)){
+   const img=f.img===old.img?body.img:f.img;
+   if(f.n===body.n&&f.c===body.c&&(f.d||"")===body.d&&img===f.img)continue;
+   await api("/api/admin/products",{method:"POST",body:JSON.stringify({...f,n:body.n,c:body.c,d:body.d,img,p:f.p/100,stock:f.stock??"",actif:!!f.actif,g})})}
   const ia=$("#fIA").checked;
   if(ia)await api("/api/admin/notes",{method:"POST",body:JSON.stringify({type:"photo_ia",img:body.img,produit:j.id||body.id,texte:$("#fIAtxt").value})});
   await loadProducts();fill(null);$("#pErr").textContent=ia?"Enregistré ✓ La demande d’amélioration de la photo est envoyée.":"Enregistré ✓";if(ia)loadNotes()}catch(err){$("#pErr").textContent=err.message}});
