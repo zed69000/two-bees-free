@@ -247,29 +247,33 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 .faits li b{color:var(--ink)}.faits li span{color:var(--soft)}
 .histoire{grid-column:1/-1;display:grid;gap:34px;margin-top:10px}
 .histoire h3{font:400 clamp(32px,4vw,44px)/1.1 "Kaushan Script",cursive;margin:0 0 14px;transform:rotate(-1.5deg);transform-origin:left}
-.film{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;background:var(--blush);border-radius:30px;padding:clamp(18px,3vw,36px)}
-.film.portrait{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+/* vidéos : un défilement, chaque vidéo avec son texte à côté (une seule visible à la fois) */
+.film{background:var(--blush);border-radius:30px;padding:clamp(18px,3vw,36px);position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;gap:24px;padding:12px 12px 44px;margin:-12px -12px -44px;scroll-padding:0 12px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center}
+.slide.portrait{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .filmBox{position:relative;background:#1d1a17;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px #1d1a1740;display:grid;place-items:center;border:6px solid #1d1a17}
-.film.portrait .filmBox{border-radius:34px;border-width:10px}
+.slide.portrait .filmBox{border-radius:34px;border-width:10px}
 .filmBox video{display:block;width:100%;max-height:78vh;background:#1d1a17}
 .filmBox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 .filmTxt .kick{display:inline-block;background:var(--honey);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:999px;border:2px solid var(--ink);margin-bottom:12px}
+.filmTxt .kick b{font-weight:800;margin-left:6px;opacity:.7}
 .filmTxt h3{font-size:clamp(36px,4.4vw,54px)!important}
-.filmLeg{font:400 clamp(22px,2.4vw,28px)/1.35 "Kaushan Script",cursive;color:var(--amber);margin:0 0 12px}
+.filmLeg{font:400 clamp(24px,2.6vw,32px)/1.3 "Kaushan Script",cursive;color:var(--amber);margin:0 0 12px}
 .filmSub{color:var(--soft);font-size:17px;margin:0 0 20px}
-@media(max-width:820px){.film,.film.portrait{grid-template-columns:minmax(0,1fr)}.film.portrait .filmBox{max-width:380px;margin:auto}}
+.fnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.fnav[hidden]{display:none}
+.fbtn{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;line-height:1;font-weight:800;box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;padding-bottom:4px;transition:transform .15s,box-shadow .15s}
+.fbtn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}.fbtn:disabled{opacity:.3;pointer-events:none}
+.dots{display:flex;gap:10px}
+.dots button{width:14px;height:16px;border:0;padding:0;background:var(--ink);opacity:.25;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transition:transform .2s,opacity .2s}
+.dots button[aria-current=true]{opacity:1;background:var(--honey);transform:scale(1.5)}
+@media(max-width:820px){.slides{align-items:flex-start}.slide,.slide.portrait{grid-template-columns:minmax(0,1fr);gap:20px;align-content:start}.slide.portrait .filmBox{max-width:340px;width:100%;margin:auto}.filmTxt{text-align:center}}
 .yt{position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#1d1a17 center/cover no-repeat;color:#fff;cursor:pointer}
 .yt::before{content:"";position:absolute;inset:0;background:#0006}
 .yt span{position:relative;display:inline-flex;align-items:center;gap:10px;background:var(--red);border-radius:999px;padding:12px 22px;font-weight:800}
 .yt small{position:absolute;left:0;right:0;bottom:10px;color:#fffc;font-size:12px}
-.filmLeg{color:var(--soft);margin:10px 0 0}
-.autres{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;align-items:start}
-.autres figure{margin:0;background:#fff;padding:10px;border-radius:22px;box-shadow:0 16px 32px #1d1a172e}
-.autres figure .filmBox{border-width:4px;border-radius:16px}
-.autres figure.portrait .filmBox{border-radius:24px;border-width:7px}
-.autres figure video{max-height:60vh}
-.autres figcaption{font:400 20px/1.35 "Kaushan Script",cursive;text-align:center;padding:8px 4px 2px;min-height:1.35em}
-.autresV[hidden]{display:none!important}
 .mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:20px;padding:10px 4px}
 .mosaic button{border:0;background:#fff;padding:10px 10px 4px;border-radius:6px;box-shadow:0 16px 32px #1d1a172e;text-align:center;transition:transform .3s;display:flex;flex-direction:column}
 .mosaic button:nth-child(odd){transform:rotate(-1.4deg)}.mosaic button:nth-child(even){transform:rotate(1.4deg)}
@@ -445,18 +449,8 @@ footer .admin:hover{background:#ffffff14}
  </div>
  <div class="histoire" id="histoire" hidden>
   <div class="film rv" id="film" hidden>
-   <div class="filmBox" id="filmBox"></div>
-   <div class="filmTxt">
-    <span class="kick">En vidéo</span>
-    <h3 data-txt="film.titre" data-lbl="Vidéo : titre">De la ruche au pot</h3>
-    <p class="filmLeg" id="filmLeg"></p>
-    <p class="filmSub" data-txt="film.texte" data-lbl="Vidéo : texte">Pas de mise en scène : c'est notre rucher, nos abeilles et nos gestes de tous les jours. Ce que vous voyez ici, c'est ce qui finit dans votre pot.</p>
-    <a class="cta" href="#boutique">Goûter notre miel</a>
-   </div>
-  </div>
-  <div class="autresV rv" id="autresV" hidden>
-   <h3 data-txt="videos.titre" data-lbl="Autres vidéos : titre">Encore un peu de rucher</h3>
-   <div class="autres" id="autres"></div>
+   <div class="slides" id="slides" aria-roledescription="carrousel" aria-label="Nos vidéos"></div>
+   <div class="fnav" id="fnav" hidden><button type="button" class="fbtn" id="fPrev" aria-label="Vidéo précédente">‹</button><div class="dots" id="dots"></div><button type="button" class="fbtn" id="fNext" aria-label="Vidéo suivante">›</button></div>
   </div>
   <div class="rucher rv" id="rucher" hidden>
    <h3 data-txt="rucher.titre" data-lbl="Galerie : titre">Au rucher, au fil des saisons</h3>
@@ -821,21 +815,38 @@ function histoire(){
   else{box.innerHTML=`<button type="button" class="yt" style="background-image:url('https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg')"><span>▶ Regarder la vidéo</span><small>Lecture sur YouTube</small></button>`;
    box.querySelector(".yt").addEventListener("click",()=>{box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0" title="Vidéo de fabrication" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`})}};
  if(vids.length){
-  // la 1re en grand (cadre téléphone si elle est verticale), les autres en dessous
-  lecteur($("#filmBox"),vids[0],port=>$("#film").classList.toggle("portrait",port));
-  $("#filmLeg").textContent=vids[0].leg||"";$("#film").hidden=false;
-  if(vids.length>1){const g=$("#autres");g.innerHTML=vids.slice(1).map(()=>`<figure><div class="filmBox"></div><figcaption></figcaption></figure>`).join("");
-   g.querySelectorAll("figure").forEach((f,i)=>{const v=vids[i+1];lecteur(f.querySelector(".filmBox"),v,port=>f.classList.toggle("portrait",port));f.querySelector("figcaption").textContent=v.leg||""});
-   $("#autresV").hidden=false}
+  // défilement : chaque vidéo avec son texte ; flèches, points, glisser au doigt ; à la fin d'une vidéo on passe à la suivante
+  const TX=CAT.textes||{},titre=TX["film.titre"]||"De la ruche au pot",
+   sous=TX["film.texte"]||"Pas de mise en scène : c'est notre rucher, nos abeilles et nos gestes de tous les jours. Ce que vous voyez ici, c'est ce qui finit dans votre pot.";
+  const sl=$("#slides"),n=vids.length;
+  sl.innerHTML=vids.map((v,i)=>`<div class="slide" role="group" aria-label="${i+1} / ${n}"><div class="filmBox"></div><div class="filmTxt">
+   <span class="kick">En vidéo${n>1?`<b data-notr>${i+1}/${n}</b>`:""}</span>
+   <h3 ${i?"":'data-txt="film.titre" data-lbl="Vidéo : titre"'}>${esc(titre)}</h3><p class="filmLeg"></p>
+   <p class="filmSub" ${i?"":'data-txt="film.texte" data-lbl="Vidéo : texte"'}>${esc(sous)}</p><a class="cta" href="#boutique">Goûter notre miel</a></div></div>`).join("");
+  const slides=[...sl.children];
+  slides.forEach((d,i)=>{lecteur(d.querySelector(".filmBox"),vids[i],port=>d.classList.toggle("portrait",port));d.querySelector(".filmLeg").textContent=vids[i].leg||""});
+  let cur=0;
+  const marque=i=>{cur=i;$("#dots").querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-current",k===i));$("#fPrev").disabled=i===0;$("#fNext").disabled=i===n-1};
+  const aller=(i,jouer)=>{i=Math.max(0,Math.min(n-1,i));sl.scrollTo({left:slides[i].offsetLeft-sl.offsetLeft,behavior:"smooth"});marque(i);
+   sl.querySelectorAll("video").forEach((v,k)=>{if(k!==i)v.pause()});
+   if(jouer){const v=slides[i].querySelector("video");v&&v.play().catch(()=>{})}};
+  if(n>1){$("#dots").innerHTML=vids.map((_,i)=>`<button type="button" aria-label="Vidéo ${i+1}"></button>`).join("");
+   $("#dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)aller([...$("#dots").children].indexOf(b))});
+   $("#fPrev").addEventListener("click",()=>aller(cur-1));$("#fNext").addEventListener("click",()=>aller(cur+1));
+   // au doigt : on suit la vidéo affichée
+   let t;sl.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(sl.scrollLeft/(slides[1].offsetLeft-slides[0].offsetLeft));if(i!==cur){marque(i);sl.querySelectorAll("video").forEach((v,k)=>{if(k!==i)v.pause()})}},120)});
+   slides.forEach((d,i)=>{const v=d.querySelector("video");v&&v.addEventListener("ended",()=>{if(i<n-1)aller(i+1,true)})});
+   marque(0);$("#fnav").hidden=false}
+  $("#film").hidden=false;
   // une seule vidéo joue à la fois
-  document.querySelectorAll("#histoire video").forEach(v=>v.addEventListener("play",()=>document.querySelectorAll("#histoire video").forEach(o=>o!==v&&o.pause())))}
+  sl.querySelectorAll("video").forEach(v=>v.addEventListener("play",()=>sl.querySelectorAll("video").forEach(o=>o!==v&&o.pause())))}
  if(gal.length>1){
   $("#strip").innerHTML=gal.map((g,i)=>i?`<button type="button" data-z="${i}"><img src="${esc(media(g.img))}" alt="${esc(g.leg||"Photo du rucher")}" loading="lazy"><span>${esc(g.leg||"")}</span></button>`:"").join("");
   $("#strip").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const g=gal[b.dataset.z];
    $("#zoomImg").src=media(g.img);$("#zoomImg").alt=g.leg||"";$("#zoomLeg").textContent=g.leg||"";const d=$("#zoom");d.showModal?d.showModal():d.setAttribute("open","")});
   $("#rucher").hidden=false}
  if(H.promesse){$("#promesse").hidden=false;$("#promPhotos").hidden=!(gal.length||vids.length)}
- $("#histoire").hidden=$("#film").hidden&&$("#autresV").hidden&&$("#rucher").hidden&&$("#promesse").hidden;
+ $("#histoire").hidden=$("#film").hidden&&$("#rucher").hidden&&$("#promesse").hidden;
 }
 $("#zoomX").addEventListener("click",()=>$("#zoom").close?$("#zoom").close():$("#zoom").removeAttribute("open"));
 $("#zoom").addEventListener("click",e=>{if(e.target.id==="zoom")$("#zoomX").click()});

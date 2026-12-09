@@ -347,4 +347,7 @@ D = [
 ("Pas de mise en scène : c'est notre rucher, nos abeilles et nos gestes de tous les jours. Ce que vous voyez ici, c'est ce qui finit dans votre pot.","Nothing staged: this is our apiary, our bees and our everyday work. What you see here is what ends up in your jar.","Nichts inszeniert: Das ist unser Bienenstand, unsere Bienen und unsere tägliche Arbeit. Was Sie hier sehen, landet in Ihrem Glas.","Niente messa in scena: è il nostro apiario, le nostre api e i nostri gesti di ogni giorno. Quello che vedete qui finisce nel vostro vasetto.","Nada preparado: es nuestro colmenar, nuestras abejas y nuestro trabajo diario. Lo que ves aquí es lo que acaba en tu tarro."),
 ("Goûter notre miel","Taste our honey","Unseren Honig probieren","Assaggia il nostro miele","Prueba nuestra miel"),
 ("Encore un peu de rucher","A little more from the apiary","Noch ein bisschen Bienenstand","Ancora un po' di apiario","Un poco más de colmenar"),
+("Vidéo précédente","Previous video","Vorheriges Video","Video precedente","Vídeo anterior"),
+("Vidéo suivante","Next video","Nächstes Video","Video successivo","Vídeo siguiente"),
+("Nos vidéos","Our videos","Unsere Videos","I nostri video","Nuestros vídeos"),
 ]
