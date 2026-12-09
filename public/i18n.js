@@ -19,7 +19,8 @@
     // si l'adresse ne change que par son ancre (#nous, #boutique…), le navigateur ne recharge pas : on force le rechargement
     set(l) { try { localStorage.setItem("tbf-lang", l) } catch (e) {} const u = new URL(location.href); u.searchParams.delete("lang");
       if (u.toString().split("#")[0] === location.href.split("#")[0]) location.reload(); else location.href = u.toString() },
-    add(map) { Object.assign(I18N.extra, map || {}); if (I18N.pret) passe(document.documentElement) },
+    // en français rien à traduire (et passe() n'existe pas encore : l'appeler plantait la suite du chargement)
+    add(map) { Object.assign(I18N.extra, map || {}); if (I18N.pret && LANG !== "fr") passe(document.documentElement) },
     t: s => s,
   };
   document.documentElement.lang = LANG;
