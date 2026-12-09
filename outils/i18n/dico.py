@@ -343,4 +343,7 @@ D = [
 ("Fermer","Close","Schließen","Chiudi","Cerrar"),
 ("Qui fait votre miel ?","Who makes your honey?","Wer macht Ihren Honig?","Chi fa il vostro miele?","¿Quién hace tu miel?"),
 ("Faire connaissance →","Meet us →","Kennenlernen →","Conosciamoci →","Conócenos →"),
+("En vidéo","On video","Im Video","In video","En vídeo"),
+("Pas de mise en scène : c'est notre rucher, nos abeilles et nos gestes de tous les jours. Ce que vous voyez ici, c'est ce qui finit dans votre pot.","Nothing staged: this is our apiary, our bees and our everyday work. What you see here is what ends up in your jar.","Nichts inszeniert: Das ist unser Bienenstand, unsere Bienen und unsere tägliche Arbeit. Was Sie hier sehen, landet in Ihrem Glas.","Niente messa in scena: è il nostro apiario, le nostre api e i nostri gesti di ogni giorno. Quello che vedete qui finisce nel vostro vasetto.","Nada preparado: es nuestro colmenar, nuestras abejas y nuestro trabajo diario. Lo que ves aquí es lo que acaba en tu tarro."),
+("Goûter notre miel","Taste our honey","Unseren Honig probieren","Assaggia il nostro miele","Prueba nuestra miel"),
 ]
