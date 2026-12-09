@@ -104,6 +104,19 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
 .ia-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.ia-row:first-child{border-top:0}
 .ia-row img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.ia-row p{margin:4px 0 8px}.ia-row.fait{opacity:.85}.ia-row.av{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.ia-row.av .ia-pics{grid-template-columns:1fr 1fr}.ia-row.av img{width:100%;height:auto;aspect-ratio:4/3}
 .ia-pics a{position:relative;display:block}.ia-pics .bef{position:absolute;left:6px;bottom:6px;background:#5f574e;color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
+/* onglet « Notre histoire » */
+.why{background:#fff7e6;border:1px solid #f0d9a8;border-radius:14px;padding:12px 14px;font-size:15px}
+.idees{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}.idees li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+.pers{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fffdf8}
+.pers .ph{width:110px;height:132px;border-radius:10px;background:#f3ead9 center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center;cursor:pointer;border:2px dashed #e5d6b8}
+.pers .ph.on{border:0}.pers label{margin-top:0}.pers .del{justify-self:end}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.gal img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.gal input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;min-height:40px}
+.gal .gb{display:flex;justify-content:space-between;border-top:1px solid var(--line)}.gal .gb button{border:0;background:none;min-height:38px;flex:1;font-size:16px}.gal .gb button:last-child{color:var(--red)}
+.vid video,.vid iframe{width:100%;max-height:360px;border-radius:12px;background:#1d1a17;margin-top:10px;border:0}.vid iframe{aspect-ratio:16/9}
+.saveBar{position:sticky;bottom:0;background:#fffdf8ee;backdrop-filter:blur(6px);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line)}
 .btn.ok{background:var(--pine);color:#fff}.st-av{background:#e6efe9;color:var(--pine)}.st-ia{background:#fff1d6;color:#8a5a12}
 .redo{margin-top:8px}.redo .btn{margin-top:8px}.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:14px;padding:4px 0;margin-top:4px;cursor:pointer}.ia-pics{display:grid;gap:6px;align-content:start}.ia-pics .after{position:relative;display:block}.ia-pics .after span{position:absolute;left:6px;bottom:6px;background:var(--pine);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:1px 8px}
 .ia-row details{margin-bottom:8px}.ia-row summary{cursor:pointer;font-weight:700}.ia-row textarea{font:13px/1.4 ui-monospace,monospace;margin-top:6px}
@@ -139,6 +152,7 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
  <nav class="tabs" role="tablist" style="width:100%">
   <button class="tab" role="tab" data-t="cmd" aria-selected="true">Commandes <b id="nbPrep">0</b></button>
   <button class="tab" role="tab" data-t="prod" aria-selected="false">Produits et prix</button>
+  <button class="tab" role="tab" data-t="hist" aria-selected="false">Notre histoire</button>
   <button class="tab" role="tab" data-t="textes" aria-selected="false">Textes du site</button>
   <button class="tab" role="tab" data-t="news" aria-selected="false">Newsletter <b id="nbNews" style="background:var(--pine)">0</b></button>
   <button class="tab" role="tab" data-t="idees" aria-selected="false">Idées et demandes</button>
@@ -271,6 +285,62 @@ a.tel{font-weight:700;color:var(--deep);white-space:nowrap}
   <div class="card"><h2>Mes produits</h2><div class="plist" id="plist"></div></div>
  </section>
 
+ <section class="panel" id="p-hist">
+  <div class="card">
+   <h2>Notre histoire</h2>
+   <p class="why"><b>Pourquoi c’est important :</b> quand on achète du miel local, on veut voir <b>qui</b> le fait, <b>où</b>, et <b>comment</b>. Sans visages, sans lieu et sans vraies photos, le site peut passer pour du revendeur, surtout avec tout le miel importé vendu comme « français ». Vos vraies photos et une petite vidéo, même faites au téléphone, rassurent bien plus qu’une belle image.</p>
+   <p class="muted" style="margin-bottom:0">Tout ce que vous remplissez ici apparaît dans « Qui sommes-nous » et, avec votre portrait, tout en haut du site (« Faire connaissance »). Ce qui reste vide n’apparaît pas.</p>
+  </div>
+  <div class="card">
+   <h2>Qui êtes-vous ?</h2>
+   <p class="muted" style="margin-top:-4px">Une photo de vous au rucher, en tenue ou non, votre prénom, et une phrase à vous.</p>
+   <div id="hPers"></div>
+   <button type="button" class="btn ghost" id="hPersAdd" style="margin-top:10px">+ Ajouter une personne</button>
+   <input type="file" id="hPersFile" accept="image/*" hidden>
+  </div>
+  <div class="card">
+   <h2>Votre histoire, en quelques lignes</h2>
+   <p class="muted" style="margin-top:-4px">Comment vous avez commencé, ce que vous aimez dans ce métier, une anecdote… Écrivez comme vous parlez.</p>
+   <label for="hT1">1er paragraphe</label><textarea id="hT1" rows="4" maxlength="1200"></textarea>
+   <label for="hT2">2e paragraphe</label><textarea id="hT2" rows="4" maxlength="1200"></textarea>
+  </div>
+  <div class="card">
+   <h2>Le rucher</h2>
+   <div class="grid2">
+    <div><label for="hLieu">Où sont vos ruches ?</label><input id="hLieu" maxlength="120" placeholder="Sainte-Euphémie, entre prés et vergers"></div>
+    <div><label for="hRuches">Nombre de ruches</label><input id="hRuches" maxlength="20" inputmode="numeric" placeholder="ex : 40"></div>
+    <div><label for="hDepuis">Au rucher depuis (année)</label><input id="hDepuis" maxlength="20" inputmode="numeric" placeholder="ex : 2016"></div>
+    <div><label for="hNapi">N° d’apiculteur (NAPI)</label><input id="hNapi" maxlength="30" placeholder="ex : A1234567"></div>
+   </div>
+   <label for="hFleurs">Fleurs butinées</label><input id="hFleurs" maxlength="160" placeholder="acacia, tilleul, châtaignier, fleurs des prés…">
+   <p class="muted" style="font-size:.88em;margin:8px 0 0">Le n° NAPI est celui reçu en déclarant vos ruches. Il est public et prouve que vous êtes bien apicultrice déclarée : c’est l’argument le plus fort contre le doute « miel importé ».</p>
+  </div>
+  <div class="card vid">
+   <h2>Vidéo de fabrication</h2>
+   <p class="muted" style="margin-top:-4px">Une courte vidéo au téléphone suffit : ouverture d’une ruche, désoperculation, extraction, mise en pot, une bougie coulée… Le vrai geste, pas besoin d’être parfait.</p>
+   <div class="picks" style="justify-content:flex-start"><label class="btn ghost">Choisir une vidéo<input id="hVidFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden></label><label class="btn ghost">Filmer<input id="hVidCam" type="file" accept="video/*" capture="environment" hidden></label></div>
+   <label for="hYt">ou lien YouTube (pour une vidéo de plus de 30 secondes)</label><input id="hYt" maxlength="200" placeholder="https://youtu.be/…">
+   <label for="hVidLeg">Une phrase sous la vidéo</label><input id="hVidLeg" maxlength="160" placeholder="La récolte de juillet, de la ruche au pot.">
+   <div id="hVidBox"></div>
+   <p class="muted" style="font-size:.88em;margin:8px 0 0">Envoi direct : 25 Mo maximum (environ 30 secondes). Plus long : mettez la vidéo sur YouTube en « non répertoriée » et collez le lien.</p>
+   <p class="err" id="hVidErr" role="alert"></p>
+  </div>
+  <div class="card">
+   <h2>Photos du rucher et de la fabrication</h2>
+   <p class="muted" style="margin-top:-4px">Vos vraies photos, une petite légende sous chacune. La première sert aussi de photo à côté de « Qui sommes-nous ».</p>
+   <ul class="idees"><li>vous au rucher</li><li>un cadre plein de miel</li><li>les ruches dans le paysage</li><li>abeilles sur une fleur</li><li>la désoperculation</li><li>l’extracteur</li><li>la mise en pot</li><li>le pain d’épices qui sort du four</li><li>les bougies qu’on coule</li><li>votre marché ou votre stand</li></ul>
+   <div class="picks" style="justify-content:flex-start;margin-top:12px"><label class="btn ghost">Ajouter des photos<input id="hGalFile" type="file" accept="image/*" multiple hidden></label><label class="btn ghost">Prendre une photo<input id="hGalCam" type="file" accept="image/*" capture="environment" hidden></label></div>
+   <div class="gal" id="hGal"></div>
+   <p class="err" id="hGalErr" role="alert"></p>
+  </div>
+  <div class="card">
+   <h2>Notre promesse</h2>
+   <label class="check" style="margin-top:0"><input type="checkbox" id="hProm"> Afficher « Notre promesse » sur le site</label>
+   <label for="hPromT">Texte (à garder seulement si c’est vrai pour vous)</label><textarea id="hPromT" rows="3" maxlength="600"></textarea>
+  </div>
+  <div class="saveBar"><button type="button" class="btn dark" id="hSave">Enregistrer et mettre en ligne</button><a class="btn ghost" href="/#nous" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none">Voir sur le site</a><span class="muted" id="hMsg"></span></div>
+ </section>
+
  <section class="panel" id="p-textes">
   <div class="card" style="max-width:620px">
    <h2>Textes du site</h2>
@@ -362,18 +432,18 @@ function demoApi(path,opt){
   if(opt.method==="DELETE"){demoData.products=demoData.products.filter(x=>x.id!==new URLSearchParams(path.split("?")[1]).get("id"));return {ok:true}}
   return {products:demoData.products,categories:demoData.cats}}
  if(path.startsWith("/api/admin/notes")){if(opt.method==="POST"){if(b.id){demoData.notes.find(n=>n.id===b.id).statut=b.statut}else demoData.notes.unshift({id:Date.now(),created_at:new Date().toISOString().slice(0,19).replace("T"," "),type:b.type,texte:b.texte,statut:"nouveau"})}return {notes:demoData.notes}}
- if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.rib){const iban=String(b.rib.iban).replace(/\s+/g,"").toUpperCase();demoData.rib={...b.rib,iban,bic:String(b.rib.bic||"").toUpperCase()};return {ok:true,rib:demoData.rib}}if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{},rib:demoData.rib||null}}
+ if(path==="/api/admin/settings"){if(opt.method==="POST"){if(b.rib){const iban=String(b.rib.iban).replace(/\s+/g,"").toUpperCase();demoData.rib={...b.rib,iban,bic:String(b.rib.bic||"").toUpperCase()};return {ok:true,rib:demoData.rib}}if(b.histoire){demoData.histoire=b.histoire;return {ok:true,histoire:b.histoire}}if(b.textes)demoData.textes=b.textes;else demoData.fete=b.fete}return {fete:demoData.fete||"auto",textes:demoData.textes||{},histoire:demoData.histoire||{},rib:demoData.rib||null}}
  if(path.startsWith("/api/admin/newsletter")){demoData.nl=demoData.nl||{inscrits:[{email:"claire.m@exemple.fr",created_at:"2026-11-28 18:12:00",source:"commande"},{email:"julien.r@exemple.fr",created_at:"2026-11-20 09:40:00",source:"site"}],envois:[{id:1,created_at:"2026-12-03 10:00:00",sujet:"toto balke avblala",envoyes:1}],envoi:false};
   if(opt.method==="DELETE"){const q=new URLSearchParams(path.split("?")[1]);if(q.get("id"))demoData.nl.envois=demoData.nl.envois.filter(x=>String(x.id)!==q.get("id"));else demoData.nl.inscrits=demoData.nl.inscrits.filter(x=>x.email!==q.get("email"))}return demoData.nl}
  if(path.startsWith("/api/admin/livraison")){demoData.lv=demoData.lv||{actif:true,minimum:3000,gratuit:7000,emballage:300,coutCarton:50,grille:[{max:1000,p:650},{max:2000,p:850},{max:5000,p:1690},{max:10000,p:1690},{max:25000,p:2690}],cout:[{max:1000,p:599},{max:2000,p:799},{max:5000,p:1599},{max:10000,p:1599},{max:25000,p:2599}],paysActifs:["BE","LU","NL","ES","IT","PT","DE","AT"],gratuitEurope:0,zones:{benelux:{nom:"Belgique, Luxembourg, Pays-Bas",pays:["BE","LU","NL"],grille:[{max:2000,p:750},{max:8000,p:1150},{max:25000,p:1690}],cout:[{max:2000,p:699},{max:8000,p:1079},{max:25000,p:1649}]},sud:{nom:"Espagne, Italie, Allemagne, Autriche",pays:["ES","IT","DE","AT"],grille:[{max:2000,p:890},{max:8000,p:1190},{max:25000,p:1750}],cout:[{max:2000,p:839},{max:8000,p:1139},{max:25000,p:1699}]},portugal:{nom:"Portugal",pays:["PT"],grille:[{max:2000,p:990},{max:8000,p:1250},{max:25000,p:1790}],cout:[{max:2000,p:930},{max:8000,p:1163},{max:25000,p:1749}]}}};
   if(opt.method==="POST")Object.assign(demoData.lv,b);return {livraison:demoData.lv}}
- if(path==="/api/admin/photo")return {path:URL.createObjectURL(opt.body)};
+ if(path==="/api/admin/photo"||path==="/api/admin/media")return {path:URL.createObjectURL(opt.body)};
  return {ok:true};
 }
 
 // --- connexion ---
 function showLogin(){$("#app").hidden=true;$("#login").hidden=false}
-async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadRetrait(),loadMail(),loadEtiquette()])}
+async function showApp(){$("#login").hidden=true;$("#app").hidden=false;$("#demo").hidden=!DEMO;await Promise.all([loadNews(),loadOrders(),loadLivraison(),loadProducts().then(loadNotes),loadFete(),loadHistoire(),loadRetrait(),loadMail(),loadEtiquette()])}
 async function loadFete(){$("#fete").value=(await api("/api/admin/settings")).fete}
 $("#feteSave").addEventListener("click",async()=>{$("#feteMsg").textContent="";
  try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({fete:$("#fete").value})});$("#feteMsg").textContent="C’est en ligne ✓"}catch(err){$("#feteMsg").textContent=err.message}});
@@ -387,6 +457,65 @@ function googleLogin(clientId){
  s.onerror=()=>{$("#gErr").textContent="Impossible de charger Google. Vérifiez la connexion internet."};
  document.head.appendChild(s);
 }
+
+// --- « Notre histoire » : portraits, rucher, vidéo de fabrication, galerie (affiché dans « Qui sommes-nous ») ---
+const H_DEF={t1:"Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.",
+ t2:"Avec ce miel, nous cuisinons des recettes simples et gourmandes, comme à la maison. Two Bees Free, c'est un travail de passion, et chaque commande nous fait chaud au cœur.",
+ prom:"Tout le miel vendu ici vient de nos ruches : nous le récoltons et le mettons en pot nous-mêmes. Nous n'achetons pas de miel pour le revendre."};
+let H={personnes:[],galerie:[],video:null},HT={},hPhotoPour=null;
+const isVid=p=>/\.(mp4|webm|mov)$/.test(p||"")||/^blob:/.test(p||"")&&H.video&&H.video.src===p;
+async function loadHistoire(){const j=await api("/api/admin/settings");H={personnes:[],galerie:[],video:null,...(j.histoire||{})};HT=j.textes||{};
+ if(!H.personnes.length)H.personnes=[{prenom:"",role:"Apicultrice",photo:"",mot:""}];
+ $("#hT1").value=HT["nous.texte1"]||H_DEF.t1;$("#hT2").value=HT["nous.texte2"]||H_DEF.t2;$("#hPromT").value=HT["promesse.texte"]||H_DEF.prom;
+ for(const [id,k] of [["hLieu","lieu"],["hRuches","ruches"],["hDepuis","depuis"],["hFleurs","fleurs"],["hNapi","napi"],["hVidLeg","videoLeg"]])$("#"+id).value=H[k]||"";
+ $("#hYt").value=H.video&&H.video.yt?"https://youtu.be/"+H.video.yt:"";$("#hProm").checked=!!H.promesse;drawHist()}
+function drawHist(){
+ $("#hPers").innerHTML=H.personnes.map((p,i)=>`<div class="pers"><div class="ph${p.photo?" on":""}" data-pph="${i}" role="button" tabindex="0" ${p.photo?`style="background-image:url('${esc(imgUrl(p.photo))}')"`:""}>${p.photo?"":"Ajouter<br>une photo"}</div>
+  <div><label>Prénom</label><input data-pf="prenom" data-i="${i}" maxlength="40" value="${esc(p.prenom)}" placeholder="votre prénom">
+  <label>Ce que vous faites</label><input data-pf="role" data-i="${i}" maxlength="60" value="${esc(p.role)}" placeholder="Apicultrice">
+  <label>Un mot de vous</label><input data-pf="mot" data-i="${i}" maxlength="300" value="${esc(p.mot)}" placeholder="J’ai ouvert ma première ruche avec mon grand-père…">
+  ${H.personnes.length>1?`<button type="button" class="btn ghost del" data-pdel="${i}" style="margin-top:8px;min-height:36px">Retirer</button>`:""}</div></div>`).join("");
+ $("#hPersAdd").hidden=H.personnes.length>=3;
+ $("#hGal").innerHTML=H.galerie.map((g,i)=>`<figure><img src="${esc(imgUrl(g.img))}" alt=""><input data-gl="${i}" maxlength="120" value="${esc(g.leg)}" placeholder="Légende"><div class="gb"><button type="button" data-gm="${i}" data-d="-1" aria-label="Avancer">←</button><button type="button" data-gm="${i}" data-d="1" aria-label="Reculer">→</button><button type="button" data-gx="${i}" aria-label="Retirer">✕</button></div></figure>`).join("");
+ const v=H.video,box=$("#hVidBox");
+ box.innerHTML=v&&v.src?`<video controls playsinline preload="metadata" src="${esc(imgUrl(v.src))}"></video><button type="button" class="btn ghost" id="hVidDel" style="margin-top:8px">Retirer la vidéo</button>`
+  :v&&v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?rel=0" title="Aperçu" allowfullscreen></iframe>`:"";
+}
+$("#hPers").addEventListener("input",e=>{const f=e.target.dataset.pf;if(f)H.personnes[e.target.dataset.i][f]=e.target.value});
+$("#hPers").addEventListener("click",e=>{const ph=e.target.closest("[data-pph]");if(ph){hPhotoPour=+ph.dataset.pph;$("#hPersFile").click();return}
+ const d=e.target.closest("[data-pdel]");if(d){H.personnes.splice(+d.dataset.pdel,1);drawHist()}});
+$("#hPersAdd").addEventListener("click",()=>{H.personnes.push({prenom:"",role:"",photo:"",mot:""});drawHist()});
+$("#hPersFile").addEventListener("change",async()=>{const f=$("#hPersFile").files[0];$("#hPersFile").value="";if(!f||hPhotoPour==null)return;
+ try{$("#hMsg").textContent="Envoi de la photo…";const b=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:b,headers:{"content-type":b.type}});H.personnes[hPhotoPour].photo=j.path;$("#hMsg").textContent="";drawHist()}catch(err){$("#hMsg").textContent=err.message}});
+async function addGal(files){$("#hGalErr").textContent="";
+ for(const f of [...files].slice(0,16-H.galerie.length)){if(!/^image\//.test(f.type))continue;
+  try{$("#hGalErr").textContent="Envoi des photos…";const b=await shrink(f);const j=await api("/api/admin/photo",{method:"POST",body:b,headers:{"content-type":b.type}});H.galerie.push({img:j.path,leg:""});drawHist()}catch(err){$("#hGalErr").textContent=err.message;return}}
+ $("#hGalErr").textContent=H.galerie.length>=16?"16 photos maximum.":""}
+$("#hGalFile").addEventListener("change",()=>{addGal($("#hGalFile").files);$("#hGalFile").value=""});
+$("#hGalCam").addEventListener("change",()=>{addGal($("#hGalCam").files);$("#hGalCam").value=""});
+$("#hGal").addEventListener("input",e=>{const i=e.target.dataset.gl;if(i!=null)H.galerie[i].leg=e.target.value});
+$("#hGal").addEventListener("click",e=>{const x=e.target.closest("[data-gx]");if(x){H.galerie.splice(+x.dataset.gx,1);return drawHist()}
+ const m=e.target.closest("[data-gm]");if(m){const i=+m.dataset.gm,j=i+ +m.dataset.d;if(j<0||j>=H.galerie.length)return;[H.galerie[i],H.galerie[j]]=[H.galerie[j],H.galerie[i]];drawHist()}});
+async function sendVid(f){$("#hVidErr").textContent="";if(!f)return;
+ if(!/^video\//.test(f.type)){$("#hVidErr").textContent="Ce fichier n’est pas une vidéo.";return}
+ if(f.size>25*1024*1024){$("#hVidErr").textContent=`Vidéo trop lourde (${Math.round(f.size/1048576)} Mo, 25 Mo maximum). Coupez-la à 20-30 secondes, ou mettez-la sur YouTube et collez le lien.`;return}
+ const type=/quicktime|mov/i.test(f.type)||/\.mov$/i.test(f.name)?"video/quicktime":/webm/.test(f.type)?"video/webm":"video/mp4";
+ try{$("#hVidErr").textContent="Envoi de la vidéo… (cela peut prendre une minute)";const j=await api("/api/admin/media",{method:"POST",body:f,headers:{"content-type":type}});H.video={src:j.path};$("#hYt").value="";$("#hVidErr").textContent="";drawHist()}catch(err){$("#hVidErr").textContent=err.message}}
+$("#hVidFile").addEventListener("change",()=>{sendVid($("#hVidFile").files[0]);$("#hVidFile").value=""});
+$("#hVidCam").addEventListener("change",()=>{sendVid($("#hVidCam").files[0]);$("#hVidCam").value=""});
+$("#hVidBox").addEventListener("click",e=>{if(e.target.id==="hVidDel"){H.video=null;drawHist()}});
+$("#hYt").addEventListener("change",()=>{const v=$("#hYt").value.trim(),m=v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+ $("#hVidErr").textContent=v&&!m?"Ce lien YouTube n’est pas reconnu.":"";if(m)H.video={yt:m[1]};else if(!v&&H.video&&H.video.yt)H.video=null;drawHist()});
+$("#hSave").addEventListener("click",async()=>{const msg=$("#hMsg");msg.textContent="Enregistrement…";
+ const val=id=>$("#"+id).value.trim();
+ const h={...H,lieu:val("hLieu"),ruches:val("hRuches"),depuis:val("hDepuis"),fleurs:val("hFleurs"),napi:val("hNapi"),videoLeg:val("hVidLeg"),promesse:$("#hProm").checked,
+  personnes:H.personnes.filter(p=>p.prenom.trim()),galerie:H.galerie};
+ if(H.personnes.some(p=>!p.prenom.trim()&&(p.photo||p.mot.trim()))){msg.textContent="Indiquez le prénom de chaque personne.";return}
+ // textes : on garde ceux des autres rubriques, on ne stocke que ce qui diffère de l'original
+ const t={...HT};for(const [k,id,def] of [["nous.texte1","hT1",H_DEF.t1],["nous.texte2","hT2",H_DEF.t2],["promesse.texte","hPromT",H_DEF.prom]]){const v=val(id);if(v&&v!==def)t[k]=v;else delete t[k]}
+ try{const j=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({histoire:h})});
+  await api("/api/admin/settings",{method:"POST",body:JSON.stringify({textes:t})});HT=t;
+  H={...j.histoire};if(!H.personnes.length)H.personnes=[{prenom:"",role:"Apicultrice",photo:"",mot:""}];drawHist();msg.textContent="C’est en ligne ✓"}catch(err){msg.textContent=err.message}});
 
 // --- onglets ---
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{

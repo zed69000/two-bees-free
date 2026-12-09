@@ -217,6 +217,47 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 .hex{transition:transform .4s}.step:hover .hex{transform:rotate(30deg)}
 /* qui sommes-nous */
 .about .side{display:grid;gap:22px}
+/* l'apicultrice : portraits, rucher, vidéo, galerie (rempli depuis l'onglet « Notre histoire » de la gestion) */
+.meet{display:flex;align-items:center;gap:12px;margin-top:14px;max-width:360px;padding:8px 18px 8px 8px;background:#fff;border:2px solid var(--ink);border-radius:999px;text-decoration:none;box-shadow:0 6px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.meet:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--ink)}
+.meet img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--honey);flex:none}
+.meet span{display:grid;line-height:1.25}.meet b{font:400 22px/1.1 "Kaushan Script",cursive}.meet small{color:var(--soft);font-size:14px}
+.meet i{margin-left:auto;font-style:normal;font-weight:800;color:var(--red);white-space:nowrap;font-size:14px}
+.gens{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0 10px}
+.gens figure{margin:0;display:flex;gap:14px;align-items:center;flex:1 1 240px;max-width:400px}
+.gens img{width:108px;height:128px;object-fit:cover;border-radius:6px;background:#fff;padding:6px 6px 16px;box-shadow:0 12px 24px #1d1a1733;transform:rotate(-3deg);flex:none}
+.gens figure:nth-child(2) img{transform:rotate(3deg)}
+.gens figcaption b{display:block;font:400 30px/1 "Kaushan Script",cursive}
+.gens figcaption small{display:block;color:var(--amber);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px;margin-top:4px}
+.gens figcaption q{display:block;margin-top:6px;color:var(--soft);font-style:italic;font-size:15px}
+.faits{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.faits li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;box-shadow:var(--shadow)}
+.faits li b{color:var(--ink)}.faits li span{color:var(--soft)}
+.histoire{grid-column:1/-1;display:grid;gap:34px;margin-top:10px}
+.histoire h3{font:400 30px/1.1 "Kaushan Script",cursive;margin:0 0 14px;transform:rotate(-1.5deg);transform-origin:left}
+.film{max-width:880px}
+.filmBox{position:relative;background:#1d1a17;border-radius:18px;overflow:hidden;box-shadow:0 20px 40px #1d1a1733;display:grid;place-items:center}
+.filmBox video{display:block;width:100%;max-height:78vh;background:#1d1a17}
+.filmBox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.yt{position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#1d1a17 center/cover no-repeat;color:#fff;cursor:pointer}
+.yt::before{content:"";position:absolute;inset:0;background:#0006}
+.yt span{position:relative;display:inline-flex;align-items:center;gap:10px;background:var(--red);border-radius:999px;padding:12px 22px;font-weight:800}
+.yt small{position:absolute;left:0;right:0;bottom:10px;color:#fffc;font-size:12px}
+.filmLeg{color:var(--soft);margin:10px 0 0}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 4px 22px;-webkit-overflow-scrolling:touch}
+.strip button{flex:0 0 min(260px,72vw);scroll-snap-align:start;border:0;background:#fff;padding:10px 10px 4px;border-radius:6px;box-shadow:0 14px 28px #1d1a1729;text-align:center;transition:transform .3s}
+.strip button:nth-child(odd){transform:rotate(-1.6deg)}.strip button:nth-child(even){transform:rotate(1.6deg)}
+.strip button:hover{transform:rotate(0) scale(1.03)}
+.strip img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px}
+.strip span{display:block;font:400 19px/1.4 "Kaushan Script",cursive;padding:6px 2px;min-height:1.4em}
+.promesse{display:flex;gap:16px;align-items:flex-start;background:var(--paper);border:2px dashed var(--honey);border-radius:22px;padding:22px}
+.promesse svg{width:46px;flex:none}.promesse b{font-size:18px}.promesse p{margin:6px 0 0;color:var(--soft)}.promesse .small{font-size:14px}
+.zoom{border:0;padding:12px 12px 6px;border-radius:8px;max-width:min(92vw,900px);background:#fff;box-shadow:0 30px 80px #0009}
+.zoom::backdrop{background:#1d1a17cc}
+.zoom img{display:block;max-width:100%;max-height:78vh;margin:auto;border-radius:3px}
+.zoom p{text-align:center;font:400 22px/1.5 "Kaushan Script",cursive;margin:6px 0 0}
+.zoom .x{position:absolute;top:6px;right:8px;border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:26px}
+@media(max-width:600px){.gens img{width:88px;height:106px}.gens figcaption b{font-size:26px}.meet{max-width:none}}
 .about .polaroid{transform:rotate(-2deg);max-width:460px;box-shadow:0 20px 40px #1d1a1733}
 .about .polaroid::before{background:#1d1a1722}
 footer .admin{display:inline-flex;align-items:center;gap:6px;border:1px solid #f6e6cf55;border-radius:999px;padding:6px 14px;text-decoration:none}
@@ -304,6 +345,7 @@ footer .admin:hover{background:#ffffff14}
   <h1 id="fH1">Un Noël tout en douceur, fait avec <em>amour</em></h1>
   <p id="fLead">Notre miel, nos pains d'épices, nougats, bonbons et bougies en cire d'abeille, préparés à la main dans l'Ain. De jolis cadeaux gourmands à glisser sous le sapin.</p>
   <a class="cta" href="#fete" id="fCta">Voir le coffret des fêtes</a><a class="cta alt" href="#boutique">Toute la boutique</a>
+  <a class="meet" href="#nous" id="meet" hidden></a>
  </div>
  <div class="heroPic rv" style="--i:2">
   <span class="deco d1"></span><span class="deco d2"></span><span class="deco d3"></span>
@@ -360,18 +402,38 @@ footer .admin:hover{background:#ffffff14}
 <section class="band about" id="nous"><svg class="hive h-nous" viewBox="0 0 120 140" aria-hidden="true"><use href="#i-hive"/></svg><div class="wrap">
  <div class="rv">
   <h2 data-txt="nous.titre" data-lbl="Qui sommes-nous : titre">Qui sommes-nous</h2>
+  <div class="gens" id="gens" hidden></div>
   <p class="lead" data-txt="nous.texte1" data-lbl="Qui sommes-nous : 1er paragraphe">Nous sommes deux apiculteurs récoltants installés à Sainte-Euphémie, dans l'Ain. Nous prenons soin de nos ruches toute l'année, nous récoltons et mettons notre miel en pot nous-mêmes.</p>
   <p class="lead" data-txt="nous.texte2" data-lbl="Qui sommes-nous : 2e paragraphe">Avec ce miel, nous cuisinons des recettes simples et gourmandes, comme à la maison. Two Bees Free, c'est un travail de passion, et chaque commande nous fait chaud au cœur.</p>
+  <ul class="faits" id="faits" hidden></ul>
  </div>
  <div class="side rv" style="--i:2">
- <figure class="polaroid"><img src="photos/ruches.jpg" alt="Un cadre de miel tout juste sorti de la ruche" loading="lazy"><figcaption>Nos ruches, à Sainte-Euphémie</figcaption></figure>
+ <figure class="polaroid" id="nousFig"><img id="nousImg" src="photos/ruches.jpg" alt="Un cadre de miel tout juste sorti de la ruche" loading="lazy"><figcaption id="nousCap">Nos ruches, à Sainte-Euphémie</figcaption></figure>
  <div class="contact">
   <b data-txt="contact.titre" data-lbl="Contact : titre">Nous joindre</b>
   <p style="margin:8px 0;color:var(--soft)" data-txt="contact.adresse" data-lbl="Contact : adresse">Sainte-Euphémie (01600), Ain · Auvergne-Rhône-Alpes</p>
   <p style="margin:4px 0"><a href="tel:+33769537685" data-txt="contact.tel1" data-lbl="Contact : 1er téléphone">07 69 53 76 85</a></p>
  </div>
  </div>
+ <div class="histoire" id="histoire" hidden>
+  <div class="film rv" id="film" hidden>
+   <h3 data-txt="film.titre" data-lbl="Vidéo : titre">De la ruche au pot</h3>
+   <div class="filmBox" id="filmBox"></div>
+   <p class="filmLeg" id="filmLeg"></p>
+  </div>
+  <div class="rucher rv" id="rucher" hidden>
+   <h3 data-txt="rucher.titre" data-lbl="Galerie : titre">Au rucher, au fil des saisons</h3>
+   <div class="strip" id="strip"></div>
+  </div>
+  <div class="promesse rv" id="promesse" hidden>
+   <svg viewBox="0 0 46 40" aria-hidden="true"><use href="#i-linebee"/></svg>
+   <div><b data-txt="promesse.titre" data-lbl="Notre promesse : titre">Notre promesse</b>
+   <p data-txt="promesse.texte" data-lbl="Notre promesse : texte">Tout le miel vendu ici vient de nos ruches : nous le récoltons et le mettons en pot nous-mêmes. Nous n'achetons pas de miel pour le revendre.</p>
+   <p class="small" id="promPhotos" data-txt="promesse.photos" data-lbl="Notre promesse : photos" hidden>Les photos et la vidéo de cette rubrique sont prises chez nous.</p></div>
+  </div>
+ </div>
 </div></section>
+<dialog class="zoom" id="zoom" aria-label="Photo agrandie"><button type="button" class="x" id="zoomX" aria-label="Fermer">×</button><img id="zoomImg" alt=""><p id="zoomLeg"></p></dialog>
 
 <section class="band news" id="nouveautes"><div class="wrap">
  <div class="newsCard rv">
@@ -692,7 +754,45 @@ $("#order").addEventListener("submit",async e=>{
 // Retrait (et non livraison) : on montre où récupérer la commande
 const retrait=m=>/^retrait/i.test(m||"");
 const ouRetrait=()=>(CAT.textes||{})["retrait.infos"]||RETRAIT_INFOS;
+// « Qui sommes-nous » : l'apicultrice, son rucher, sa vidéo de fabrication, ses photos (onglet « Notre histoire » de la gestion).
+// Rien n'est affiché tant que la gérante n'a rien rempli : le site reste comme avant.
+const media=p=>/^img\/[a-z0-9-]+\.[a-z0-9]+$/.test(p||"")?"/"+p:"";
+function histoire(){
+ const H=CAT.histoire;if(!H)return;
+ const gens=(H.personnes||[]).filter(p=>p.prenom),gal=(H.galerie||[]).filter(g=>media(g.img));
+ if(gens.length){
+  $("#gens").innerHTML=gens.map(p=>`<figure>${media(p.photo)?`<img src="${esc(media(p.photo))}" alt="${esc(p.prenom)}" loading="lazy">`:""}<figcaption><b data-notr>${esc(p.prenom)}</b>${p.role?`<small>${esc(p.role)}</small>`:""}${p.mot?`<q>${esc(p.mot)}</q>`:""}</figcaption></figure>`).join("");
+  $("#gens").hidden=false;
+  const m=$("#meet"),p=gens[0],noms=gens.map(x=>x.prenom).join(" & ");
+  m.innerHTML=`${media(p.photo)?`<img src="${esc(media(p.photo))}" alt="">`:""}<span><b data-notr>${esc(noms)}</b>${p.role?`<small>${esc(p.role)}</small>`:""}</span><i>Faire connaissance</i>`;m.hidden=false}
+ const f=[];
+ if(H.lieu)f.push(`<li><b data-notr>${esc(H.lieu)}</b></li>`);
+ if(H.ruches)f.push(`<li><b>${esc(H.ruches)} ruches</b></li>`);
+ if(H.depuis)f.push(`<li><span>Au rucher depuis</span> <b>${esc(H.depuis)}</b></li>`);
+ if(H.fleurs)f.push(`<li><span>Fleurs butinées :</span> <b>${esc(H.fleurs)}</b></li>`);
+ if(H.napi)f.push(`<li><span>N° d'apiculteur (NAPI) :</span> <b data-notr>${esc(H.napi)}</b></li>`);
+ if(f.length){$("#faits").innerHTML=f.join("");$("#faits").hidden=false}
+ // la photo de côté : une vraie photo du rucher dès qu'il y en a une
+ if(gal.length){$("#nousImg").src=media(gal[0].img);$("#nousImg").alt=gal[0].leg||"Notre rucher";$("#nousCap").textContent=gal[0].leg||"Notre rucher"}
+ const v=H.video;
+ if(v&&(media(v.src)||v.yt)){
+  const box=$("#filmBox");
+  if(media(v.src))box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(media(v.src))}#t=0.1"></video>`;
+  else{box.innerHTML=`<button type="button" class="yt" style="background-image:url('https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg')"><span>▶ Regarder la vidéo</span><small>Lecture sur YouTube</small></button>`;
+   box.querySelector(".yt").addEventListener("click",()=>{box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0" title="Vidéo de fabrication" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`})}
+  $("#filmLeg").textContent=H.videoLeg||"";$("#film").hidden=false}
+ if(gal.length){
+  $("#strip").innerHTML=gal.map((g,i)=>`<button type="button" data-z="${i}"><img src="${esc(media(g.img))}" alt="${esc(g.leg||"Photo du rucher")}" loading="lazy"><span>${esc(g.leg||"")}</span></button>`).join("");
+  $("#strip").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const g=gal[b.dataset.z];
+   $("#zoomImg").src=media(g.img);$("#zoomImg").alt=g.leg||"";$("#zoomLeg").textContent=g.leg||"";const d=$("#zoom");d.showModal?d.showModal():d.setAttribute("open","")});
+  $("#rucher").hidden=false}
+ if(H.promesse){$("#promesse").hidden=false;$("#promPhotos").hidden=!(gal.length||media(v&&v.src)||(v&&v.yt))}
+ $("#histoire").hidden=$("#film").hidden&&$("#rucher").hidden&&$("#promesse").hidden;
+}
+$("#zoomX").addEventListener("click",()=>$("#zoom").close?$("#zoom").close():$("#zoom").removeAttribute("open"));
+$("#zoom").addEventListener("click",e=>{if(e.target.id==="zoom")$("#zoomX").click()});
 function boot(){
+ try{histoire()}catch(e){}
  const L=LV();
  $("#mode").innerHTML=[...CAT.retrait,...(L&&L.actif?[L.mode]:[])].map(m=>`<option>${esc(m)}</option>`).join("");
  if(L&&L.actif){$("#shipStamp").hidden=false;$("#shipStampT").textContent=`Livraison offerte en point relais dès ${eur(L.gratuit).replace(",00","")}`;

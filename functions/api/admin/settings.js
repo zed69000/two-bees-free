@@ -1,12 +1,13 @@
 import { json, isAdmin, clean } from "../../_util.js";
 import { FETES, getFete, getTextes } from "../../_fetes.js";
+import { getHistoire, nettoyerHistoire } from "../../_histoire.js";
 
 // Réglages du site. GET : la fête choisie et les textes changés par la gérante.
 // POST { fete } : changer la fête (« auto » = selon la date). POST { textes } : remplacer les textes changés.
 export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: "Non connecté(e)." }, 401);
   const rib = await env.DB.prepare("SELECT v FROM settings WHERE k='rib'").first().catch(() => null);
-  return json({ fete: await getFete(env), fetes: FETES, textes: await getTextes(env), rib: rib ? JSON.parse(rib.v) : null });
+  return json({ fete: await getFete(env), fetes: FETES, textes: await getTextes(env), histoire: await getHistoire(env), rib: rib ? JSON.parse(rib.v) : null });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -24,6 +25,12 @@ export async function onRequestPost({ request, env }) {
     const rib = { titulaire, iban, bic, banque };
     await put("rib", JSON.stringify(rib));
     return json({ ok: true, rib });
+  }
+  // « Notre histoire » : portraits, rucher, vidéo, galerie (voir functions/_histoire.js)
+  if (b.histoire !== undefined) {
+    const h = nettoyerHistoire(b.histoire);
+    await put("histoire", JSON.stringify(h));
+    return json({ ok: true, histoire: h });
   }
   if (b.textes !== undefined) {
     if (typeof b.textes !== "object" || b.textes === null || Array.isArray(b.textes)) return json({ error: "Textes invalides." }, 400);

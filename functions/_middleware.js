@@ -9,8 +9,11 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://unpkg.com https://widget.mondialrelay.com",
   "font-src https://fonts.gstatic.com https://widget.mondialrelay.com data:",
   "img-src 'self' data: blob: https:",
+  // vidéos de la gérante (servies par /img/…) et aperçu avant envoi dans la gestion
+  "media-src 'self' blob:",
   "connect-src 'self' https://accounts.google.com https://geo.api.gouv.fr https://widget.mondialrelay.com https://*.mondialrelay.com https://*.mondialrelay.fr",
-  "frame-src https://accounts.google.com https://widget.mondialrelay.com",
+  // YouTube sans cookies publicitaires (youtube-nocookie.com) : vidéo de fabrication si elle est trop longue pour être envoyée
+  "frame-src https://accounts.google.com https://widget.mondialrelay.com https://www.youtube-nocookie.com",
   "form-action 'self'",
   "base-uri 'self'",
   "object-src 'none'",
