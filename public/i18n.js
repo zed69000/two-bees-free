@@ -16,7 +16,9 @@
   const LANG = choisir();
   const I18N = window.I18N = {
     lang: LANG, langs: LANGS, extra: {},
-    set(l) { try { localStorage.setItem("tbf-lang", l) } catch (e) {} const u = new URL(location.href); u.searchParams.delete("lang"); location.href = u.toString() },
+    // si l'adresse ne change que par son ancre (#nous, #boutique…), le navigateur ne recharge pas : on force le rechargement
+    set(l) { try { localStorage.setItem("tbf-lang", l) } catch (e) {} const u = new URL(location.href); u.searchParams.delete("lang");
+      if (u.toString().split("#")[0] === location.href.split("#")[0]) location.reload(); else location.href = u.toString() },
     add(map) { Object.assign(I18N.extra, map || {}); if (I18N.pret) passe(document.documentElement) },
     t: s => s,
   };
