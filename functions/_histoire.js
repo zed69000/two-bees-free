@@ -23,11 +23,16 @@ export function nettoyerHistoire(h) {
   const galerie = (Array.isArray(h.galerie) ? h.galerie : []).slice(0, 16)
     .map(g => ({ img: media(g?.img), leg: clean(g?.leg, 120) }))
     .filter(g => g.img && !/\.(mp4|webm|mov)$/.test(g.img));
-  const v = h.video || {};
-  const video = media(v.src) && /\.(mp4|webm|mov)$/.test(v.src) ? { src: v.src } : youtubeId(v.yt) ? { yt: youtubeId(v.yt) } : null;
+  // plusieurs vidéos : la 1re est mise en avant, les suivantes en dessous. (Ancien format : une seule « video » + « videoLeg ».)
+  const brutes = Array.isArray(h.videos) ? h.videos : h.video ? [{ ...h.video, leg: h.videoLeg }] : [];
+  const videos = brutes.slice(0, 8).map(v => {
+    const leg = clean(v?.leg, 160);
+    if (media(v?.src) && /\.(mp4|webm|mov)$/.test(v.src)) return { src: v.src, leg };
+    const yt = youtubeId(v?.yt);
+    return yt ? { yt, leg } : null;
+  }).filter(Boolean);
   return {
-    personnes, galerie, video,
-    videoLeg: clean(h.videoLeg, 160),
+    personnes, galerie, videos,
     lieu: clean(h.lieu, 120), ruches: clean(h.ruches, 20), depuis: clean(h.depuis, 20),
     fleurs: clean(h.fleurs, 160), napi: clean(h.napi, 30),
     // « Notre promesse » n'apparaît que si la gérante l'a cochée : c'est un engagement, à elle de le confirmer
@@ -42,5 +47,5 @@ export async function getHistoire(env) {
 
 // textes saisis à traduire pour les visiteurs étrangers
 export const textesHistoire = h => [
-  ...h.personnes.flatMap(p => [p.role, p.mot]), ...h.galerie.map(g => g.leg), h.videoLeg, h.fleurs,
+  ...h.personnes.flatMap(p => [p.role, p.mot]), ...h.galerie.map(g => g.leg), ...h.videos.map(v => v.leg), h.fleurs,
 ].filter(Boolean);

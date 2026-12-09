@@ -263,6 +263,13 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 .yt span{position:relative;display:inline-flex;align-items:center;gap:10px;background:var(--red);border-radius:999px;padding:12px 22px;font-weight:800}
 .yt small{position:absolute;left:0;right:0;bottom:10px;color:#fffc;font-size:12px}
 .filmLeg{color:var(--soft);margin:10px 0 0}
+.autres{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;align-items:start}
+.autres figure{margin:0;background:#fff;padding:10px;border-radius:22px;box-shadow:0 16px 32px #1d1a172e}
+.autres figure .filmBox{border-width:4px;border-radius:16px}
+.autres figure.portrait .filmBox{border-radius:24px;border-width:7px}
+.autres figure video{max-height:60vh}
+.autres figcaption{font:400 20px/1.35 "Kaushan Script",cursive;text-align:center;padding:8px 4px 2px;min-height:1.35em}
+.autresV[hidden]{display:none!important}
 .mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:20px;padding:10px 4px}
 .mosaic button{border:0;background:#fff;padding:10px 10px 4px;border-radius:6px;box-shadow:0 16px 32px #1d1a172e;text-align:center;transition:transform .3s;display:flex;flex-direction:column}
 .mosaic button:nth-child(odd){transform:rotate(-1.4deg)}.mosaic button:nth-child(even){transform:rotate(1.4deg)}
@@ -446,6 +453,10 @@ footer .admin:hover{background:#ffffff14}
     <p class="filmSub" data-txt="film.texte" data-lbl="Vidéo : texte">Pas de mise en scène : c'est notre rucher, nos abeilles et nos gestes de tous les jours. Ce que vous voyez ici, c'est ce qui finit dans votre pot.</p>
     <a class="cta" href="#boutique">Goûter notre miel</a>
    </div>
+  </div>
+  <div class="autresV rv" id="autresV" hidden>
+   <h3 data-txt="videos.titre" data-lbl="Autres vidéos : titre">Encore un peu de rucher</h3>
+   <div class="autres" id="autres"></div>
   </div>
   <div class="rucher rv" id="rucher" hidden>
    <h3 data-txt="rucher.titre" data-lbl="Galerie : titre">Au rucher, au fil des saisons</h3>
@@ -802,23 +813,29 @@ function histoire(){
  // la photo de côté : une vraie photo du rucher dès qu'il y en a une
  // dès qu'elle a commencé (portrait, vidéo…), on retire l'ancienne image d'illustration pour ne pas mêler vrai et générique
  if(gal.length){$("#nousImg").src=media(gal[0].img);$("#nousImg").alt=gal[0].leg||"Notre rucher";$("#nousCap").textContent=gal[0].leg||"Notre rucher"}
- else if(gens.some(p=>media(p.photo))||(H.video&&(media(H.video.src)||H.video.yt)))$("#nousFig").hidden=true;
- const v=H.video;
- if(v&&(media(v.src)||v.yt)){
-  const box=$("#filmBox");
-  if(media(v.src)){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(media(v.src))}#t=0.1"></video>`;
-   // vidéo filmée au téléphone (verticale) : cadre façon téléphone, texte à côté
-   const vi=box.querySelector("video");vi.addEventListener("loadedmetadata",()=>$("#film").classList.toggle("portrait",vi.videoHeight>vi.videoWidth))}
+ const vids=(H.videos||(H.video?[{...H.video,leg:H.videoLeg}]:[])).filter(v=>media(v.src)||v.yt);
+ if(!gal.length&&(gens.some(p=>media(p.photo))||vids.length))$("#nousFig").hidden=true;
+ // une vidéo : la sienne (fichier) ou YouTube, chargée seulement au clic (pas de traceur avant)
+ const lecteur=(box,v,onMeta)=>{
+  if(media(v.src)){box.innerHTML=`<video controls playsinline preload="metadata" src="${esc(media(v.src))}#t=0.1"></video>`;const vi=box.querySelector("video");onMeta&&vi.addEventListener("loadedmetadata",()=>onMeta(vi.videoHeight>vi.videoWidth))}
   else{box.innerHTML=`<button type="button" class="yt" style="background-image:url('https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg')"><span>▶ Regarder la vidéo</span><small>Lecture sur YouTube</small></button>`;
-   box.querySelector(".yt").addEventListener("click",()=>{box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0" title="Vidéo de fabrication" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`})}
-  $("#filmLeg").textContent=H.videoLeg||"";$("#film").hidden=false}
+   box.querySelector(".yt").addEventListener("click",()=>{box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0" title="Vidéo de fabrication" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`})}};
+ if(vids.length){
+  // la 1re en grand (cadre téléphone si elle est verticale), les autres en dessous
+  lecteur($("#filmBox"),vids[0],port=>$("#film").classList.toggle("portrait",port));
+  $("#filmLeg").textContent=vids[0].leg||"";$("#film").hidden=false;
+  if(vids.length>1){const g=$("#autres");g.innerHTML=vids.slice(1).map(()=>`<figure><div class="filmBox"></div><figcaption></figcaption></figure>`).join("");
+   g.querySelectorAll("figure").forEach((f,i)=>{const v=vids[i+1];lecteur(f.querySelector(".filmBox"),v,port=>f.classList.toggle("portrait",port));f.querySelector("figcaption").textContent=v.leg||""});
+   $("#autresV").hidden=false}
+  // une seule vidéo joue à la fois
+  document.querySelectorAll("#histoire video").forEach(v=>v.addEventListener("play",()=>document.querySelectorAll("#histoire video").forEach(o=>o!==v&&o.pause())))}
  if(gal.length>1){
   $("#strip").innerHTML=gal.map((g,i)=>i?`<button type="button" data-z="${i}"><img src="${esc(media(g.img))}" alt="${esc(g.leg||"Photo du rucher")}" loading="lazy"><span>${esc(g.leg||"")}</span></button>`:"").join("");
   $("#strip").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const g=gal[b.dataset.z];
    $("#zoomImg").src=media(g.img);$("#zoomImg").alt=g.leg||"";$("#zoomLeg").textContent=g.leg||"";const d=$("#zoom");d.showModal?d.showModal():d.setAttribute("open","")});
   $("#rucher").hidden=false}
- if(H.promesse){$("#promesse").hidden=false;$("#promPhotos").hidden=!(gal.length||media(v&&v.src)||(v&&v.yt))}
- $("#histoire").hidden=$("#film").hidden&&$("#rucher").hidden&&$("#promesse").hidden;
+ if(H.promesse){$("#promesse").hidden=false;$("#promPhotos").hidden=!(gal.length||vids.length)}
+ $("#histoire").hidden=$("#film").hidden&&$("#autresV").hidden&&$("#rucher").hidden&&$("#promesse").hidden;
 }
 $("#zoomX").addEventListener("click",()=>$("#zoom").close?$("#zoom").close():$("#zoom").removeAttribute("open"));
 $("#zoom").addEventListener("click",e=>{if(e.target.id==="zoom")$("#zoomX").click()});
