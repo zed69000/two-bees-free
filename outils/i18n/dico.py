@@ -341,4 +341,6 @@ D = [
 ("Photo du rucher","Photo of the apiary","Foto vom Bienenstand","Foto dell'apiario","Foto del colmenar"),
 ("Photo agrandie","Enlarged photo","Vergrößertes Foto","Foto ingrandita","Foto ampliada"),
 ("Fermer","Close","Schließen","Chiudi","Cerrar"),
+("Qui fait votre miel ?","Who makes your honey?","Wer macht Ihren Honig?","Chi fa il vostro miele?","¿Quién hace tu miel?"),
+("Faire connaissance →","Meet us →","Kennenlernen →","Conosciamoci →","Conócenos →"),
 ]
