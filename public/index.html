@@ -197,6 +197,7 @@ h2::after{content:"";display:block;height:12px;width:120px;margin-top:6px;backgr
 .feat li::before{content:"";position:absolute;left:4px;top:.4em;width:13px;height:15px;background:var(--honey);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .feat .cta{margin-right:14px}
 .polaroid{margin:0;background:#fff;padding:12px 12px 4px;border-radius:6px;box-shadow:0 30px 60px #0008;transform:rotate(2.5deg);position:relative;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#nousFig[hidden],.meet[hidden],.gens[hidden],.faits[hidden],.histoire[hidden],.film[hidden],.rucher[hidden],.promesse[hidden],.promesse [hidden]{display:none!important}
 .polaroid:hover{transform:rotate(0) scale(1.02)}
 .polaroid img{display:block;width:100%;aspect-ratio:900/615;object-fit:cover;border-radius:3px}
 .polaroid figcaption{font:400 24px/1.6 "Kaushan Script",cursive;color:var(--ink);text-align:center}
@@ -764,7 +765,8 @@ function histoire(){
   $("#gens").innerHTML=gens.map(p=>`<figure>${media(p.photo)?`<img src="${esc(media(p.photo))}" alt="${esc(p.prenom)}" loading="lazy">`:""}<figcaption><b data-notr>${esc(p.prenom)}</b>${p.role?`<small>${esc(p.role)}</small>`:""}${p.mot?`<q>${esc(p.mot)}</q>`:""}</figcaption></figure>`).join("");
   $("#gens").hidden=false;
   const m=$("#meet"),p=gens[0],noms=gens.map(x=>x.prenom).join(" & ");
-  m.innerHTML=`${media(p.photo)?`<img src="${esc(media(p.photo))}" alt="">`:""}<span><b data-notr>${esc(noms)}</b>${p.role?`<small>${esc(p.role)}</small>`:""}</span><i>Faire connaissance</i>`;m.hidden=false}
+  // en haut de page seulement avec un vrai portrait : un prénom seul ne rassure pas
+  if(media(p.photo)){m.innerHTML=`<img src="${esc(media(p.photo))}" alt=""><span><b data-notr>${esc(noms)}</b>${p.role?`<small>${esc(p.role)}</small>`:""}</span><i>Faire connaissance</i>`;m.hidden=false}}
  const f=[];
  if(H.lieu)f.push(`<li><b data-notr>${esc(H.lieu)}</b></li>`);
  if(H.ruches)f.push(`<li><b>${esc(H.ruches)} ruches</b></li>`);
@@ -773,7 +775,9 @@ function histoire(){
  if(H.napi)f.push(`<li><span>N° d'apiculteur (NAPI) :</span> <b data-notr>${esc(H.napi)}</b></li>`);
  if(f.length){$("#faits").innerHTML=f.join("");$("#faits").hidden=false}
  // la photo de côté : une vraie photo du rucher dès qu'il y en a une
+ // dès qu'elle a commencé (portrait, vidéo…), on retire l'ancienne image d'illustration pour ne pas mêler vrai et générique
  if(gal.length){$("#nousImg").src=media(gal[0].img);$("#nousImg").alt=gal[0].leg||"Notre rucher";$("#nousCap").textContent=gal[0].leg||"Notre rucher"}
+ else if(gens.some(p=>media(p.photo))||(H.video&&(media(H.video.src)||H.video.yt)))$("#nousFig").hidden=true;
  const v=H.video;
  if(v&&(media(v.src)||v.yt)){
   const box=$("#filmBox");
@@ -781,8 +785,8 @@ function histoire(){
   else{box.innerHTML=`<button type="button" class="yt" style="background-image:url('https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg')"><span>▶ Regarder la vidéo</span><small>Lecture sur YouTube</small></button>`;
    box.querySelector(".yt").addEventListener("click",()=>{box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?autoplay=1&rel=0" title="Vidéo de fabrication" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`})}
   $("#filmLeg").textContent=H.videoLeg||"";$("#film").hidden=false}
- if(gal.length){
-  $("#strip").innerHTML=gal.map((g,i)=>`<button type="button" data-z="${i}"><img src="${esc(media(g.img))}" alt="${esc(g.leg||"Photo du rucher")}" loading="lazy"><span>${esc(g.leg||"")}</span></button>`).join("");
+ if(gal.length>1){
+  $("#strip").innerHTML=gal.map((g,i)=>i?`<button type="button" data-z="${i}"><img src="${esc(media(g.img))}" alt="${esc(g.leg||"Photo du rucher")}" loading="lazy"><span>${esc(g.leg||"")}</span></button>`:"").join("");
   $("#strip").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const g=gal[b.dataset.z];
    $("#zoomImg").src=media(g.img);$("#zoomImg").alt=g.leg||"";$("#zoomLeg").textContent=g.leg||"";const d=$("#zoom");d.showModal?d.showModal():d.setAttribute("open","")});
   $("#rucher").hidden=false}
