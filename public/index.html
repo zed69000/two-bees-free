@@ -85,7 +85,7 @@ nav a:hover{background:var(--blush)}
 .add:disabled{background:#eee;color:#999;cursor:not-allowed}
 .rupture{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);background:var(--ink);color:#fff;border-radius:999px;font-size:14px;font-weight:800;padding:6px 14px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .card.out .pic img{filter:grayscale(.85) opacity(.7)}.card.out .price{color:#999}
-.size.ko{color:#999;text-decoration:line-through}.size.ko small{text-decoration:none}
+.size.ko{color:#999;text-decoration:line-through;cursor:not-allowed;opacity:.6;background:#f4f1ea}.qty button:disabled{opacity:.35;cursor:not-allowed}.size.ko small{text-decoration:none}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
 /* how */
 .how{background:var(--blush)}
@@ -654,7 +654,7 @@ function card(g,i,vu){
   return `<article class="card rv${vu?" in":""}${multi?" big":""}${tout?" out":""}" data-k="${esc(g.k)}" style="--i:${i%4}">
   <div class="pic"><svg aria-hidden="true"><use href="#i-${ICON[x.c]||"jar"}"/></svg>${img?`<img src="${esc(img)}" alt="${esc(x.n)}" loading="lazy" onerror="this.remove()">`:""}${x.c==="coffret"&&!tout?`<span class="ribbon">${esc(F.kick)}</span>`:""}${tout?`<span class="rupture">En rupture de stock</span>`:""}</div>
   <h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
-  ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size${v.epuise?" ko":""}" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}">${esc(v.w)}<small>${v.epuise?"épuisé":eur(v.p)}</small></button>`).join("")}</div>`:""}
+  ${multi?`<div class="sizes" role="group" aria-label="Format">${g.v.map(v=>`<button class="size${v.epuise?" ko":""}" data-g="${esc(g.k)}" data-id="${esc(v.id)}" aria-pressed="${v.id===x.id}" ${v.epuise?'disabled aria-disabled="true"':""}>${esc(v.w)}<small>${v.epuise?"épuisé":eur(v.p)}</small></button>`).join("")}</div>`:""}
   <div class="row"><span class="price">${eur(x.p)} <small>${esc(x.w)}</small></span>
   <button class="add" data-id="${esc(x.id)}" ${x.epuise?"disabled":""}>${x.epuise?"En rupture":"Ajouter"}</button></div></article>`;
 }
@@ -720,17 +720,19 @@ function majModes(){const L=LV();if(!L||!L.actif)return;const sel=$("#mode"),opt
  if(ok&&!opt)sel.insertAdjacentHTML("beforeend",`<option>${esc(L.mode)}</option>`);
  if(!ok&&opt){const etait=sel.value===L.mode;opt.remove();if(etait)sel.dispatchEvent(new Event("change"))}}
 function render(){
- for(const k of Object.keys(cart))if(!P(k)||!(cart[k]>0))delete cart[k];
+ for(const k of Object.keys(cart)){if(P(k))cart[k]=Math.min(cart[k],maxDe(k));if(!P(k)||!(cart[k]>0))delete cart[k]}
  majModes();
  const ids=Object.keys(cart);
  $("#count").textContent=ids.reduce((s,k)=>s+cart[k],0);
  $("#total").textContent=eur(ids.reduce((s,k)=>s+cart[k]*P(k).p,0)+drawEnvoi());
  $("#lines").innerHTML=ids.length?ids.map(k=>{const x=P(k);return `<div class="line"><div><b>${esc(x.n)}</b><br><small>${esc(x.w)} · ${eur(x.p)}</small></div>
-  <div class="qty"><button data-q="${esc(k)}" data-d="-1" aria-label="Retirer un">−</button><span>${cart[k]}</span><button data-q="${esc(k)}" data-d="1" aria-label="Ajouter un">+</button></div><b>${eur(x.p*cart[k])}</b></div>`}).join(""):`<p class="empty">Votre panier est vide.<br>Un petit pot de miel pour commencer ?</p>`;
+  <div class="qty"><button data-q="${esc(k)}" data-d="-1" aria-label="Retirer un">−</button><span>${cart[k]}</span><button data-q="${esc(k)}" data-d="1" aria-label="Ajouter un" ${cart[k]>=maxDe(k)?"disabled":""}>+</button></div><b>${eur(x.p*cart[k])}</b></div>`}).join(""):`<p class="empty">Votre panier est vide.<br>Un petit pot de miel pour commencer ?</p>`;
  $("#order").style.display=ids.length?"block":"none";$("#totalRow").style.display=ids.length?"flex":"none";
  save();
 }
-function add(id,from){cart[id]=Math.min(50,(cart[id]||0)+1);render();const c=$("#openCart");
+// quantité maximale : stock restant (si suivi), sinon 50 ; un produit épuisé ne peut pas être ajouté
+const maxDe=k=>{const x=P(k);return !x||x.epuise?0:x.max!=null?x.max:50};
+function add(id,from){if((cart[id]||0)>=maxDe(id))return;cart[id]=Math.min(maxDe(id),(cart[id]||0)+1);render();const c=$("#openCart");
  const bump=()=>{c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")};
  if(!from||matchMedia("(prefers-reduced-motion:reduce)").matches)return bump();
  const a=from.getBoundingClientRect(),b=c.getBoundingClientRect(),h=document.createElement("span");h.className="flyhex";document.body.append(h);
@@ -746,13 +748,15 @@ const open=v=>{if(v)cartTels();$("#drawer").classList.toggle("open",v);$("#veil"
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;chips();grid()});
 $("#grid").addEventListener("click",e=>{
  // changer de format : on ne refait que cette fiche, sans animation, et le bouton choisi garde le focus
- const s=e.target.closest(".size");if(s){pick[s.dataset.g]=s.dataset.id;
+ const s=e.target.closest(".size");if(s){if(s.disabled||s.classList.contains("ko"))return;pick[s.dataset.g]=s.dataset.id;
   const el=s.closest(".card"),gs=groups(),i=gs.findIndex(g=>g.k===s.dataset.g);
   if(i>=0){el.outerHTML=card(gs[i],i,true);$(`#grid .size[data-id="${CSS.escape(s.dataset.id)}"]`)?.focus()}return}
- const b=e.target.closest(".add");if(!b||b.disabled)return;add(b.dataset.id,b);
+ const b=e.target.closest(".add");if(!b||b.disabled)return;
+ if((cart[b.dataset.id]||0)>=maxDe(b.dataset.id)){b.textContent="Plus de stock";setTimeout(()=>{b.textContent="Ajouter"},1500);return}
+ add(b.dataset.id,b);
  b.textContent="Ajouté ✓";b.classList.add("done");setTimeout(()=>{b.textContent="Ajouter";b.classList.remove("done")},1200)});
 $("#addCoffret").addEventListener("click",e=>{e.preventDefault();const g=P("g1");if(g&&!g.epuise){add("g1");open(true)}});
-$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,(cart[k]||0)+Number(b.dataset.d));render()});
+$("#lines").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b||b.disabled)return;const k=b.dataset.q;cart[k]=Math.max(0,Math.min(maxDe(k),(cart[k]||0)+Number(b.dataset.d)));render()});
 $("#openCart").addEventListener("click",()=>open(true));
 $("#closeCart").addEventListener("click",()=>open(false));
 $("#veil").addEventListener("click",()=>open(false));

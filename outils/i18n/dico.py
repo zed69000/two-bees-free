@@ -350,4 +350,8 @@ D = [
 ("Vidéo précédente","Previous video","Vorheriges Video","Video precedente","Vídeo anterior"),
 ("Vidéo suivante","Next video","Nächstes Video","Video successivo","Vídeo siguiente"),
 ("Nos vidéos","Our videos","Unsere Videos","I nostri video","Nuestros vídeos"),
+("Plus de stock","No more in stock","Kein Vorrat mehr","Non più disponibile","Sin más existencias"),
+("épuisé","sold out","ausverkauft","esaurito","agotado"),
+("En rupture","Out of stock","Ausverkauft","Esaurito","Agotado"),
+("En rupture de stock","Out of stock","Ausverkauft","Esaurito","Agotado"),
 ]

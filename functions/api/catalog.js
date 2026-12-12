@@ -13,6 +13,8 @@ export async function onRequestGet({ request, env }) {
   ).all();
   const products = results.map(({ stock, g, img, poids, ...p }) => ({
     ...p, poids: poidsEstime({ ...p, poids }), ...(g ? { g } : {}), ...(img ? { img } : {}), epuise: stock !== null && stock <= 0,
+    // quantité maximale commandable (stock suivi) : le panier ne peut pas dépasser ce qui reste
+    ...(stock !== null ? { max: Math.max(0, Math.min(50, stock)) } : {}),
   }));
   const c = { categories: CATEGORIES, products, retrait: RETRAIT, carte: !!env.STRIPE_SECRET_KEY, livraison: { ...(await getLivraison(env)), mode: MODE_RELAIS }, fete: await getFete(env), textes: await getTextes(env), histoire: await getHistoire(env) };
   // ?lang=en : traductions des textes saisis dans la gestion (voir functions/_i18n.js)
